@@ -114,7 +114,7 @@ else {
     const seenL = new Set(), shades = []; pics.forEach((x) => { if (x.label && !seenL.has(x.label)) { seenL.add(x.label); shades.push(x); } });
     if (!KN && process.env.KIND !== 'angles' && shades.length >= 3 && Math.random() < 0.4) {
       shadeMode = true; const S3 = shades.slice(0, 3), ord = L(['One.', 'Two.', 'Three.'], ['पहला।', 'दूसरा।', 'तीसरा।']); console.log('Pick your shade reel');
-      sc = [{ type: 'clean', style: sty, ar: S3[0].ar, big: isK ? 'WHICH COLOUR?' : 'Which colour?', sub: hookKeyword(p), image: S3[0].src, motion: 'in', say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
+      sc = [{ type: 'angle', big: 'Which colour?', sub: L('Pick 1, 2 or 3', '1, 2 या 3?'), image: S3[0].src, motion: 'in', zoom: 1.12, say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
       S3.forEach((x, k) => sc.push({ type: 'clean', style: sty, ar: x.ar, big: (k + 1) + ' \u2022 ' + up(x.label), sub: '', image: x.src, motion: MO[k + 1], say: ord[k], min_duration: 2.2 }));
       sc.push({ type: 'clean', style: sty, end: true, big: isK ? 'PICK ONE' : 'Pick one', sub: '', image: S3[0].src, say: L('Comment one, two or three. And shop now at AlvaX.', 'Comment में एक, दो या तीन लिखो। और AlvaX पर shop करो।'), min_duration: 3.4 });
     }
