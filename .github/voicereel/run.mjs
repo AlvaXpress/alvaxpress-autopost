@@ -6,8 +6,8 @@ const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolv
 const SITE = (process.env.SITE || 'https://alvaxpress.store').replace(/\/$/, ''), PW = process.env.ADMIN_PASSWORD || '';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const adm = async (b) => { const r = await fetch(SITE + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); if (r.status === 423) { console.log('Emergency lock is ON - stopping.'); process.exit(0); } if (!r.ok) throw new Error((j.error || r.status) + ''); return j; };
-let CUR = '';
-const report = async (ok, err) => { try { await adm({ action: 'autoReport', ok, err, name: CUR, pid: prodPick ? prodPick.id : '', slot: SLOT }); } catch (e) { console.log('could not report', e.message); } };
+let CUR = ''; const DRY = /^(1|yes|true)$/i.test(process.env.DRY || ''); // DRY: make the video only, post nothing, send no report email
+const report = async (ok, err) => { if (DRY) return; try { await adm({ action: 'autoReport', ok, err, name: CUR, pid: prodPick ? prodPick.id : '', slot: SLOT }); } catch (e) { console.log('could not report', e.message); } };
 process.on('uncaughtException', async (e) => { console.error(e); await report(false, String(e && e.message || e)); process.exit(1); });
 process.on('unhandledRejection', async (e) => { console.error(e); await report(false, String(e && e.message || e)); process.exit(1); });
 if (!PW) { console.error('ADMIN_PASSWORD secret is missing in GitHub.'); process.exit(1); }
@@ -26,7 +26,7 @@ const SLOT = (OFFER || VN) ? 'v' : new Date().getUTCHours() < 8 ? 'm' : 'e';
 const rupees = (n) => Number(n).toLocaleString('en-IN');
 const dl = async (u) => { const r = await fetch(u.startsWith('/') ? SITE + u : u); if (!r.ok) throw new Error('HTTP ' + r.status); const ct = r.headers.get('content-type') || 'image/jpeg'; if (!/^image\//.test(ct)) throw new Error('not an image'); return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64'); };
 const dims = (dataUri) => { try { const f = path.join(HERE, 'tmp_dim.img'); fs.writeFileSync(f, Buffer.from(dataUri.split(',')[1], 'base64')); const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f]).toString().trim().split(','); fs.rmSync(f, { force: true }); return { w: +o[0], h: +o[1] }; } catch { return null; } };
-let shadeMode = false, t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
+let shadeMode = false, hookKind = '', hookCap = '', t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
 const want = parseInt(process.env.TOPIC || '', 10), topics = JSON.parse(fs.readFileSync(path.join(HERE, 'topics.json'), 'utf8'));
 if (want > 0 && want <= topics.length && !OFFER) { t = topics[want - 1]; CUR = t.topic; }
 else if (OFFER) { // festival / offer reel: a few products from the store, shown clearly, with the offer
@@ -124,7 +124,7 @@ else {
     // dialogue is built from THIS product (type, fabric, colour, fit, occasion) and shuffled, so every reel says something different
     const shuf2 = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
     const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
-    const kM = String(p.name || '').toLowerCase().match(/lehenga|saree|sari|kurti|gown|anarkali|salwar|dress|shirt|jeans|frock|earrings?|necklace|bangles?|handbag|wallet|shoes?|sandals?|heels|watch|bag|top|set/), kind = kM ? kM[0] : '';
+    const kM = String(p.name || '').toLowerCase().match(/lehenga|saree|sari|kurti|kurta|hoodie|sweatshirt|t-?shirt|\btee\b|co-?ord|gown|anarkali|salwar|dress|shirt|jeans|frock|earrings?|necklace|bangles?|handbag|wallet|shoes?|sandals?|heels|watch|bag|top|set/), kind = kM ? kM[0] : '';
     const colL = (pics.find((x) => x.label) || {}).label || '', fab = fx0.fabric ? String(fx0.fabric).slice(0, 16) : '';
     const OCC = { kids: ['Party ready', 'Birthday perfect', 'Cute and comfy'], girls: ['Princess ready', 'Birthday perfect', 'Party ready'], boys: ['Little champ', 'Birthday perfect', 'Smart and comfy'], women: ['Festival ready', 'Wedding season', 'Party perfect', 'Function ready'], men: ['Office ready', 'Outing perfect', 'Smart and sharp'], everyone: ['Everyday style', 'Gift perfect', 'Just in'] }[seg];
     const OCCH = { 'Party ready': 'Party ready', 'Birthday perfect': 'Birthday के लिए perfect', 'Cute and comfy': 'Cute और comfy', 'Princess ready': 'Princess ready', 'Little champ': 'Little champ', 'Smart and comfy': 'Smart और comfy', 'Festival ready': 'Festival ready', 'Wedding season': 'Wedding season', 'Party perfect': 'Party perfect', 'Function ready': 'Function ready', 'Office ready': 'Office ready', 'Outing perfect': 'Outing के लिए perfect', 'Smart and sharp': 'Smart और sharp', 'Everyday style': 'Everyday style', 'Gift perfect': 'Gift के लिए perfect', 'Just in': 'Just in' };
@@ -163,15 +163,24 @@ else {
     const fs2 = [...shuf2(featHit), ...shuf2(facts2)].slice(0, 2);
     const OCP = { kids: ['parties', 'birthdays', 'family functions', 'festivals'], girls: ['parties', 'birthdays', 'family functions', 'festivals'], boys: ['parties', 'birthdays', 'family functions', 'festivals'], women: ['festivals', 'weddings', 'parties', 'family functions'], men: ['office', 'outings', 'parties', 'festivals'], everyone: ['every day', 'gifting', 'parties', 'festivals'] }[seg];
     const [oa, ob] = shuf2(OCP), occ = pick1(OCC), l3 = L([occ, 'Made for it'], [OCCH[occ] || occ, 'बिल्कुल सही'], [OCCK[occ] || occ, 'ಸರಿಯಾದ ಆಯ್ಕೆ']);
-    const says = [h0, fs2[0].say, fs2[1].say, L(`Perfect for ${oa} and ${ob}.`, `${oa} और ${ob} के लिए एकदम perfect।`, `${oa} ಮತ್ತು ${ob} ಗೆ ಪರ್ಫೆಕ್ಟ್.`)];
+    // first second = a short, true hook on screen and in the voice (price, guess the price, season, or stop scrolling); one per hour so reels differ
+    const priceTxt = Number(p.price) > 0 ? '\u20b9' + rupees(p.price) : '', mon = new Date(Date.now() + 19800000).getUTCMonth();
+    const season = (mon === 11 || mon === 0) ? (/hoodie|sweatshirt|jacket/.test(hayD) ? ['Winter ready?', 'Stay warm'] : seg === 'women' ? ['Wedding season?', 'Save this'] : ['Party season?', 'Save this']) : seg === 'women' ? ['Festive pick', 'Save this'] : ['New drop', 'Just in'];
+    const HK = [];
+    if (priceTxt) HK.push({ k: 'price', big: 'Only ' + priceTxt + '?', sub: L('Wait for it', 'देखते रहो'), say: L(`This ${kd} for only ${priceTxt}? Watch this.`, `ये ${kd} सिर्फ ${priceTxt} में? ये देखो।`), cap: `This ${kd} for only ${priceTxt}? 👀` });
+    if (priceTxt) HK.push({ k: 'guess', big: L('Guess the price', 'Price guess करो'), sub: L('Comment below', 'Comment करो'), say: L(`Guess the price of this ${kd}. Comment below.`, `इस ${kd} का price guess करो। Comment में लिखो।`), cap: `Guess the price of this ${kd} 👇 (answer at the end)` });
+    HK.push({ k: 'season', big: season[0], sub: season[1], say: L(`${season[0]} This ${kd} is the one.`, `${season[0]} ये ${kd} बिल्कुल सही है।`), cap: `${season[0]} This ${kd} is the one ✨` });
+    HK.push({ k: 'stop', big: L('Stop scrolling', 'रुको!'), sub: L('Look at this', 'ये देखो'), say: h0, cap: `Stop scrolling. Look at this ${kd} 👀` });
+    const hk = HK[Math.floor(Date.now() / 36e5) % HK.length]; hookKind = hk.k; hookCap = hk.cap; console.log('Hook:', hk.k, '|', hk.big);
+    const says = [hk.say, fs2[0].say, L(`Perfect for ${oa} and ${ob}.`, `${oa} और ${ob} के लिए एकदम perfect।`, `${oa} ಮತ್ತು ${ob} ಗೆ ಪರ್ಫೆಕ್ಟ್.`)];
     const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1), l3b = [cap1(oa) + ' & ' + cap1(ob), l3[1]];
-    const lab = [l0, fs2[0].lab, fs2[1].lab, l3b]; // on-screen words come from the product, and match what is spoken
+    const lab = [[hk.big, hk.sub], fs2[0].lab, l3b]; // 3 scenes, not 4: shorter reels get watched to the end; // on-screen words come from the product, and match what is spoken
     const pp = pics.length ? pics : [{ src: P(0) }], MOs = shuf2(['in', 'left', 'out', 'right']);
-    sc = lab.map((l, k) => ({ type: 'angle', big: l[0], sub: l[1], image: pp[k % pp.length].src, motion: MOs[k], say: says[k], min_duration: 2.3 }));
+    sc = lab.map((l, k) => ({ type: 'angle', big: l[0], sub: l[1], image: pp[k % pp.length].src, motion: k ? MOs[k] : 'in', ...(k ? {} : { zoom: 1.12 }), say: says[k], min_duration: k ? 2.3 : 1.8 }));
     const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
     sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
     const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
-    sc.push({ type: 'clean', style: sty, end: true, big: isK ? 'SHOP NOW' : 'Shop Now', sub: '', image: P(0), say: pick1(CTAS), min_duration: 3.4 });
+    sc.push({ type: 'clean', style: sty, end: true, big: priceTxt && hk.k !== 'season' ? priceTxt : isK ? 'SHOP NOW' : 'Shop Now', sub: priceTxt && hk.k !== 'season' ? 'Comment SHOP' : '', image: P(0), say: (priceTxt && hk.k === 'guess' ? L(`It is just ${priceTxt}. `, `सिर्फ ${priceTxt}। `) : '') + pick1(CTAS), min_duration: 3 });
   }
   sc.forEach((x) => { x.bg = 'light'; });
   const FX = ['clouds', 'petals', 'confetti', 'bokeh', 'glitter']; const fx = FX[Math.floor(Date.now() / 216e5) % FX.length]; // changes every 6 hours, so consecutive reels never share an effect; console.log('Effect:', fx);
@@ -193,7 +202,7 @@ fs.copyFileSync(path.join(ROOT, 'music', pick), path.join(mdir, pick));
 const credit = (() => { try { const m = fs.readFileSync(path.join(HERE, '../reel/autoreel.mjs'), 'utf8').match(/const TRACKS = (\[\[[\s\S]*?\]\]);/); const a = JSON.parse(m[1]).find((x) => x[0] === pick.replace('.mp3', '')); return a ? a[1] : ''; } catch { return ''; } })();
 
 const proj = path.join(HERE, 'projects/today'); fs.rmSync(proj, { recursive: true, force: true }); fs.mkdirSync(proj, { recursive: true });
-const { cap: _c, id: _i, ...script } = t; { const sc2 = script.scenes || [], last = sc2[sc2.length - 1]; if (last && last.say) { last.say = String(last.say).replace(/\s+$/, '') + (LG0 === 'hi' ? ' ज़्यादा offers के लिए हमारी WhatsApp community join करो।' : ' Join our WhatsApp community for more offers.'); last.min_duration = Math.max(Number(last.min_duration) || 0, 7); } } script.music = pick; script.music_volume = t.music_volume || 0.07;
+const { cap: _c, id: _i, ...script } = t; { const sc2 = script.scenes || [], last = sc2[sc2.length - 1]; if (last && last.say) { last.min_duration = Math.max(Number(last.min_duration) || 0, 3); /* the spoken WhatsApp line made every reel 4 s longer; it stays in the caption */ } } script.music = pick; script.music_volume = t.music_volume || 0.07;
 try { fs.cpSync(path.join(HERE, 'assets/fonts'), path.join(proj, 'fonts'), { recursive: true }); } catch {}
 fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify(script, null, 1));
 execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj], { stdio: 'inherit' });
@@ -203,11 +212,34 @@ execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'
 const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
 if (mp4.length > 28e6) throw new Error('video too big');
 
+const shortTitle0 = (n) => { // drops supplier codes (KPW 440, PIYU P1012, JBC DAMINI 2) and filler words so the caption names the product plainly
+  let w = String(n || '').split(/[|–—]/)[0].replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').trim().split(/\s+/).filter(Boolean);
+  const d = w.slice(0, 3).findIndex((x) => /\d/.test(x)); if (d >= 0 && w.slice(0, d).every((x) => x === x.toUpperCase())) w = w.slice(d + 1); w = w.filter((x) => !/\d/.test(x));
+  const FILL = /^(new|latest|beautiful|gorgeous|stunning|premium|elegance|elegant|designer|trending|trendy|exclusive|amazing|very|nice|most|ever|stylish|collection|special|ladies|women'?s?|ethic|comfort|wear)$/i;
+  const w2 = w.filter((x) => !FILL.test(x)); if (w2.length >= 2) w = w2;
+  const cut = w.findIndex((x, k) => k > 1 && /^(with|and|for|in)$/i.test(x)); if (cut > 0) w = w.slice(0, cut);
+  let s = w.slice(0, 5).join(' '); if (s && s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()); return s; };
 const TAGS = { women: '#womenfashion #ethnicwear #sareesonline #kurti #indianfashion #ootd', men: '#mensfashion #menswear #mensstyle #gentlemen #ootdmen', kids: '#kidswear #kidsfashion #babyclothes #kidsstyle', girls: '#girlsfashion #kidswear #kidsfashion #babygirl', boys: '#boysfashion #kidswear #kidsfashion #boysclothes', everyone: '#newarrivals #trending #giftideas #fashionreels' };
 const seg2 = segOut;
 const dl2 = prodPick ? detailLines(prodPick).map((l) => l.replace(/Price:[^|\n]*\|?\s*/, '').replace(/^💰\s*$/, '')).filter((l) => l.trim()) : [];
-const cap0 = OFFER_CAP ? (OFFER_CAP + '\n\n' + credit).trim() : (prodPick ? `✨ ${t.topic}\n\n${VN ? '🔥 Price drop special offer: now \u20b9' + rupees(prodPick.price) + (Number(prodPick.originalPrice) > Number(prodPick.price) ? ' (MRP \u20b9' + rupees(prodPick.originalPrice) + ')' : '') + '\n\n' : ''}${dl2.join('\n')}${dl2.length ? '\n\n' : ''}${(shadeMode ? ['👇 Which colour is your pick? Comment 1, 2 or 3', ...ctaLines().slice(1)] : ctaLines()).join('\n')}\n\n${keywordHashtags(prodPick)} ${TAGS[seg2] || TAGS.everyone} #alvax #onlineshopping #shoponline #reels #udupi #india\n\n${credit}` : `💡 ${t.topic}\n\n🎁 Use code WELCOME10 for 10% OFF your first order\nFollow AlvaX for more tips.\n\n🛍️ alvax.in\n\n#alvax #shoppingtips #onlineshopping #reels #tips #udupi\n\n${credit}`).trim();
+// caption: a short hook line first (that is all Instagram shows before "more"), then the facts, ONE ask, and a few specific hashtags
+const capTitle = prodPick ? (shortTitle0(prodPick.name) || t.topic) : t.topic;
+const prodTags = prodPick ? (keywordHashtags(prodPick).split(/\s+/).filter(Boolean).slice(0, 3).join(' ') || (TAGS[seg2] || TAGS.everyone).split(' ').slice(0, 3).join(' ')) : '';
+const cap0 = OFFER_CAP ? (OFFER_CAP + '\n\n' + credit).trim() : (prodPick ? [
+  shadeMode ? 'Which colour would you pick: 1, 2 or 3? 👇' : (hookCap || ('✨ ' + capTitle)),
+  '',
+  `✨ ${capTitle}${Number(prodPick.price) > 0 ? ' | ₹' + rupees(prodPick.price) : ''}`,
+  ...(VN && Number(prodPick.originalPrice) > Number(prodPick.price) ? ['🔥 Price drop: MRP ₹' + rupees(prodPick.originalPrice) + ', now ₹' + rupees(prodPick.price)] : []),
+  ...dl2.slice(0, 3),
+  '',
+  '💬 Comment SHOP and we will send you the link',
+  '🛍️ alvax.in | 🎁 First order: code WELCOME10',
+  '',
+  `${prodTags} ${(TAGS[seg2] || TAGS.everyone).split(' ').slice(0, 2).join(' ')} #alvaxpress`,
+  '',
+  credit].join('\n') : `💡 ${t.topic}\n\n🎁 Use code WELCOME10 for 10% OFF your first order\nFollow AlvaX for more tips.\n\n🛍️ alvax.in\n\n#alvax #shoppingtips #onlineshopping\n\n${credit}`).trim();
 const cap = (cap0 + '\n\n' + JOIN).trim();
+if (DRY) { fs.writeFileSync(path.join(proj, 'caption.txt'), cap); console.log('DRY run: video made, nothing posted.\n---\n' + cap); process.exit(0); }
 const cover = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(proj, 'cover.jpg')).toString('base64');
 const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap, at: Date.now() - 1000, name: OFFER_CAP ? 'Offer reel: ' + t.topic : (prodPick ? '' : 'Voice reel: ') + t.topic, pid: OFFER_CAP ? OFFER_PID : prodPick ? prodPick.id : '' });
 const CH = 525000, n = Math.ceil(mp4.length / CH);

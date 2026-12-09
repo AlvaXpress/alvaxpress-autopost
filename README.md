@@ -14,4 +14,4 @@ Needs one Actions secret: `ADMIN_PASSWORD` (Settings, Secrets and variables, Act
 | Inventory check (`inventory.yml`) | every 3 hours |
 | Keep schedules on (`keepalive.yml`) | 1st of each month |
 
-The GSM and shop guide reels can be started by hand from the Actions tab. Type `yes` in "dry" to only make the video and download it from the run page, without posting. Their music is from the credited royalty-free tracks in `music/` (credit goes in the caption).
+Product reels open with a one-line hook (price, guess the price, season or "stop scrolling"), run about 12 to 15 seconds, and have a short caption with one ask (Comment SHOP). The product, GSM and shop guide reels can be started by hand from the Actions tab. Type `yes` in "dry" to only make the video and download it from the run page, without posting. Their music is from the credited royalty-free tracks in `music/` (credit goes in the caption).

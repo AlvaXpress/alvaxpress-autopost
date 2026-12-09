@@ -32,6 +32,11 @@ on:
       lang:
         description: "Voice language: hi (Hindi) or en (English). Blank = takes turns"
         default: ""
+      dry:
+        description: "Type yes to only make the video without posting (test run)"
+        default: ""
+permissions:
+  contents: write
 concurrency:
   group: voice-reel
   cancel-in-progress: false
@@ -67,7 +72,17 @@ jobs:
           EVENT: ${{ github.event_name }}
           KIND: ${{ github.event.inputs.kind }}
           REEL_LANG: ${{ github.event.inputs.lang }}
+          DRY: ${{ github.event.inputs.dry }}
         run: node .github/voicereel/run.mjs
+      - name: Preview frames for checking (test runs only)
+        if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}
+        run: |
+          D=.github/voicereel/projects/today; V=$D/reel_small.mp4; [ -f $V ] || exit 0
+          mkdir -p /tmp/pv && for t in 0.3 1 3 5 7 9 11 13; do ffmpeg -v error -y -ss $t -i $V -frames:v 1 -vf scale=270:-1 /tmp/pv/f$t.jpg || true; done
+          ffmpeg -v error -y -i /tmp/pv/f0.3.jpg -i /tmp/pv/f1.jpg -i /tmp/pv/f3.jpg -i /tmp/pv/f5.jpg -i /tmp/pv/f7.jpg -i /tmp/pv/f9.jpg -i /tmp/pv/f11.jpg -i /tmp/pv/f13.jpg -filter_complex "[0][1][2][3]hstack=4[a];[4][5][6][7]hstack=4[b];[a][b]vstack" /tmp/pv/sheet.jpg || true
+          ffprobe -v error -show_entries format=duration -of csv=p=0 $V > /tmp/pv/duration.txt || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan reel-preview && git rm -rfq . && cp /tmp/pv/sheet.jpg /tmp/pv/duration.txt . && cp $D/caption.txt $D/cover.jpg . 2>/dev/null; cp $V reel.mp4; git add sheet.jpg duration.txt reel.mp4 caption.txt cover.jpg 2>/dev/null; git add sheet.jpg reel.mp4 && git commit -qm preview && git push -fq origin reel-preview
       - name: Keep the thumbnail for checking
         if: always()
         uses: actions/upload-artifact@v4

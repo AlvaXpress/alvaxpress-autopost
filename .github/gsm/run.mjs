@@ -27,8 +27,9 @@ const cap = [
   '',
   '👕 Our tees: 180 GSM | Oversized: 220 GSM | Hoodies: 320 GSM',
   '🛍️ Shop and design your own at alvax.in',
+  '📌 Save this for your next order',
   '💬 Comment TIPS for more fabric tips',
   '',
-  `${t.tags} #fabricweight #clothingtips #alvax #onlineshopping #customtshirt #shoppingtips #india`,
+  `${t.tags} #fabricweight #clothingtips #alvaxpress`,
 ].join('\n');
 await makeAndPost({ script, name: PREFIX + t.title, cap, work: path.join(HERE, 'work') });
