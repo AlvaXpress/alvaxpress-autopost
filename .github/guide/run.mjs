@@ -15,7 +15,7 @@ const ALL = ['saree', 'kurti', 'gown', 'lehenga', 'anarkali', 'kurta set', 'salw
 const terms = [...ALL.slice(day % ALL.length), ...ALL.slice(0, day % ALL.length)];
 const L = (en, hi) => (lang === 'hi' ? hi : en);
 
-const c = await capture({ url: SHOP, terms, chrome: process.env.CHROME_PATH || '/usr/bin/google-chrome' });
+const c = await capture({ url: SHOP, terms, chrome: process.env.CHROME_PATH || '/usr/bin/google-chrome', debugDir: path.join(HERE, 'work/debug') });
 const S = c.steps, VH = 844;
 const fit = (y, shot) => Math.max(0, Math.min(Math.round(y), (shot.h || VH) - VH));
 const tap = (b, at) => (b ? [{ x: b.x, y: b.y, at }] : []);

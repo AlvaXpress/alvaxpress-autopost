@@ -6,7 +6,7 @@ import { chromium } from 'playwright-core';
 const VW = 390, VH = 844;
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
-export async function capture({ url, terms, chrome }) {
+export async function capture({ url, terms, chrome, debugDir }) {
   const browser = await chromium.launch({ executablePath: chrome, args: ['--no-sandbox', '--disable-dev-shm-usage'] });
   const ctx = await browser.newContext({ viewport: { width: VW, height: VH }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, locale: 'en-IN', userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Mobile Safari/537.36 AlvaXGuideReel' });
   await ctx.route(/\/api\/ev\b|google-analytics|googletagmanager|facebook\.net|connect\.facebook|clarity\.ms|doubleclick/, (r) => r.abort());
@@ -88,6 +88,9 @@ export async function capture({ url, terms, chrome }) {
     const go = await vis('#toDetails');
     out.steps.cart = { shot: { page: jpg(await page.screenshot({ type: 'jpeg', quality: 82 })), h: VH }, goBox: go ? await page.evaluate((b) => b, await go.boundingBox()) : null };
     if (out.steps.cart.goBox) { const g = out.steps.cart.goBox; out.steps.cart.goBox = { x: g.x + g.width / 2, y: g.y + g.height / 2 }; }
+  } catch (e) {
+    if (debugDir) { try { const fs = await import('node:fs'); fs.mkdirSync(debugDir, { recursive: true }); fs.writeFileSync(debugDir + '/page.html', await page.content()); fs.writeFileSync(debugDir + '/url.txt', page.url()); await page.screenshot({ path: debugDir + '/page.png', fullPage: true }); } catch {} }
+    throw e;
   } finally {
     // leave the cart empty again (the cart lives only in this throwaway browser anyway)
     await browser.close().catch(() => {});
