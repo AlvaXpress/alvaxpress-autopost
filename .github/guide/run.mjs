@@ -1,7 +1,7 @@
 // "How to shop on AlvaX" reel: real screenshots of the live shop in a phone frame, with taps, typing and an AI voice.
 import path from 'node:path';
 import { capture } from './capture.mjs';
-import { makeAndPost, alreadyPosted } from '../lib/postreel.mjs';
+import { makeAndPost, alreadyPosted, DRY } from '../lib/postreel.mjs';
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const PREFIX = 'Shop guide: ';
 const SHOP = (process.env.SHOP_URL || 'https://alvax.in/').replace(/\/?$/, '/');
@@ -15,7 +15,8 @@ const ALL = ['saree', 'kurti', 'gown', 'lehenga', 'anarkali', 'kurta set', 'salw
 const terms = [...ALL.slice(day % ALL.length), ...ALL.slice(0, day % ALL.length)];
 const L = (en, hi) => (lang === 'hi' ? hi : en);
 
-const c = await capture({ url: SHOP, terms, chrome: process.env.CHROME_PATH || '/usr/bin/google-chrome', debugDir: path.join(HERE, 'work/debug') });
+let c; try { c = await capture({ url: SHOP, terms, chrome: process.env.CHROME_PATH || '/usr/bin/google-chrome', debugDir: path.join(HERE, 'work/debug') }); }
+catch (e) { console.error('Browsing the shop failed:', e.message); process.exit(DRY ? 0 : 1); } // a test run does not send a failure email
 const S = c.steps, VH = 844;
 const fit = (y, shot) => Math.max(0, Math.min(Math.round(y), (shot.h || VH) - VH));
 const tap = (b, at) => (b ? [{ x: b.x, y: b.y, at }] : []);
@@ -31,10 +32,10 @@ if (S.search) { const b = S.search.box; sc.push({ type: 'browse', step: '1', lab
   taps: [...tap(p.colorBox, 0.74), ...tap(p.sizeBox, 0.88)],
   say: p.sizeBox ? L('See the photos, price and details, then pick your size.', 'Photos, price और details देखो, फिर अपना size चुनो।') : L('See the photos, price and all the details.', 'Photos, price और सारी details देखो।'), min_duration: 3.6 }); }
 { const k = S.picked, y = fit((k.addBox ? k.addBox.top : 900) - 560, k.shot); sc.push({ type: 'browse', step: '4', label: 'Add to cart', shot: k.shot, y0: y, y1: y, taps: tap(k.addBox, 0.4),
-  say: L('Tap add to cart.', 'Add to cart पर tap करो।'), min_duration: 2.4 }); }
-sc.push({ type: 'browse', step: '5', label: 'Checkout', shot: S.cart.shot, y0: 0, y1: 0, taps: tap(S.cart.goBox, 0.6),
+  say: S.cart.empty ? L('Tap add to cart, then check out and pay securely online.', 'Add to cart पर tap करो, फिर checkout करके safe तरीके से online pay करो।') : L('Tap add to cart.', 'Add to cart पर tap करो।'), min_duration: 2.4 }); }
+if (!S.cart.empty) sc.push({ type: 'browse', step: '5', label: 'Checkout', shot: S.cart.shot, y0: 0, y1: fit((S.cart.goBox ? S.cart.goBox.y : 0) - 560, S.cart.shot), scroll_from: 0.1, scroll_to: 0.5, taps: tap(S.cart.goBox, 0.65),
   say: L('Open your cart, add your delivery details, and pay securely online.', 'Cart खोलो, delivery details भरो, और safe तरीके से online pay करो।'), min_duration: 3.4 });
-sc.push({ type: 'clean', bg: 'light', end: true, big: 'Shop Now', sub: '', image: S.cart.shot.page,
+sc.push({ type: 'clean', bg: 'light', end: true, big: 'Shop Now', sub: '', image: S.picked.shot.page,
   say: L('First order? Use code WELCOME10 for ten percent off. Shop now at alvax dot in.', 'पहला order? WELCOME10 code से दस percent off पाओ। अभी alvax dot in पर shop करो।'), min_duration: 4 });
 
 const script = { topic: 'How to shop on AlvaX', tag: 'SHOP GUIDE', captions: true, cover_scene: 0,

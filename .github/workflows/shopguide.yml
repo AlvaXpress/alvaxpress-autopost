@@ -15,6 +15,8 @@ on:
       dry:
         description: "Type yes to only make the video (download it from the run page) without posting"
         default: ""
+permissions:
+  contents: write
 concurrency:
   group: shop-guide
   cancel-in-progress: false
@@ -50,6 +52,14 @@ jobs:
           REEL_LANG: ${{ github.event.inputs.lang }}
           DRY: ${{ github.event.inputs.dry }}
         run: node .github/guide/run.mjs
+      - name: Preview frames for checking (test runs only)
+        if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}
+        run: |
+          V=.github/guide/work/reel_small.mp4; [ -f $V ] || exit 0
+          mkdir -p /tmp/pv && for t in 2 6 10 14 18 21 25 30; do ffmpeg -v error -y -ss $t -i $V -frames:v 1 -vf scale=270:-1 /tmp/pv/f$t.jpg || true; done
+          ffmpeg -v error -y -i /tmp/pv/f2.jpg -i /tmp/pv/f6.jpg -i /tmp/pv/f10.jpg -i /tmp/pv/f14.jpg -i /tmp/pv/f18.jpg -i /tmp/pv/f21.jpg -i /tmp/pv/f25.jpg -i /tmp/pv/f30.jpg -filter_complex "[0][1][2][3]hstack=4[a];[4][5][6][7]hstack=4[b];[a][b]vstack" /tmp/pv/sheet.jpg || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan guide-preview && git rm -rfq . && cp /tmp/pv/sheet.jpg sheet.jpg && cp $V reel.mp4 2>/dev/null; git add sheet.jpg reel.mp4 && git commit -qm preview && git push -fq origin guide-preview
       - name: Keep the video for checking
         if: always()
         uses: actions/upload-artifact@v4

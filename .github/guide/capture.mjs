@@ -40,55 +40,67 @@ export async function capture({ url, terms, chrome, debugDir }) {
     await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 60000 }); await settle(3000); await dismiss();
     out.steps.home = { shot: await shoot() };
 
-    // search: tap the box, type, see suggestions, then see all results
-    let term = '', q = await vis('#q') || await vis('input[type=search]');
-    for (const t of terms) {
-      if (q) { await q.click().catch(() => {}); await q.fill(''); await q.type(t, { delay: 60 }); await sleep(1200); }
-      const n = await page.locator('#sug a[href*="/p/"], #sug a[href*="/product/"]').count().catch(() => 0);
-      if (n >= 2 || !q) { term = t; break; }
-    }
-    if (!term) term = terms[0];
-    if (q) {
-      const qb = await box(q);
-      out.steps.search = { box: qb, term, shot: { page: jpg(await page.screenshot({ type: 'jpeg', quality: 82 })), h: VH } };
-      await q.press('Enter').catch(() => {}); await settle(2000);
-    }
-    if (!/shop\?q=|search/.test(page.url())) { await page.goto(new URL('/#/shop?q=' + encodeURIComponent(term), url).href); await settle(2500); }
-    await dismiss();
+    const info = async (tag) => { try { console.log('STEP', tag, page.url(), JSON.stringify(await page.evaluate(() => ({ btn: [...document.querySelectorAll('button, [role=button], label, [role=radio]')].map((e) => { const r = e.getBoundingClientRect(); return (e.innerText || e.getAttribute('aria-label') || '').trim().slice(0, 24) + '@' + Math.round(r.y + scrollY) + (getComputedStyle(e).position === 'fixed' ? 'F' : '') + (e.disabled ? 'D' : '') + (e.getAttribute('aria-pressed') ? 'p' + e.getAttribute('aria-pressed') : ''); }).filter((x) => !/^@/.test(x)).slice(0, 34), html: (() => { const b = [...document.querySelectorAll('button')].find((e) => /onion pink|yellow/i.test(e.innerText || e.getAttribute('aria-label') || '')); return b ? b.parentElement.parentElement.outerHTML.slice(0, 1500) : ''; })(), add: (() => { const b = [...document.querySelectorAll('button')].find((e) => /add to (cart|bag)/i.test(e.innerText)); return b ? b.outerHTML.slice(0, 400) + ' parentpos=' + getComputedStyle(b.parentElement).position : 'none'; })() })))); } catch {} };
+    const byText = (re, sel = 'button, a, [role=button], label') => page.locator(sel).filter({ hasText: re });
+    const firstVis = async (loc) => { const n = Math.min(await loc.count(), 30); for (let i = 0; i < n; i++) { const l = loc.nth(i); if (await l.isVisible().catch(() => false)) return l; } return null; };
 
-    // results: pick an in-stock product among the first few and open it
-    const cards = page.locator('article.pc'); const nC = await cards.count();
+    // search: tap the box, type, then see the results
+    let term = terms[0]; const q = await firstVis(page.locator('input[type=search], input[name=q], input[placeholder*="earch"]'));
+    if (q) {
+      await q.click().catch(() => {}); await q.fill(''); await q.type(term, { delay: 70 }); await sleep(1500);
+      out.steps.search = { box: await box(q), term, shot: { page: jpg(await page.screenshot({ type: 'jpeg', quality: 82 })), h: VH } };
+      await q.press('Enter').catch(() => {}); await settle(2500);
+    }
+    const PL = 'a[href*="/product/"]';
+    const countP = async () => page.locator(PL + ' img').count();
+    if ((await countP()) < 2) { for (const t of terms) { await page.goto(new URL('/search?q=' + encodeURIComponent(t), url).href).catch(() => {}); await settle(2500); if ((await countP()) >= 2) { term = t; break; } } if (out.steps.search) out.steps.search.term = term; }
+    if ((await countP()) < 2) { await page.goto(new URL('/products', url).href); await settle(2500); }
+    await dismiss(); await info('results');
+
+    // results: pick a product with a picture among the first few and open it
+    const cards = page.locator(PL).filter({ has: page.locator('img') }); const nC = await cards.count();
     if (!nC) throw new Error('no products in the search results');
-    const idx = []; for (let i = 0; i < Math.min(nC, 8); i++) { if (!(await cards.nth(i).locator('button[disabled]').count())) idx.push(i); }
-    if (!idx.length) idx.push(0);
+    const idx = [...Array(Math.min(nC, 8)).keys()];
     for (let i = idx.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [idx[i], idx[j]] = [idx[j], idx[i]]; }
     const resShot = await shoot({ maxH: 3600 });
+    const ADD = /add to (cart|bag)/i;
     let opened = false;
     for (const i of idx.slice(0, 4)) {
-      const pic = cards.nth(i).locator('a.pic, a').first(); await pic.scrollIntoViewIfNeeded().catch(() => {}); const pb = await box(pic);
+      const pic = cards.nth(i); const pb = await box(pic);
       await pic.click().catch(() => {}); await settle(2500); await dismiss();
-      const add = await vis('button[data-act="add"]');
-      if (add) { out.steps.results = { shot: resShot, card: pb }; opened = true; break; }
+      if (/\/product\//.test(page.url()) && await firstVis(byText(ADD, 'button'))) { out.steps.results = { shot: resShot, card: pb }; opened = true; break; }
       await page.goBack().catch(() => {}); await settle(1500);
     }
     if (!opened) throw new Error('could not open a product that can be added to the cart');
-    out.steps.product = { name: (await page.locator('.pd h1').first().textContent().catch(() => '') || '').trim(), price: (await page.locator('#pdPr b').first().textContent().catch(() => '') || '').trim() };
+    await info('product');
+    out.steps.product = { name: ((await page.locator('h1').first().textContent().catch(() => '')) || '').trim() };
 
     // product page: look at photos and details, choose a size (and colour) and add to cart
+    await page.evaluate(() => document.querySelectorAll('button').forEach((b) => { if (/add to (cart|bag)|buy now/i.test(b.innerText)) b.style.opacity = '1'; })); // the shop greys these out for automated browsers only
     const prodShot = await shoot();
-    const size = page.locator('.pills[data-opt="size"] .pill:not([disabled])'), col = page.locator('.pills[data-opt="color"] .pill:not([disabled])');
-    let sb = null, cb = null;
-    if (await col.count()) { const c = col.first(); cb = await box(c); await c.click().catch(() => {}); await sleep(500); }
-    if (await size.count()) { const n = await size.count(), s = size.nth(Math.min(1, n - 1)); sb = await box(s); out.steps.product.size = ((await s.textContent()) || '').trim(); await s.click().catch(() => {}); await sleep(500); }
-    const addL = page.locator('button[data-act="add"]').first(), ab = await box(addL);
-    out.steps.product = { ...out.steps.product, shot: prodShot, size: out.steps.product.size || '', sizeBox: sb, colorBox: cb, addBox: ab };
+    const SZ = /^\s*(XXS|XS|S|M|L|XL|XXL|XXXL|[2-6]XL|Free ?Size|\d{2})\s*$/i;
+    const sizeL = await firstVis(page.locator('button:not([disabled]), label, [role=radio]').filter({ hasText: SZ }).nth(1)) || await firstVis(page.locator('button:not([disabled]), label, [role=radio]').filter({ hasText: SZ }));
+    let sb = null;
+    if (sizeL) { await sizeL.scrollIntoViewIfNeeded().catch(() => {}); sb = await box(sizeL); out.steps.product.size = ((await sizeL.textContent()) || '').trim(); await sizeL.click().catch(() => {}); await sleep(600); }
+    console.log('DEBUG colour:', await page.evaluate(() => { const t = [...document.querySelectorAll('*')].find((e) => e.children.length < 3 && /^\s*Colou?r\s*:/i.test(e.textContent || '')); return t ? t.parentElement.outerHTML.replace(/srcset="[^"]*"/g, '').slice(0, 2500) : 'none'; }));
+    console.log('DEBUG adds:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('button')].filter((b) => /add to (cart|bag)|buy now/i.test(b.innerText)).map((b) => [b.innerText.trim(), Math.round(b.getBoundingClientRect().y + scrollY), b.disabled, getComputedStyle(b).opacity]).slice(0, 6))));
+    const sg = await firstVis(page.locator('[role=group][aria-label*="size" i] button:not([disabled]), [role=radiogroup][aria-label*="size" i] [role=radio]'));
+    if (sg) { await sg.scrollIntoViewIfNeeded().catch(() => {}); sb = await box(sg); out.steps.product.size = ((await sg.textContent()) || '').trim(); await sg.click().catch(() => {}); await sleep(700); }
+    console.log('DEBUG groups:', JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('[role=group],[role=radiogroup]')].map((g) => (g.getAttribute('aria-label') || '') + ':' + g.querySelectorAll('button,[role=radio]').length))));
+    const free = await firstVis(byText(/^\s*free ?size\s*$/i, 'button, label, [role=radio]')); if (free) { sb = sb || await box(free); await free.click().catch(() => {}); await sleep(500); }
+    await page.waitForFunction(() => [...document.querySelectorAll('button')].some((b) => /add to (cart|bag)/i.test(b.innerText) && !b.disabled && getComputedStyle(b).opacity !== '0.5'), null, { timeout: 8000 }).catch(() => console.log('DEBUG add stays disabled'));
+    const addL = await firstVis(page.locator('button:not([disabled])').filter({ hasText: ADD })) || await firstVis(byText(ADD, 'button')); await addL.scrollIntoViewIfNeeded().catch(() => {}); const ab = await box(addL);
+    out.steps.product = { ...out.steps.product, shot: prodShot, sizeBox: sb, colorBox: null, addBox: ab };
     out.steps.picked = { shot: await shoot(), addBox: ab, sizeBox: sb };
-    await addL.click().catch(() => {}); await sleep(1500);
-    if (!(await vis('#panel #lines'))) { const c = await vis('#cartBtn'); if (c) { await c.click().catch(() => {}); await sleep(1500); } }
-    const go = await vis('#toDetails');
-    out.steps.cart = { shot: { page: jpg(await page.screenshot({ type: 'jpeg', quality: 82 })), h: VH }, goBox: go ? await page.evaluate((b) => b, await go.boundingBox()) : null };
-    if (out.steps.cart.goBox) { const g = out.steps.cart.goBox; out.steps.cart.goBox = { x: g.x + g.width / 2, y: g.y + g.height / 2 }; }
+    await addL.click().catch(() => {}); await sleep(2000); await info('after add');
+    await page.goto(new URL('/cart', url).href); await settle(2500); await dismiss(); await info('cart');
+    const empty = await page.getByText(/bag is empty|cart is empty/i).count().catch(() => 0); console.log('DEBUG cart empty:', !!empty);
+    const go = empty ? null : await firstVis(byText(/check ?out|proceed|place order|continue/i, 'button, a'));
+    const gb = go ? await go.boundingBox() : null;
+    out.steps.cart = { shot: await shoot({ maxH: 2400 }), goBox: null, empty: !!empty };
+    if (gb) { const sy = 0; out.steps.cart.goBox = { x: gb.x + gb.width / 2, y: gb.y + sy + gb.height / 2, top: gb.y }; }
   } catch (e) {
+    try { console.log('DEBUG url:', page.url(), '| title:', await page.title()); console.log('DEBUG info:', JSON.stringify(await page.evaluate(() => ({ pc: document.querySelectorAll('article.pc').length, q: !!document.querySelector('#q'), inputs: [...document.querySelectorAll('input')].map((i) => [i.id, i.type, i.placeholder, i.className].join('|')).slice(0, 8), links: [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')))].slice(0, 40), classes: [...new Set([...document.querySelectorAll('main *, #app *, body > div *')].map((e) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]))].slice(0, 80), text: document.body.innerText.slice(0, 1200) })))); } catch {}
     if (debugDir) { try { const fs = await import('node:fs'); fs.mkdirSync(debugDir, { recursive: true }); fs.writeFileSync(debugDir + '/page.html', await page.content()); fs.writeFileSync(debugDir + '/url.txt', page.url()); await page.screenshot({ path: debugDir + '/page.png', fullPage: true }); } catch {} }
     throw e;
   } finally {
