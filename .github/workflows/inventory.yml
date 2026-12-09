@@ -1,0 +1,22 @@
+# Keeps stock and prices in step with the suppliers (VeryNice, BestyPop, GetPrintX, Printrove) even when nobody visits the shop.
+# Every 3 hours, about 1.5 minutes per run (about 350 of the 2,000 free minutes a month).
+name: Inventory auto-update
+on:
+  schedule:
+    - cron: "20 */3 * * *"
+  workflow_dispatch:
+concurrency:
+  group: inventory
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Check suppliers
+        run: |
+          for i in 1 2 3; do
+            curl -sS -m 90 https://alvaxpress.store/api/vnsync || echo "attempt $i failed"
+            echo
+            sleep 5
+          done

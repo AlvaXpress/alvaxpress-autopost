@@ -1,0 +1,223 @@
+// Makes one talking reel (AI voice + moving captions) from the Reel Studio Kit and posts it through the store.
+import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
+import { isCloth } from '../lib/cloth.mjs';
+import { JOIN, detailLines, keywordHashtags, CTA, facts, lookNow, hookKeyword, ctaLines } from '../lib/caption.mjs';
+const HERE = path.dirname(new URL(import.meta.url).pathname), ROOT = path.resolve(HERE, '../..');
+const SITE = (process.env.SITE || 'https://alvaxpress.store').replace(/\/$/, ''), PW = process.env.ADMIN_PASSWORD || '';
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const adm = async (b) => { const r = await fetch(SITE + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github' }, body: JSON.stringify(b) }); const j = await r.json().catch(() => ({})); if (r.status === 423) { console.log('Emergency lock is ON - stopping.'); process.exit(0); } if (!r.ok) throw new Error((j.error || r.status) + ''); return j; };
+let CUR = '';
+const report = async (ok, err) => { try { await adm({ action: 'autoReport', ok, err, name: CUR, pid: prodPick ? prodPick.id : '', slot: SLOT }); } catch (e) { console.log('could not report', e.message); } };
+process.on('uncaughtException', async (e) => { console.error(e); await report(false, String(e && e.message || e)); process.exit(1); });
+process.on('unhandledRejection', async (e) => { console.error(e); await report(false, String(e && e.message || e)); process.exit(1); });
+if (!PW) { console.error('ADMIN_PASSWORD secret is missing in GitHub.'); process.exit(1); }
+
+const HR = new Date().getUTCHours();
+const LG0 = ['hi', 'en'].includes(String(process.env.REEL_LANG || '').toLowerCase()) ? String(process.env.REEL_LANG).toLowerCase() : ['hi', 'en'][(Math.floor((Date.now() + 19800000) / 864e5) + (HR < 6 ? 0 : HR < 10 ? 1 : 2)) % 2]; // Hindi or English only (no Kannada), taking turns
+let VN = process.env.KIND === 'verynice' || (process.env.EVENT === 'schedule' && HR >= 6 && HR < 10); // the 1:00 pm reel: VeryNice products only, with the offer price on the cover
+const OFFER = process.env.KIND === 'offer'; // the festival / offer reel now only runs when started by hand; 9:00 am and 6:00 pm are SheScale / Alva Factory reels, 1:00 pm is the VeryNice reel
+const isOff = (x) => /^Offer reel/.test(x.name || '');
+if (process.env.EVENT === 'schedule') { // backup timers also fire: skip only if a reel of the same kind went out in the last 75 minutes (double-post guard)
+  const q0 = (await adm({ action: 'socialGet' })).q || [];
+  const hit = q0.find((x) => { const age = Date.now() - (x.done || x.at || 0); return x.kind === 'reel' && !/^(Story:|Carousel:)/.test(x.name || '') && isOff(x) === OFFER && (x.st === 'posted' || x.st === 'processing' || x.st === 'queued') && age >= 0 && age < 100 * 6e4; }); // only stops the backup timer (it fires about 40 minutes after the first one) from posting the same reel twice; nothing else blocks
+  if (hit) { console.log('A reel was already posted recently - nothing to do.', JSON.stringify({ name: hit.name, st: hit.st, at: hit.at, done: hit.done })); process.exit(0); }
+}
+const SLOT = (OFFER || VN) ? 'v' : new Date().getUTCHours() < 8 ? 'm' : 'e';
+const rupees = (n) => Number(n).toLocaleString('en-IN');
+const dl = async (u) => { const r = await fetch(u.startsWith('/') ? SITE + u : u); if (!r.ok) throw new Error('HTTP ' + r.status); const ct = r.headers.get('content-type') || 'image/jpeg'; if (!/^image\//.test(ct)) throw new Error('not an image'); return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64'); };
+const dims = (dataUri) => { try { const f = path.join(HERE, 'tmp_dim.img'); fs.writeFileSync(f, Buffer.from(dataUri.split(',')[1], 'base64')); const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f]).toString().trim().split(','); fs.rmSync(f, { force: true }); return { w: +o[0], h: +o[1] }; } catch { return null; } };
+let shadeMode = false, t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
+const want = parseInt(process.env.TOPIC || '', 10), topics = JSON.parse(fs.readFileSync(path.join(HERE, 'topics.json'), 'utf8'));
+if (want > 0 && want <= topics.length && !OFFER) { t = topics[want - 1]; CUR = t.topic; }
+else if (OFFER) { // festival / offer reel: a few products from the store, shown clearly, with the offer
+  const { plan, build } = await import('./offer.mjs'); const pl = plan(); console.log('Offer plan:', pl.theme, pl.ev ? pl.ev.en + ' in ' + pl.left + ' days' : '');
+  const prods = await (await fetch(SITE + '/api/products')).json(); const list = Array.isArray(prods) ? prods : prods.items || [];
+  const q = (await adm({ action: 'socialGet' })).q || []; const recent = new Set(q.filter((x) => x.pid).slice(-30).map((x) => x.pid));
+  const EXT = /^https:\/\/(cdn\.shopify\.com|cdn\.shescale\.in|she-scale\.s3\.ap-south-1\.amazonaws\.com|dashboard\.getprintx\.com)\//; const usable = (u) => typeof u === 'string' && (u.startsWith('/') || EXT.test(u));
+  const catsOf = (p) => p.cats || p.categories || [];
+  const W_RE = /saree|sari|kurti|lehenga|gown|dress|anarkali|salwar|palazzo|dupatta|women|woman|ladies|lady|earring|necklace|bangle|jewel|handbag|skirt|blouse|shescale|leggings/, M_RE = /\bmen\b|\bmens\b|men's|shirt|trouser|jeans|wallet|\bbelt\b|sherwani|dhoti|gents/, K_RE = /\bkids?\b|\bbaby\b|infant|toddler|children|\bboys?\b|\bgirls?\b|frock|romper/;
+  const segOf = (p) => { const h = (p.name + ' ' + JSON.stringify(catsOf(p))).toLowerCase(); return K_RE.test(h) ? 'kids' : W_RE.test(h) && !/\bmen\b|\bmens\b|gents/.test(h) ? 'women' : M_RE.test(h) && !/women|ladies/.test(h) ? 'men' : 'other'; };
+  let pool = list.filter((p) => isCloth(p) && !p.isDig && !p.draft && p.images && usable(p.images[0]) && !(p.stock !== null && p.stock !== undefined && p.stock <= 0) && !catsOf(p).includes('digital'));
+  const want2 = pl.ev && pl.ev.seg; if (want2) { const f = pool.filter((p) => segOf(p) === want2); if (f.length >= 3) pool = f; }
+  const fresh = pool.filter((p) => !recent.has(p.id)); if (fresh.length >= 3) pool = fresh;
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  if (!want2) { const seenSeg = new Set(), mix = []; for (const p of pool) { const s2 = segOf(p); if (!seenSeg.has(s2)) { seenSeg.add(s2); mix.push(p); } } pool = [...mix, ...pool.filter((p) => !mix.includes(p))]; } // a mix: women, men, kids...
+  const picks = [], used = [];
+  for (const p of pool) { if (picks.length >= 3) break; try { const nm0 = String(p.name).split(/[|–—]/)[0].replace(/\s+/g, ' ').trim().slice(0, 40).replace(/\s+\S*$/, (m) => (String(p.name).length > 40 ? '' : m)).trim(); { const src0 = await dl(p.images[0]), d0 = dims(src0); picks.push({ src: src0, label: '', name: nm0, ar: d0 ? d0.w / d0.h : 0.75 }); } used.push(p); } catch (e) { console.log('skipped', e.message); } }
+  if (picks.length < 2) throw new Error('not enough products with usable pictures for the offer reel');
+  let cb = null; try { cb = await (await fetch(SITE + '/api/cashback')).json(); } catch {}
+  const o = build(pl, picks, cb, LG0); t = o.t; OFFER_CAP = o.cap; OFFER_PID = used[0].id; CUR = 'Offer reel: ' + t.topic;
+}
+else {
+  const prods = await (await fetch(SITE + '/api/products')).json(); const list = Array.isArray(prods) ? prods : prods.items || [];
+  const q = (await adm({ action: 'socialGet' })).q || []; const recent = new Set(q.filter((x) => x.pid).slice(-24).map((x) => x.pid));
+  const EXT = /^https:\/\/(cdn\.shescale\.in|she-scale\.s3\.ap-south-1\.amazonaws\.com|dashboard\.getprintx\.com)\//;
+  const usable = (u) => typeof u === 'string' && (u.startsWith('/') || EXT.test(u));
+  const catsOf = (p) => p.cats || p.categories || [];
+  const ok = list.filter((p) => isCloth(p) && !p.isDig && !p.draft && p.images && usable(p.images[0]) && !(p.stock !== null && p.stock !== undefined && p.stock <= 0) && !catsOf(p).includes('digital'));
+  const vnSet = VN ? new Set(((await adm({ action: 'vnIds' })).ids) || []) : null;
+  const isFav = (p) => VN ? vnSet.has(p.id) : !!(p.ss || p.hf || catsOf(p).includes('shescale') || catsOf(p).includes('hindustan')); // SheScale and Alva Factory products only (VeryNice only for the VeryNice reel)
+  let allSS = ok.filter(isFav); if (VN && !allSS.length && process.env.KIND !== 'verynice') { console.log('No VeryNice products available - making a normal product reel instead'); VN = false; allSS = ok.filter(isFav); }
+  let pool = allSS.filter((p) => !recent.has(p.id)); if (!pool.length) pool = allSS; // all recently used: start the SheScale list again
+  if (!pool.length) throw new Error(VN ? 'no VeryNice products with usable pictures found' : 'no SheScale or Alva Factory products with usable pictures found');
+  let p, pics = [];
+  for (let k = 0; k < 6 && pool.length && !pics.length; k++) {
+    p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
+    const seen = new Set(), cand = []; const add = (u, l) => { if (usable(u) && !seen.has(u)) { seen.add(u); cand.push({ u, l: l || '' }); } };
+    add((p.images || [])[0]); Object.entries(p.colorImages || {}).forEach(([c, o]) => add(typeof o === 'string' ? o : o && (o.front || Object.values(o)[0]), c)); (p.images || []).slice(1, 3).forEach((u) => add(u)); // different colours first
+    for (const c of cand) { if (pics.length >= 4) break; try { const src = await dl(c.u), d = dims(src); if (d && Math.min(d.w, d.h) < 480) { console.log('skipped small picture', d.w + 'x' + d.h); continue; } pics.push({ src, label: c.l, ar: d ? d.w / d.h : 0.75 }); } catch (e) { console.log('skipped picture', e.message); } }
+    if (!pics.length) pool = pool.filter((x) => x.id !== p.id);
+  }
+  if (!pics.length) throw new Error('no usable pictures found');
+  prodPick = p; CUR = p.name;
+  const nm = (String(p.name).split(/[|–—]/)[0].replace(/\s+/g, ' ').trim().replace(/\s+\S*$/, (m) => (String(p.name).split(/[|–—]/)[0].trim().length > 48 ? '' : m))).slice(0, 48).trim(), price = Number(p.price) > 0 ? '\u20b9' + rupees(p.price) : '';
+  // who is it for? decided from the name and categories
+  const hay = (p.name + ' ' + JSON.stringify(catsOf(p)) + ' ' + String(p.subcat || p.sub || '')).toLowerCase();
+  const W_RE = /saree|sari|kurti|lehenga|gown|dress|anarkali|salwar|palazzo|dupatta|women|woman|ladies|lady|girl|earring|necklace|bangle|jewel|bindi|handbag|heels|skirt|blouse|shescale|top\b|leggings|churidar/, M_RE = /\bmen\b|\bmens\b|men's|boys?\b|shirt|trouser|jeans|beard|wallet|\bbelt\b|sherwani|dhoti|lungi|gents/;
+  const K_RE = /\bkids?\b|\bbaby\b|\bbabies\b|infant|toddler|children|child\b|\bboys?\b|\bgirls?\b|frock|romper|onesie|newborn|junior|teen/;
+  const kids = K_RE.test(hay), girlKid = kids && /\bgirls?\b|frock|princess|lehenga choli for kids/.test(hay) && !/\bboys?\b/.test(hay), boyKid = kids && !girlKid && /\bboys?\b/.test(hay);
+  const woman = !kids && W_RE.test(hay) && !/\bmen\b|\bmens\b|men's|gents/.test(hay), man = !kids && !woman && M_RE.test(hay) && !/women|ladies/.test(hay);
+  const femaleVoice = woman || (kids && Math.random() < 0.5); // women's and kids' products: a woman speaks about half of the time
+  const seg = kids ? (girlKid ? 'girls' : boyKid ? 'boys' : 'kids') : woman ? 'women' : man ? 'men' : 'everyone';
+  segOut = seg;
+  console.log('For:', seg, '| voice:', femaleVoice ? 'female' : 'male');
+  const who = { kids: 'बच्चों के लिए', girls: 'छोटी princess के लिए', boys: 'छोटे champ के लिए', women: 'ladies के लिए', men: 'men के लिए', everyone: 'आपके लिए' }[seg];
+  const HOOK = { kids: 'Parents, ये देखो!', girls: 'Parents, ये देखो!', boys: 'Parents, ये देखो!', women: 'Ladies, ये देखो!', men: 'Men, ये देखो!', everyone: 'ये देखो!' }[seg];
+  const MAIN = { kids: 'Kidswear', girls: 'Kidswear', boys: 'Kidswear', women: 'Collection', men: 'Arrivals', everyone: 'Arrivals' }[seg];
+  const SCRIPT = { kids: 'for kids', girls: 'for girls', boys: 'for boys', women: 'for her', men: 'for him', everyone: 'just in' }[seg];
+  const TAG = { kids: 'FOR KIDS', girls: 'FOR KIDS', boys: 'FOR KIDS', women: 'FOR HER', men: 'FOR HIM', everyone: 'NEW IN' }[seg];
+  const L2 = { kids: 'आपके बच्चे को ये बहुत प्यारा लगेगा।', girls: 'छोटी princess पर ये बहुत प्यारा लगेगा।', boys: 'आपके छोटे champ पर ये बहुत smart लगेगा।', women: 'ये design हर ladies को पसंद आएगा।', men: 'ये style हर रोज के लिए एकदम बढ़िया है।', everyone: 'ये design सबको पसंद आएगा।' }[seg];
+  const L3 = { kids: 'Party हो या रोज की मस्ती, हर मौके के लिए बढ़िया।', girls: 'Birthday हो या function, उसे सबसे अलग दिखाएगा।', boys: 'Birthday हो या रोज की मस्ती, हर मौके पर फिट।', women: 'Festival हो या function, ये आपको अलग दिखाएगा।', men: 'Office हो या outing, ये आपका look बढ़ाएगा।', everyone: 'हर मौके पर ये अच्छा लगेगा।' }[seg];
+  const L4 = 'पसंद आया? तो देर मत करो।';
+  // simple, clean reel: one whole photo per scene (never cropped), one big line, quick cuts, "SHOP NOW" at the end
+  const fx0 = (() => { try { return facts(p); } catch { return {}; } })(), up = (x) => String(x || '').toUpperCase().slice(0, 22);
+  const PI = (k) => pics[Math.min(k, pics.length - 1)], P = (k) => PI(k).src, A = (k) => PI(k).ar, LB = (k) => (pics.length > 1 && PI(k).label ? String(PI(k).label).slice(0, 18) : ''), MO = ['in', 'out', 'left', 'right'];
+  const style = lookNow(); // looks taken from the reference reels; changes every hour so consecutive reels differ
+  const sty = style === 'kinetic' ? undefined : style, isK = style === 'kinetic';
+  // advertisement script: the 9 am reel is in Hindi and the 6 pm reel in English (the 12-hour clock flips between them); on-screen words stay English
+  const LG = LG0;
+  const HI = LG === 'hi', KN = LG === 'kn', L = (en, hi, kn) => (KN && kn !== undefined ? kn : HI ? hi : en); console.log('Voice language:', { hi: 'Hindi', en: 'English', kn: 'Kannada' }[LG]);
+  const nmS = nm.split(/\s+/).slice(0, 5).join(' ');
+  const feat = [];
+  if (fx0.fabric) feat.push({ big: up(fx0.fabric), say: L(`Crafted in ${fx0.fabric}.`, `${fx0.fabric} में बना हुआ।`) });
+  if (fx0.fit) feat.push({ big: up(fx0.fit) + ' FIT', say: L(`${fx0.fit} fit, made for easy everyday style.`, `${fx0.fit} fit, रोज के style के लिए।`) });
+  if ((fx0.colors || []).length > 1) feat.push({ big: fx0.colors.length + ' COLOURS', say: L(`Available in ${fx0.colors.length} beautiful colours.`, `${fx0.colors.length} खूबसूरत colours में available।`) });
+  if (!feat.length) feat.push({ big: 'BEST COLLECTION', say: L('A style that stands out in every crowd.', 'हर भीड़ में अलग दिखने वाला style।') });
+  const isC = style === 'check';
+  let sc = [{ type: 'clean', style: sty, ar: A(0), big: isK ? 'NEW ARRIVAL' : isC ? 'Check it out!' : 'New Arrival', sub: hookKeyword(p), image: P(0), motion: 'in', say: L('Meet your new favourite.', 'ये देखो! नया आ गया है।'), min_duration: 2.6 },
+    { type: 'clean', style: sty, ar: A(1), big: isK ? up(nmS) : nmS, sub: LB(1), image: P(1), motion: 'out', say: `${nmS}.`, min_duration: 3 },
+    { type: 'clean', style: sty, ar: A(2), big: feat[0].big, sub: LB(2), image: P(2), motion: 'left', say: feat[0].say, min_duration: 3.2 },
+    { type: 'clean', style: sty, ar: A(0), detail: true, big: feat[1] ? feat[1].big : isK ? 'LOOK CLOSER' : 'Look closer', sub: '', image: P(0), motion: 'in', say: feat[1] ? feat[1].say : L('Look closer at the detail.', 'ज़रा detail देखो।'), min_duration: 3.2 },
+    { type: 'clean', style: sty, ar: A(3), big: isK ? 'MADE TO BE NOTICED' : 'Made to be noticed', sub: LB(3), image: P(3), motion: 'right', say: L('Simple, stylish, and made to be noticed.', 'सिंपल, स्टाइलिश, और सबकी नज़र में आने वाला।'), min_duration: 3 },
+    { type: 'clean', style: sty, end: true, big: isK ? 'SHOP NOW' : 'Shop Now', sub: '', image: P(0), say: L('Shop now at AlvaX. Discover. Shop. Enjoy.', 'अभी AlvaX पर shop करो। Discover. Shop. Enjoy.'), min_duration: 3.6 }];
+  { // "pick your shade": when the product has 3 or more different colour pictures, sometimes ask the audience to choose one (more comments)
+    const seenL = new Set(), shades = []; pics.forEach((x) => { if (x.label && !seenL.has(x.label)) { seenL.add(x.label); shades.push(x); } });
+    if (!KN && shades.length >= 3 && Math.random() < 0.4) {
+      shadeMode = true; const S3 = shades.slice(0, 3), ord = L(['One.', 'Two.', 'Three.'], ['पहला।', 'दूसरा।', 'तीसरा।']); console.log('Pick your shade reel');
+      sc = [{ type: 'clean', style: sty, ar: S3[0].ar, big: isK ? 'WHICH COLOUR?' : 'Which colour?', sub: hookKeyword(p), image: S3[0].src, motion: 'in', say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
+      S3.forEach((x, k) => sc.push({ type: 'clean', style: sty, ar: x.ar, big: (k + 1) + ' \u2022 ' + up(x.label), sub: '', image: x.src, motion: MO[k + 1], say: ord[k], min_duration: 2.2 }));
+      sc.push({ type: 'clean', style: sty, end: true, big: isK ? 'PICK ONE' : 'Pick one', sub: '', image: S3[0].src, say: L('Comment one, two or three. And shop now at AlvaX.', 'Comment में एक, दो या तीन लिखो। और AlvaX पर shop करो।'), min_duration: 3.4 });
+    }
+  }
+  if (!shadeMode) { // "every angle" reel (like the reference): short labels on full photos, close-up last
+    console.log('Angles reel');
+    // dialogue is built from THIS product (type, fabric, colour, fit, occasion) and shuffled, so every reel says something different
+    const shuf2 = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const pick1 = (a) => a[Math.floor(Math.random() * a.length)];
+    const kM = String(p.name || '').toLowerCase().match(/lehenga|saree|sari|kurti|gown|anarkali|salwar|dress|shirt|jeans|frock|earrings?|necklace|bangles?|handbag|wallet|shoes?|sandals?|heels|watch|bag|top|set/), kind = kM ? kM[0] : '';
+    const colL = (pics.find((x) => x.label) || {}).label || '', fab = fx0.fabric ? String(fx0.fabric).slice(0, 16) : '';
+    const OCC = { kids: ['Party ready', 'Birthday perfect', 'Cute and comfy'], girls: ['Princess ready', 'Birthday perfect', 'Party ready'], boys: ['Little champ', 'Birthday perfect', 'Smart and comfy'], women: ['Festival ready', 'Wedding season', 'Party perfect', 'Function ready'], men: ['Office ready', 'Outing perfect', 'Smart and sharp'], everyone: ['Everyday style', 'Gift perfect', 'Just in'] }[seg];
+    const OCCH = { 'Party ready': 'Party ready', 'Birthday perfect': 'Birthday के लिए perfect', 'Cute and comfy': 'Cute और comfy', 'Princess ready': 'Princess ready', 'Little champ': 'Little champ', 'Smart and comfy': 'Smart और comfy', 'Festival ready': 'Festival ready', 'Wedding season': 'Wedding season', 'Party perfect': 'Party perfect', 'Function ready': 'Function ready', 'Office ready': 'Office ready', 'Outing perfect': 'Outing के लिए perfect', 'Smart and sharp': 'Smart और sharp', 'Everyday style': 'Everyday style', 'Gift perfect': 'Gift के लिए perfect', 'Just in': 'Just in' };
+    const OCCK = { 'Party ready': 'Party ಗೆ ಸಿದ್ಧ', 'Birthday perfect': 'Birthday ಗೆ perfect', 'Cute and comfy': 'Cute ಮತ್ತು comfy', 'Princess ready': 'Princess ಸಿದ್ಧ', 'Little champ': 'Little champ', 'Smart and comfy': 'Smart ಮತ್ತು comfy', 'Festival ready': 'Festival ಗೆ ಸಿದ್ಧ', 'Wedding season': 'Wedding season', 'Party perfect': 'Party ಗೆ perfect', 'Function ready': 'Function ಗೆ ಸಿದ್ಧ', 'Office ready': 'Office ಗೆ ಸಿದ್ಧ', 'Outing perfect': 'Outing ಗೆ perfect', 'Smart and sharp': 'Smart ಮತ್ತು sharp', 'Everyday style': 'Everyday style', 'Gift perfect': 'Gift ಗೆ perfect', 'Just in': 'Just in' };
+    const SUBS = L(['Stunning', 'Gorgeous', 'Beautiful', 'So elegant', 'Pure class', 'Loved by all', 'So stylish'], ['Stunning', 'Gorgeous', 'Beautiful', 'बहुत elegant', 'Pure class', 'सबकी पसंद', 'बहुत stylish'], ['ಅದ್ಭುತ', 'ಸುಂದರ', 'ಬಹಳ stylish', 'ಎಲ್ಲರ ಮೆಚ್ಚು', 'ಬಹಳ elegant', 'Pure class', 'ಅದ್ಭುತ look']);
+    const sb = shuf2(SUBS); let si = 0; const nextSub = () => sb[si++ % sb.length];
+    const nameS = (() => { const w = String(p.name || '').replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').trim().split(/\s+/).filter(Boolean); const i = kind ? w.findIndex((x) => x.toLowerCase().startsWith(kind)) : -1, end = i >= 0 ? i + 1 : Math.min(w.length, 3); return w.slice(Math.max(0, end - 3), end).join(' ') || 'this style'; })();
+    const kd = kind || 'style', kd2 = kind || 'outfit';
+    // every sentence below is spoken AND matches the words shown on screen; a different mix is chosen for every product
+    const hooks = L([`Look at this ${nameS}!`, `Meet the ${nameS}. A total showstopper.`, `Wait till you see this ${kd}.`, `Your wardrobe needs this ${kd}.`, `Say hello to your next favourite ${kd2}.`],
+      [`ये देखो, ${nameS}!`, `${nameS} आ गया है, एकदम showstopper।`, `ज़रा ये ${kd} तो देखो।`, `आपकी wardrobe में ये ${kd} ज़रूर होनी चाहिए।`, `मिलिए आपके नए favourite ${kd2} से।`],
+      [`ಇದನ್ನು ನೋಡಿ, ${nameS}!`, `${nameS} ಬಂದಿದೆ, ಒಂದು showstopper.`, `ಈ ${kd} ಒಮ್ಮೆ ನೋಡಿ.`, `ನಿಮ್ಮ wardrobe ಗೆ ಈ ${kd} ಬೇಕೇಬೇಕು.`, `ನಿಮ್ಮ ಹೊಸ favourite ${kd2} ಇಲ್ಲಿದೆ.`]);
+    const h0 = pick1(hooks), l0 = kind ? L(['This ' + kind, nextSub()], ['ये ' + kind, nextSub()], ['ಈ ' + kind, nextSub()]) : L(['The look', nextSub()], ['ये look', nextSub()], ['ಈ look', nextSub()]);
+    const facts2 = [];
+    if (fab) facts2.push({ lab: L([fab + ' fabric', 'So comfortable'], [fab + ' fabric', 'बहुत comfortable'], [fab + ' fabric', 'ಬಹಳ ಆರಾಮದಾಯಕ']), say: L(`Made in soft ${fab}, so comfortable to wear all day.`, `${fab} fabric, पहनने में बहुत आरामदायक।`, `${fab} fabric, ದಿನವಿಡೀ ಧರಿಸಲು ಆರಾಮದಾಯಕ.`) });
+    if (colL) facts2.push({ lab: L(['In ' + colL.slice(0, 14), nextSub()], [colL.slice(0, 14) + ' colour', nextSub()], [colL.slice(0, 14) + ' ಬಣ್ಣ', nextSub()]), say: L(`That ${colL} colour looks absolutely gorgeous.`, `${colL} colour एकदम गज़ब लग रहा है।`, `${colL} ಬಣ್ಣ ತುಂಬಾ ಸುಂದರವಾಗಿದೆ.`) });
+    if (fx0.fit) facts2.push({ lab: [fx0.fit + ' fit', nextSub()], say: L(`A ${fx0.fit} fit that suits everyone.`, `${fx0.fit} fit, सब पर जचेगा।`, `${fx0.fit} fit, ಎಲ್ಲರಿಗೂ ಹೊಂದುತ್ತದೆ.`) });
+    facts2.push({ lab: L(['The details', nextSub()], ['ये details', nextSub()], ['ಈ details', nextSub()]), say: L('Every stitch is neat and every detail is on point.', 'हर stitch साफ़ है और हर detail परफेक्ट।', 'ಪ್ರತಿ stitch ಅಚ್ಚುಕಟ್ಟು, ಪ್ರತಿ detail ಪರ್ಫೆಕ್ಟ್.') });
+    facts2.push({ lab: L(['The finish', nextSub()], ['ये finish', nextSub()], ['ಈ finish', nextSub()]), say: L('The finish on this one is really special.', 'इसका finish सच में खास है।', 'ಇದರ finish ನಿಜಕ್ಕೂ ವಿಶೇಷ.') });
+    // features found in the product description (embroidery, sequins, dupatta, pockets...) come first, so the words on screen and the spoken line both come from the product itself
+    const hayD = (String(p.description || p.desc || '') + ' ' + String(p.name || '')).toLowerCase();
+    const FEAT = [[/embroider/, 'Embroidery', 'Beautiful embroidery work on every inch.', 'हर inch पर खूबसूरत embroidery work।', 'ಪ್ರತಿ ಇಂಚಿನಲ್ಲೂ ಸುಂದರ embroidery.'],
+      [/hand ?work|hand-?embroid/, 'Hand work', 'Detailed hand work, made with care.', 'बारीक hand work, बड़े प्यार से बना।', 'ಕೈಯಿಂದ ಮಾಡಿದ ಸೂಕ್ಷ್ಮ hand work.'],
+      [/sequin|sequence/, 'Sequin work', 'Sparkling sequin work that shines in every light.', 'चमकता sequin work, हर रोशनी में शानदार।', 'ಹೊಳೆಯುವ sequin work, ಪ್ರತಿ ಬೆಳಕಿನಲ್ಲೂ ಅದ್ಭುತ.'],
+      [/mirror/, 'Mirror work', 'Pretty mirror work that catches every eye.', 'खूबसूरत mirror work, सबकी नज़र खींचे।', 'ಸುಂದರ mirror work, ಎಲ್ಲರ ಕಣ್ಣು ಸೆಳೆಯುತ್ತದೆ.'],
+      [/zari|zardozi/, 'Zari work', 'Rich zari work for a royal look.', 'शानदार zari work, royal look के लिए।', 'ಶ್ರೀಮಂತ zari work, royal look ಗಾಗಿ.'],
+      [/kalamkari|block print|bandhani|ajrakh|leheriya|floral|digital print|printed|\bprint\b/, 'Printed', 'A beautiful print that grabs every eye.', 'खूबसूरत print जो सबकी नज़र खींचे।', 'ಎಲ್ಲರ ಕಣ್ಣು ಸೆಳೆಯುವ ಸುಂದರ print.'],
+      [/dupatta|duppata/, 'With dupatta', 'Comes with a matching dupatta.', 'Matching dupatta के साथ।', 'Matching dupatta ಜೊತೆಗೆ.'],
+      [/blouse/, 'With blouse', 'Comes with a matching blouse.', 'Matching blouse के साथ।', 'Matching blouse ಜೊತೆಗೆ.'],
+      [/pocket/, 'With pockets', 'Handy pockets, because style should be practical.', 'काम की pockets, style भी और सुविधा भी।', 'ಉಪಯುಕ್ತ pockets, style ಜೊತೆ ಸುಲಭ.'],
+      [/stretch/, 'Stretchable', 'Stretchable and easy to move in.', 'Stretchable, पहनने में आसान।', 'Stretchable, ಧರಿಸಲು ಸುಲಭ.'],
+      [/lining/, 'With lining', 'Soft lining for extra comfort.', 'Soft lining, extra comfort के लिए।', 'Soft lining, ಹೆಚ್ಚು comfort ಗಾಗಿ.'],
+      [/handloom|handmade|hand made/, 'Handmade', 'Handmade with love and care.', 'प्यार से बना handmade।', 'ಪ್ರೀತಿಯಿಂದ ಮಾಡಿದ handmade.'],
+      [/ready ?made|ready to wear|stitched/, 'Ready to wear', 'Ready to wear, no waiting for tailoring.', 'Ready to wear, tailoring का इंतज़ार नहीं।', 'Ready to wear, tailoring ಗೆ ಕಾಯಬೇಕಿಲ್ಲ.']];
+    const featHit = FEAT.filter((f) => f[0].test(hayD)).map((f) => ({ lab: [f[1], nextSub()], say: L(f[2], f[3], f[4]) }));
+    const fs2 = [...shuf2(featHit), ...shuf2(facts2)].slice(0, 2);
+    const OCP = { kids: ['parties', 'birthdays', 'family functions', 'festivals'], girls: ['parties', 'birthdays', 'family functions', 'festivals'], boys: ['parties', 'birthdays', 'family functions', 'festivals'], women: ['festivals', 'weddings', 'parties', 'family functions'], men: ['office', 'outings', 'parties', 'festivals'], everyone: ['every day', 'gifting', 'parties', 'festivals'] }[seg];
+    const [oa, ob] = shuf2(OCP), occ = pick1(OCC), l3 = L([occ, 'Made for it'], [OCCH[occ] || occ, 'बिल्कुल सही'], [OCCK[occ] || occ, 'ಸರಿಯಾದ ಆಯ್ಕೆ']);
+    const says = [h0, fs2[0].say, fs2[1].say, L(`Perfect for ${oa} and ${ob}.`, `${oa} और ${ob} के लिए एकदम perfect।`, `${oa} ಮತ್ತು ${ob} ಗೆ ಪರ್ಫೆಕ್ಟ್.`)];
+    const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1), l3b = [cap1(oa) + ' & ' + cap1(ob), l3[1]];
+    const lab = [l0, fs2[0].lab, fs2[1].lab, l3b]; // on-screen words come from the product, and match what is spoken
+    const pp = pics.length ? pics : [{ src: P(0) }], MOs = shuf2(['in', 'left', 'out', 'right']);
+    sc = lab.map((l, k) => ({ type: 'angle', big: l[0], sub: l[1], image: pp[k % pp.length].src, motion: MOs[k], say: says[k], min_duration: 2.3 }));
+    const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
+    sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
+    const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
+    sc.push({ type: 'clean', style: sty, end: true, big: isK ? 'SHOP NOW' : 'Shop Now', sub: '', image: P(0), say: pick1(CTAS), min_duration: 3.4 });
+  }
+  sc.forEach((x) => { x.bg = 'light'; });
+  const FX = ['clouds', 'petals', 'confetti', 'bokeh', 'glitter']; const fx = FX[Math.floor(Date.now() / 216e5) % FX.length]; // changes every 6 hours, so consecutive reels never share an effect; console.log('Effect:', fx);
+  const rnd1 = (a) => a[Math.floor(Math.random() * a.length)];
+  const hkW = String(prodPick ? prodPick.name : nm).replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').trim().split(/\s+/).filter(Boolean), hkI = hkW.findIndex((x) => /^(lehenga|saree|sari|kurti|gown|anarkali|salwar|dress|shirt|jeans|frock|earrings?|necklace|bangles?|handbag|wallet|shoes?|sandals?|heels|watch|bag|top|tops|set|suit|skirt|blouse|dupatta|palazzo|leggings|kurta|shorts|tshirt|t-shirt|hoodie|jacket|mug|cap)$/i.test(x)), hkEnd = hkI >= 0 ? hkI + 1 : Math.min(hkW.length, 3);
+  let hk2 = (hkW[hkEnd - 1] || 'NEW STYLE').toUpperCase(), hk1 = hkW.slice(Math.max(0, hkEnd - 3), hkEnd - 1).join(' ').toUpperCase();
+  while (hk1.length > 18 && hk1.includes(' ')) hk1 = hk1.replace(/^\S+\s+/, '');
+  if (hk2.length > 16) hk2 = hk2.slice(0, 16);
+  const shortTitle = (n) => { let s = String(n || '').split(/[|\u2013\u2014]/)[0].replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').replace(/\b(new|beautiful|gorgeous|most|ever|stylish|latest|trendy|designer|amazing|stunning|exclusive|collection|ladies|women'?s?)\b/gi, ' ').replace(/\s+/g, ' ').trim(); let w = s.split(' ').filter(Boolean).slice(0, 4); while (w.join(' ').length > 26 && w.length > 1) w.pop(); s = w.join(' ').replace(/\s+(with|and|for|of|in|set of)$/i, ''); if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()); return s.slice(0, 26); };
+  const cover_def = { type: 'bhook', bg: 'light', image: P(0), l1: hk1, l2: hk2, ttl: shortTitle(prodPick ? prodPick.name : nm), pal: Math.floor(Math.random() * 4), ...(VN ? { vn: rnd1(['PRICE DROP', 'SPECIAL OFFER', 'MEGA DISCOUNT', 'MEGA SALE']), offer: '\u20b9' + rupees(prodPick.price) } : {}), badge: VN ? 'OFFER \u20b9' + rupees(prodPick.price) : rnd1(['NEW ARRIVAL', 'JUST IN', 'TRENDING NOW', 'BEST SELLER', 'FESTIVE PICK', 'MUST HAVE', 'FRESH DROP']), rib: rnd1(['Order Now!', 'Shop the Look!', 'Grab Yours Today!', 'Shop Now!']) };
+  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: 0.15, captions: true, cover_scene: 0, scenes: sc };
+}
+console.log('Reel:', CUR);
+
+// music: pick a random track from /music and copy it where the kit looks for it
+const mdir = path.join(HERE, 'assets/music'); fs.mkdirSync(mdir, { recursive: true });
+const mus0 = fs.readdirSync(path.join(ROOT, 'music')).filter((f) => f.endsWith('.mp3')), mus = mus0.some((f) => /^ref-/.test(f)) ? mus0.filter((f) => /^ref-/.test(f)) : mus0; const pick = mus[Math.floor(Math.random() * mus.length)];
+fs.copyFileSync(path.join(ROOT, 'music', pick), path.join(mdir, pick));
+const credit = (() => { try { const m = fs.readFileSync(path.join(HERE, '../reel/autoreel.mjs'), 'utf8').match(/const TRACKS = (\[\[[\s\S]*?\]\]);/); const a = JSON.parse(m[1]).find((x) => x[0] === pick.replace('.mp3', '')); return a ? a[1] : ''; } catch { return ''; } })();
+
+const proj = path.join(HERE, 'projects/today'); fs.rmSync(proj, { recursive: true, force: true }); fs.mkdirSync(proj, { recursive: true });
+const { cap: _c, id: _i, ...script } = t; { const sc2 = script.scenes || [], last = sc2[sc2.length - 1]; if (last && last.say) { last.say = String(last.say).replace(/\s+$/, '') + (LG0 === 'hi' ? ' ज़्यादा offers के लिए हमारी WhatsApp community join करो।' : ' Join our WhatsApp community for more offers.'); last.min_duration = Math.max(Number(last.min_duration) || 0, 7); } } script.music = pick; script.music_volume = t.music_volume || 0.07;
+try { fs.cpSync(path.join(HERE, 'assets/fonts'), path.join(proj, 'fonts'), { recursive: true }); } catch {}
+fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify(script, null, 1));
+execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj], { stdio: 'inherit' });
+execFileSync('node', [path.join(HERE, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
+// shrink for upload: same picture quality to the eye, about 4 Mbit/s so a 45 s reel stays near 20 MB
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
+const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
+if (mp4.length > 28e6) throw new Error('video too big');
+
+const TAGS = { women: '#womenfashion #ethnicwear #sareesonline #kurti #indianfashion #ootd', men: '#mensfashion #menswear #mensstyle #gentlemen #ootdmen', kids: '#kidswear #kidsfashion #babyclothes #kidsstyle', girls: '#girlsfashion #kidswear #kidsfashion #babygirl', boys: '#boysfashion #kidswear #kidsfashion #boysclothes', everyone: '#newarrivals #trending #giftideas #fashionreels' };
+const seg2 = segOut;
+const dl2 = prodPick ? detailLines(prodPick).map((l) => l.replace(/Price:[^|\n]*\|?\s*/, '').replace(/^💰\s*$/, '')).filter((l) => l.trim()) : [];
+const cap0 = OFFER_CAP ? (OFFER_CAP + '\n\n' + credit).trim() : (prodPick ? `✨ ${t.topic}\n\n${VN ? '🔥 Price drop special offer: now \u20b9' + rupees(prodPick.price) + (Number(prodPick.originalPrice) > Number(prodPick.price) ? ' (MRP \u20b9' + rupees(prodPick.originalPrice) + ')' : '') + '\n\n' : ''}${dl2.join('\n')}${dl2.length ? '\n\n' : ''}${(shadeMode ? ['👇 Which colour is your pick? Comment 1, 2 or 3', ...ctaLines().slice(1)] : ctaLines()).join('\n')}\n\n${keywordHashtags(prodPick)} ${TAGS[seg2] || TAGS.everyone} #alvax #onlineshopping #shoponline #reels #udupi #india\n\n${credit}` : `💡 ${t.topic}\n\n🎁 Use code WELCOME10 for 10% OFF your first order\nFollow AlvaX for more tips.\n\n🛍️ alvax.in\n\n#alvax #shoppingtips #onlineshopping #reels #tips #udupi\n\n${credit}`).trim();
+const cap = (cap0 + '\n\n' + JOIN).trim();
+const cover = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(proj, 'cover.jpg')).toString('base64');
+const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap, at: Date.now() - 1000, name: OFFER_CAP ? 'Offer reel: ' + t.topic : (prodPick ? '' : 'Voice reel: ') + t.topic, pid: OFFER_CAP ? OFFER_PID : prodPick ? prodPick.id : '' });
+const CH = 525000, n = Math.ceil(mp4.length / CH);
+for (let i = 0; i < n; i++) await adm({ action: 'socialVidPut', id: add1.id, i, data: mp4.subarray(i * CH, (i + 1) * CH).toString('base64') });
+await adm({ action: 'socialVidDone', id: add1.id, n });
+console.log('Uploaded', add1.id, 'in', n, 'pieces');
+let st = '';
+for (let k = 0; k < 14; k++) {
+  await fetch(SITE + '/api/socialrun', { method: 'POST' }).catch(() => null); await sleep(k < 1 ? 5000 : 30000);
+  const x = ((await adm({ action: 'socialGet' })).q || []).find((y) => y.id === add1.id); st = x ? x.st : 'gone'; console.log('status', st, x && x.err ? x.err : '');
+  if (st === 'posted') break; if (st === 'failed' || st === 'missed') { console.error('FAILED:', x.err); await report(false, x.err || st); process.exit(2); }
+}
+if (st === 'posted') await report(true, ''); else await report(false, 'Instagram was still processing the video. It will be published when ready, check Instagram.');

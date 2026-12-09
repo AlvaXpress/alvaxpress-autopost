@@ -1,0 +1,226 @@
+[
+ {
+  "d": "2026-11-27",
+  "en": "Black Friday",
+  "short": "Black Friday",
+  "wish": "Black Friday की धमाका offer आ गई है!",
+  "seg": null,
+  "win": 3
+ },
+ {
+  "d": "2026-11-30",
+  "en": "Cyber Monday",
+  "short": "Cyber Monday",
+  "wish": "Cyber Monday की special offer!",
+  "seg": null,
+  "win": 1
+ },
+ {
+  "d": "2026-12-25",
+  "en": "Christmas",
+  "short": "Christmas",
+  "wish": "Merry Christmas! अपनों को दो एक खास gift।",
+  "seg": null,
+  "win": 9
+ },
+ {
+  "d": "2026-12-31",
+  "en": "New Year",
+  "short": "New Year",
+  "wish": "नया साल, नया style! Happy New Year।",
+  "seg": null,
+  "win": 7
+ },
+ {
+  "d": "2027-01-14",
+  "en": "Makar Sankranti and Pongal",
+  "short": "Sankranti",
+  "wish": "Sankranti और Pongal की शुभकामनाएं!",
+  "seg": null,
+  "win": 6
+ },
+ {
+  "d": "2027-01-26",
+  "en": "Republic Day",
+  "short": "Republic Day",
+  "wish": "Republic Day की शुभकामनाएं! खास offer।",
+  "seg": null,
+  "win": 5
+ },
+ {
+  "d": "2027-02-14",
+  "en": "Valentines Day",
+  "short": "Valentines",
+  "wish": "Valentine's Day पर अपनों को दो एक खास gift।",
+  "seg": null,
+  "win": 7
+ },
+ {
+  "d": "2027-03-06",
+  "en": "Maha Shivratri",
+  "short": "Shivratri",
+  "wish": "महा शिवरात्रि की शुभकामनाएं!",
+  "seg": null,
+  "win": 3
+ },
+ {
+  "d": "2027-03-08",
+  "en": "Womens Day",
+  "short": "Womens Day",
+  "wish": "Happy Women's Day! हर ladies के लिए खास offer।",
+  "seg": "women",
+  "win": 5
+ },
+ {
+  "d": "2027-03-10",
+  "en": "Eid al-Fitr",
+  "short": "Eid Mubarak",
+  "wish": "Eid Mubarak! नए कपड़े और खुशियाँ, सबके लिए।",
+  "seg": null,
+  "win": 8
+ },
+ {
+  "d": "2027-03-22",
+  "en": "Holi",
+  "short": "Holi",
+  "wish": "Happy Holi! रंगों के त्योहार की शुभकामनाएं।",
+  "seg": null,
+  "win": 7
+ },
+ {
+  "d": "2027-04-07",
+  "en": "Ugadi and Gudi Padwa",
+  "short": "Ugadi",
+  "wish": "Ugadi और Gudi Padwa की शुभकामनाएं! नए साल का नया style।",
+  "seg": null,
+  "win": 7
+ },
+ {
+  "d": "2027-04-14",
+  "en": "Baisakhi and Tamil New Year",
+  "short": "New Year",
+  "wish": "Baisakhi, Vishu और Tamil New Year की शुभकामनाएं!",
+  "seg": null,
+  "win": 3
+ },
+ {
+  "d": "2027-05-09",
+  "en": "Mothers Day",
+  "short": "Mothers Day",
+  "wish": "Happy Mother's Day! माँ के लिए एक खास gift।",
+  "seg": "women",
+  "win": 8
+ },
+ {
+  "d": "2027-05-17",
+  "en": "Eid al-Adha",
+  "short": "Eid Mubarak",
+  "wish": "Bakrid Mubarak! खुशियों का त्योहार मुबारक।",
+  "seg": null,
+  "win": 6
+ },
+ {
+  "d": "2027-06-20",
+  "en": "Fathers Day",
+  "short": "Fathers Day",
+  "wish": "Happy Father's Day! पापा के लिए एक खास gift।",
+  "seg": "men",
+  "win": 8
+ },
+ {
+  "d": "2027-08-01",
+  "en": "Friendship Day",
+  "short": "Friendship",
+  "wish": "Happy Friendship Day! दोस्तों को दो एक खास gift।",
+  "seg": null,
+  "win": 4
+ },
+ {
+  "d": "2027-08-15",
+  "en": "Independence Day",
+  "short": "Freedom",
+  "wish": "Independence Day की शुभकामनाएं! खास offer।",
+  "seg": null,
+  "win": 6
+ },
+ {
+  "d": "2027-08-17",
+  "en": "Raksha Bandhan",
+  "short": "Rakhi",
+  "wish": "Happy Raksha Bandhan! भाई बहन के प्यार का त्योहार।",
+  "seg": null,
+  "win": 10
+ },
+ {
+  "d": "2027-08-25",
+  "en": "Krishna Janmashtami",
+  "short": "Janmashtami",
+  "wish": "Janmashtami की शुभकामनाएं!",
+  "seg": null,
+  "win": 5
+ },
+ {
+  "d": "2027-09-04",
+  "en": "Ganesh Chaturthi",
+  "short": "Ganesh",
+  "wish": "गणपति बप्पा मोरया! Ganesh Chaturthi की शुभकामनाएं।",
+  "seg": null,
+  "win": 6
+ },
+ {
+  "d": "2027-09-12",
+  "en": "Onam",
+  "short": "Onam",
+  "wish": "Happy Onam! त्योहार की शुभकामनाएं।",
+  "seg": null,
+  "win": 5
+ },
+ {
+  "d": "2027-10-10",
+  "en": "Navratri and Dussehra",
+  "short": "Dussehra",
+  "wish": "Navratri और Dussehra की शुभकामनाएं! नए कपड़े, नया जोश।",
+  "seg": null,
+  "win": 10
+ },
+ {
+  "d": "2027-10-29",
+  "en": "Diwali",
+  "short": "Diwali",
+  "wish": "Happy Diwali! रोशनी के त्योहार पर अपनों को दो खास gift।",
+  "seg": null,
+  "win": 12
+ },
+ {
+  "d": "2027-11-14",
+  "en": "Childrens Day",
+  "short": "Kids Day",
+  "wish": "Happy Children's Day! बच्चों के लिए खास offer।",
+  "seg": "kids",
+  "win": 7
+ },
+ {
+  "d": "2027-11-26",
+  "en": "Black Friday",
+  "short": "Black Friday",
+  "wish": "Black Friday की धमाका offer आ गई है!",
+  "seg": null,
+  "win": 3
+ },
+ {
+  "d": "2027-12-25",
+  "en": "Christmas",
+  "short": "Christmas",
+  "wish": "Merry Christmas! अपनों को दो एक खास gift।",
+  "seg": null,
+  "win": 9
+ },
+ {
+  "d": "2027-12-31",
+  "en": "New Year",
+  "short": "New Year",
+  "wish": "नया साल, नया style! Happy New Year।",
+  "seg": null,
+  "win": 7
+ }
+]

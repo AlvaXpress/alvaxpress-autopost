@@ -1,0 +1,508 @@
+[
+ {
+  "topic": "Online shopping me fake product se kaise bache",
+  "tag": "SHOPPING TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Online shopping में धोखा खाना नहीं चाहते? ये तीन बातें check करो।",
+    "headline": "Online में *धोखा* मत खाओ",
+    "kicker": "3 आसान checks"
+   },
+   {
+    "type": "steps",
+    "say": "पहला, seller की असली details देखो। दूसरा, product की real photos देखो। तीसरा, return policy पढ़ो।",
+    "title": "बस *3 Steps*",
+    "items": [
+     {
+      "text": "Seller details देखो",
+      "icon": "user"
+     },
+     {
+      "text": "Real photos देखो",
+      "icon": "camera"
+     },
+     {
+      "text": "Return policy पढ़ो",
+      "icon": "doc"
+     }
+    ]
+   },
+   {
+    "type": "points",
+    "say": "और ध्यान रखो: बहुत ज्यादा सस्ता दाम, सिर्फ advance payment की जिद, और कोई contact detail नहीं, ये red flags हैं।",
+    "title": "ये *red flags* हैं",
+    "items": [
+     {
+      "text": "जरूरत से ज्यादा सस्ता",
+      "icon": "money"
+     },
+     {
+      "text": "सिर्फ advance payment",
+      "icon": "lock"
+     },
+     {
+      "text": "Contact detail नहीं",
+      "icon": "phone"
+     }
+    ]
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो TIPS.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "TIPS"
+   }
+  ],
+  "cap": "",
+  "id": 1
+ },
+ {
+  "topic": "Printed t-shirt ko lamba chalane ka tarika",
+  "tag": "CARE TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Printed t-shirt की print जल्दी खराब हो जाती है? गलती wash में होती है।",
+    "headline": "Print *जल्दी* क्यों उतरती है?",
+    "kicker": "Wash की गलती"
+   },
+   {
+    "type": "steps",
+    "say": "t-shirt को उल्टा करके wash करो, ठंडे पानी में धोओ, और सीधी तेज धूप में मत सुखाओ।",
+    "title": "सही *तरीका*",
+    "items": [
+     {
+      "text": "उल्टा करके धोओ",
+      "icon": "check"
+     },
+     {
+      "text": "ठंडा पानी",
+      "icon": "bolt"
+     },
+     {
+      "text": "छाया में सुखाओ",
+      "icon": "clock"
+     }
+    ]
+   },
+   {
+    "type": "compare",
+    "say": "गलत तरीका: गर्म पानी और तेज धूप। सही तरीका: ठंडा पानी और छाया।",
+    "title": "फर्क *देखो*",
+    "before": "गर्म पानी + तेज धूप",
+    "after": "ठंडा पानी + *छाया*"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो PRINT.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "PRINT"
+   }
+  ],
+  "cap": "",
+  "id": 2
+ },
+ {
+  "topic": "Custom print ke liye image kaisi honi chahiye",
+  "tag": "PRINT TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Custom print में design धुंधला आया? Image की quality सही नहीं थी।",
+    "headline": "Print *धुंधला* क्यों आता है?",
+    "kicker": "Image quality"
+   },
+   {
+    "type": "points",
+    "say": "हमेशा बड़ी और साफ image भेजो। Screenshot की जगह original file use करो। और PNG file में background हटाकर भेजो।",
+    "title": "Design भेजने से *पहले*",
+    "items": [
+     {
+      "text": "बड़ी, साफ image",
+      "icon": "camera"
+     },
+     {
+      "text": "Screenshot नहीं, original file",
+      "icon": "folder"
+     },
+     {
+      "text": "PNG, साफ background",
+      "icon": "doc"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "याद रखो, जितनी साफ image, उतनी अच्छी print।",
+    "headline": "साफ image = *बेहतरीन* print"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो PRINT.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "PRINT"
+   }
+  ],
+  "cap": "",
+  "id": 3
+ },
+ {
+  "topic": "Gift chunne ke 3 aasan tips",
+  "tag": "GIFT TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Gift क्या दें, समझ नहीं आ रहा? ये तीन सवाल खुद से पूछो।",
+    "headline": "सही *Gift* कैसे चुनें?",
+    "kicker": "3 सवाल"
+   },
+   {
+    "type": "steps",
+    "say": "पहला, उन्हें क्या पसंद है। दूसरा, वो रोज क्या use करते हैं। तीसरा, आपका budget क्या है।",
+    "title": "ये *3 सवाल*",
+    "items": [
+     {
+      "text": "उन्हें क्या पसंद है?",
+      "icon": "heart"
+     },
+     {
+      "text": "रोज क्या use करते हैं?",
+      "icon": "user"
+     },
+     {
+      "text": "आपका budget?",
+      "icon": "money"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "Personal touch वाला gift, जैसे नाम या photo वाला, हमेशा यादगार रहता है।",
+    "headline": "*Personal* gift = यादगार"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो GIFT.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "GIFT"
+   }
+  ],
+  "cap": "",
+  "id": 4
+ },
+ {
+  "topic": "Kapde kharidte waqt size ki galti kaise na ho",
+  "tag": "SIZE TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Online कपड़े मंगाए और size गलत निकला? इस बार ये करो।",
+    "headline": "Size की *गलती* बंद",
+    "kicker": "Online कपड़े"
+   },
+   {
+    "type": "steps",
+    "say": "अपना सबसे फिट कपड़ा लो, उसे बिछाकर नापो, और size chart से मिलाओ।",
+    "title": "बस *3 Steps*",
+    "items": [
+     {
+      "text": "फिट कपड़ा चुनो",
+      "icon": "user"
+     },
+     {
+      "text": "बिछाकर नापो",
+      "icon": "target"
+     },
+     {
+      "text": "Size chart से मिलाओ",
+      "icon": "chart"
+     }
+    ]
+   },
+   {
+    "type": "points",
+    "say": "ध्यान रखो: brand का नाम नहीं, size chart देखो। और doubt हो तो एक size बड़ा लो।",
+    "title": "ध्यान *रखना*",
+    "items": [
+     {
+      "text": "Brand नहीं, chart देखो",
+      "icon": "chart"
+     },
+     {
+      "text": "Doubt = एक size बड़ा",
+      "icon": "check"
+     }
+    ]
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो SIZE.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "SIZE"
+   }
+  ],
+  "cap": "",
+  "id": 5
+ },
+ {
+  "topic": "Imitation jewellery ko chamakdar kaise rakhe",
+  "tag": "CARE TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Jewellery जल्दी काली पड़ जाती है? इसकी वजह पानी और परफ्यूम है।",
+    "headline": "Jewellery *काली* क्यों पड़ती है?",
+    "kicker": "आसान care"
+   },
+   {
+    "type": "points",
+    "say": "नहाते समय उतार दो, परफ्यूम लगाने के बाद पहनो, और इस्तेमाल के बाद नरम कपड़े से पोंछो।",
+    "title": "ये *3 आदतें*",
+    "items": [
+     {
+      "text": "नहाते समय उतारो",
+      "icon": "clock"
+     },
+     {
+      "text": "Perfume के बाद पहनो",
+      "icon": "star"
+     },
+     {
+      "text": "नरम कपड़े से पोंछो",
+      "icon": "heart"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "और अलग डिब्बी में रखो, ताकि आपस में रगड़ न लगे।",
+    "headline": "*अलग डिब्बी* में रखो"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो CARE.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "CARE"
+   }
+  ],
+  "cap": "",
+  "id": 6
+ },
+ {
+  "topic": "Chhote business ke liye Instagram ka pehla kadam",
+  "tag": "BUSINESS TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "छोटा business है और Instagram से customer चाहिए? पहले ये तीन काम करो।",
+    "headline": "Instagram से *customer* कैसे?",
+    "kicker": "छोटे business के लिए"
+   },
+   {
+    "type": "steps",
+    "say": "पहला, bio में साफ लिखो आप क्या बेचते हो। दूसरा, हर दिन एक post या reel डालो। तीसरा, comments का जवाब जरूर दो।",
+    "title": "बस *3 Steps*",
+    "items": [
+     {
+      "text": "Bio में साफ लिखो",
+      "icon": "user"
+     },
+     {
+      "text": "रोज एक post",
+      "icon": "camera"
+     },
+     {
+      "text": "Comments का जवाब",
+      "icon": "heart"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "याद रखो, regular रहना सबसे बड़ा तरीका है।",
+    "headline": "*रोज* दिखो, *रोज* बढ़ो"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो BUSINESS.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "BUSINESS"
+   }
+  ],
+  "cap": "",
+  "id": 7
+ },
+ {
+  "topic": "Order dene se pehle ye 3 cheezein check karo",
+  "tag": "SHOPPING TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Order देने से पहले रुको। ये तीन चीजें check कर लो।",
+    "headline": "Order से पहले *रुको*",
+    "kicker": "1 मिनट का check"
+   },
+   {
+    "type": "points",
+    "say": "Delivery address सही है या नहीं, product का size और color सही चुना है या नहीं, और payment का तरीका सुरक्षित है या नहीं।",
+    "title": "ये *3 Checks*",
+    "items": [
+     {
+      "text": "Address सही है?",
+      "icon": "globe"
+     },
+     {
+      "text": "Size और color सही?",
+      "icon": "check"
+     },
+     {
+      "text": "Payment सुरक्षित?",
+      "icon": "lock"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "एक मिनट का check, बाद की परेशानी से बचा लेता है।",
+    "headline": "1 मिनट = *परेशानी* से बचत"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो TIPS.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "TIPS"
+   }
+  ],
+  "cap": "",
+  "id": 8
+ },
+ {
+  "topic": "Tohfa pack karne ka sundar tarika",
+  "tag": "GIFT TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Gift अच्छा है, पर packing सादी है? ये छोटे tricks try करो।",
+    "headline": "Gift packing *सुंदर* बनाओ",
+    "kicker": "सस्ते tricks"
+   },
+   {
+    "type": "steps",
+    "say": "साफ कागज़ या कपड़ा चुनो, ऊपर रिबन बाँधो, और एक छोटा हाथ से लिखा note लगाओ।",
+    "title": "बस *3 Steps*",
+    "items": [
+     {
+      "text": "साफ कागज़ चुनो",
+      "icon": "doc"
+     },
+     {
+      "text": "रिबन बाँधो",
+      "icon": "star"
+     },
+     {
+      "text": "छोटा note लिखो",
+      "icon": "heart"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "Packing देखकर ही सामने वाला खुश हो जाता है।",
+    "headline": "पहली खुशी *packing* से"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो GIFT.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "GIFT"
+   }
+  ],
+  "cap": "",
+  "id": 9
+ },
+ {
+  "topic": "Online payment safe rakhne ke tareeke",
+  "tag": "SAFETY TIP",
+  "voice": "hi-IN-MadhurNeural",
+  "rate": "+6%",
+  "music_volume": 0.1,
+  "captions": true,
+  "scenes": [
+   {
+    "type": "hook",
+    "say": "Online payment करते समय ये गलती मत करना।",
+    "headline": "Payment में *सावधानी*",
+    "kicker": "3 सुरक्षा नियम"
+   },
+   {
+    "type": "points",
+    "say": "कभी भी OTP किसी को मत बताओ। सिर्फ भरोसेमंद website पर payment करो। और अनजान link पर click मत करो।",
+    "title": "ये *3 नियम*",
+    "items": [
+     {
+      "text": "OTP किसी को नहीं",
+      "icon": "lock"
+     },
+     {
+      "text": "भरोसेमंद site पर ही",
+      "icon": "globe"
+     },
+     {
+      "text": "अनजान link नहीं",
+      "icon": "target"
+     }
+    ]
+   },
+   {
+    "type": "text",
+    "say": "शक हो तो रुक जाओ और पहले पूछ लो।",
+    "headline": "शक हो तो *रुको*"
+   },
+   {
+    "type": "cta",
+    "say": "ऐसे और shopping tips के लिए AlvaX को follow करो, और comment में लिखो SAFE.",
+    "headline": "और tips के लिए *follow* करो",
+    "keyword": "SAFE"
+   }
+  ],
+  "cap": "",
+  "id": 10
+ }
+]

@@ -1,0 +1,85 @@
+# Makes and posts one product reel with an AI voiceover and light music, twice a day.
+# 9:00 am and 6:00 pm India time (03:30 and 12:30 UTC) are SheScale / Alva Factory reels; 1:00 pm (07:30 UTC) is the VeryNice reel with the offer price. GitHub can start a few minutes late.
+name: Voice reel to Instagram
+on:
+  schedule:
+    - cron: "30 3 * * *"    # 9:00 am India product reel (first try)
+    - cron: "45 3 * * *"    # 9:00 am India product reel (backup try, skipped if already posted)
+    - cron: "0 4 * * *"    # 9:00 am India product reel (backup try, skipped if already posted)
+    - cron: "15 4 * * *"    # 9:00 am India product reel (backup try, skipped if already posted)
+    - cron: "30 4 * * *"    # 9:00 am India product reel (backup try, skipped if already posted)
+    - cron: "45 4 * * *"    # 9:00 am India product reel (backup try, skipped if already posted)
+    - cron: "30 7 * * *"    # 1:00 pm India VeryNice reel (first try)
+    - cron: "45 7 * * *"    # 1:00 pm India VeryNice reel (backup try, skipped if already posted)
+    - cron: "0 8 * * *"    # 1:00 pm India VeryNice reel (backup try, skipped if already posted)
+    - cron: "15 8 * * *"    # 1:00 pm India VeryNice reel (backup try, skipped if already posted)
+    - cron: "30 8 * * *"    # 1:00 pm India VeryNice reel (backup try, skipped if already posted)
+    - cron: "45 8 * * *"    # 1:00 pm India VeryNice reel (backup try, skipped if already posted)
+    - cron: "30 12 * * *"    # 6:00 pm India SheScale reel (first try)
+    - cron: "45 12 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+    - cron: "0 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+    - cron: "15 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+    - cron: "30 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+    - cron: "45 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Tip topic 1-10 (blank = a product from your store)"
+        default: ""
+      kind:
+        description: "Type 'offer' for the festival reel, 'angles' for the every-angle reel, 'verynice' for the VeryNice-only reel with offer price (blank = a product reel)"
+        default: ""
+      lang:
+        description: "Voice language: hi (Hindi) or en (English). Blank = takes turns"
+        default: ""
+concurrency:
+  group: voice-reel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - run: echo "T0=$(date +%s)" >> $GITHUB_ENV
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install edge-tts
+          sudo apt-get install -y fonts-noto-core || true
+      - name: Fonts
+        run: |
+          mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -m 60 -o BodoniModa.ttf "$G/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf" || true
+          curl -fsSL -m 60 -o DancingScript.ttf "$G/dancingscript/DancingScript%5Bwght%5D.ttf" || true
+          curl -fsSL -m 60 -o Montserrat.ttf "$G/montserrat/Montserrat%5Bwght%5D.ttf" || true
+          ls -la
+      - name: Make and post the voice reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SITE: https://alvaxpress.store
+          TOPIC: ${{ github.event.inputs.topic }}
+          CHROME_PATH: /usr/bin/google-chrome
+          EVENT: ${{ github.event_name }}
+          KIND: ${{ github.event.inputs.kind }}
+          REEL_LANG: ${{ github.event.inputs.lang }}
+        run: node .github/voicereel/run.mjs
+      - name: Keep the thumbnail for checking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cover
+          path: .github/voicereel/projects/today/cover.jpg
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Report minutes used
+        if: always()
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          M=$(( ( $(date +%s) - T0 + 59 ) / 60 + 1 ))
+          curl -fsS -m 30 -X POST https://alvaxpress.store/api/admin -H "x-admin-password: $ADMIN_PASSWORD" -H "x-job: github" -H "content-type: application/json" -d "{\"action\":\"ghUsage\",\"wf\":\"voice\",\"mins\":$M}" || true

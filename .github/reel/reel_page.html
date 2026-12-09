@@ -1,0 +1,117 @@
+<!doctype html><html><head><meta charset="utf-8"><style>
+@font-face{font-family:Poppins;font-weight:400 900;src:url(fonts/Poppins-Bold.ttf)}
+html,body{margin:0;background:#000}canvas{display:block;width:1080px;height:1920px}</style></head><body><canvas id="cv" width="1080" height="1920"></canvas>
+<script>
+const inr=n=>"\u20b9"+Number(n).toLocaleString("en-IN"),sh=a=>[...a].sort(()=>Math.random()-.5),rp=a=>a[Math.floor(Math.random()*a.length)];
+const custom=p=>p.gpxp||((p.tags||[]).includes("plain")&&(p.cats||[]).includes("men"));
+const O=()=>"https://alvaxpress.store";
+const HE=[ // [hook shown on the picture, caption line]; m = morning, e = evening, c = for customisable products only
+   {m:1,h:"Start your day in style",c:p=>`Good morning! ${p.name} is ready to make today a little better.`},
+   {m:1,h:"Today's pick",c:p=>`Today's pick from AlvaXpress: ${p.name}. Simple, stylish and made to be noticed.`},
+   {m:1,h:"Fresh find",c:p=>`Fresh find of the day: ${p.name}.`},
+   {m:1,h:"Make it a good one",c:p=>`Treat yourself or someone you love today with ${p.name}.`},
+   {e:1,h:"Tonight's treat",c:p=>`Evening treat: ${p.name}. Order tonight and we get started right away.`},
+   {e:1,h:"Wind down in style",c:p=>`Scrolling this evening? Stop here: ${p.name}.`},
+   {e:1,h:"You deserve this",c:p=>`You worked hard today. You deserve ${p.name}.`},
+   {h:"Gift idea",c:p=>`Looking for a gift that feels personal? ${p.name} is a lovely choice.`},
+   {h:"Pure quality",c:p=>`Quality you can feel. ${p.name}, delivered to your home across India.`},
+   {h:"Customer favourite",c:p=>`Our customers love ${p.name}. Find out why.`},
+   {h:"Loved by many",c:p=>`${p.name}: one of the most-viewed picks this week.`},
+   {h:"Make it yours",x:1,c:p=>`Your picture. Your logo. Your style. Upload your design on ${p.name} and see the mockup before we print.`},
+   {h:"Print your own design",x:1,c:p=>`Print your own design on ${p.name}. Pick colour, add your photo, approve the mockup, and we deliver it.`},
+   {h:"Team or event?",x:1,c:p=>`Need T-shirts for your team, school or event? ${p.name} with your logo, in bulk, with a quote on WhatsApp.`},
+   {h:"Be the only one",x:1,c:p=>`Nobody else will have this. Design your own ${p.name}.`}];
+  const HH=[{h:"Aaj ka pick",c:p=>`Aaj ka pick: ${p.name}. Stylish bhi, comfortable bhi.`},{h:"Dekho zara",c:p=>`Dekho zara, ${p.name}. Aapko pasand aayega!`},{h:"Gift ke liye perfect",c:p=>`Gift ke liye kuch khaas chahiye? ${p.name} lo aur sabko surprise karo.`},{h:"Apna design banao",x:1,c:p=>`Apni photo ya logo ${p.name} par print karwao. Printing se pehle mockup dikhate hain.`},{h:"Abhi order karo",c:p=>`${p.name}: abhi order karo, ghar tak delivery.`}];
+  const CTA=["Order at alvaxpress.store (link in bio).","Shop now: alvaxpress.store (link in bio).","Tap the link in bio to order.","Order on alvaxpress.store. Delivery across India.","Message us on WhatsApp or order at alvaxpress.store."];
+  const tagw=n=>String(n||"").split(/[^A-Za-z]+/).filter(w=>w.length>3&&!/^(with|from|this|that|plain|your|men|women|kids|round|neck|premium|cotton)$/i.test(w)).slice(0,2).map(w=>"#"+w[0].toUpperCase()+w.slice(1).toLowerCase());
+  const tags=p=>{const c=p.cats||[],t=["#AlvaXpress","#MadeInIndia","#OnlineShopping"];if(c.includes("men"))t.push("#MensFashion","#Tshirt");if(c.includes("women"))t.push("#WomensFashion");if(c.includes("kids"))t.push("#KidsFashion");if(c.includes("gifts"))t.push("#GiftIdeas","#PersonalisedGifts");if(c.includes("sarees"))t.push("#Sarees","#EthnicWear");if(custom(p))t.push("#CustomTshirt","#PrintOnDemand");t.push("#CustomizedGifts",...tagw(p.name));return[...new Set(t)].slice(0,12).join(" ")};
+  
+function words(ctx,t,mw){const out=[];let line="";for(const w of String(t).split(/\s+/)){const x=line?line+" "+w:w;if(ctx.measureText(x).width>mw&&line){out.push(line);line=w}else line=x}if(line)out.push(line);return out}
+  const rr=(c,x,y,w,h,r)=>{c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()};
+  const cover=(c,im,x,y,w,h)=>{const k=Math.max(w/im.width,h/im.height),sw=w/k,sh=h/k;c.drawImage(im,(im.width-sw)/2,(im.height-sh)/2,sw,sh,x,y,w,h)};
+  const contain=(c,im,x,y,w,h)=>{const k=Math.min(w/im.width,h/im.height),dw=im.width*k,dh=im.height*k;c.drawImage(im,x+(w-dw)/2,y+(h-dh)/2,dw,dh)};
+  const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+  const NAVY="#0d1b40",GOLD="#d4a93c",FONT="Poppins,'Segoe UI',Arial,sans-serif";
+  function text(c,t,x,y,size,col,wt,al,mw,lh){c.font=`${wt||800} ${size}px ${FONT}`;c.fillStyle=col;c.textAlign=al||"left";const ls=words(c,t,mw||900);ls.forEach((l,i)=>c.fillText(l,x,y+i*(lh||size*1.12)));return ls.length*(lh||size*1.12)}
+  function render(im,logo,p,hook,tpl){
+    const cv=document.createElement("canvas");cv.width=1080;cv.height=1350;const c=cv.getContext("2d");c.textBaseline="alphabetic";
+    const pr=inr(p.price),nm=p.name.length>46?p.name.slice(0,44)+"…":p.name;
+    const brand=(x,y,col)=>{c.save();c.beginPath();c.arc(x+40,y+40,40,0,7);c.clip();c.drawImage(logo,x,y,80,80);c.restore();text(c,"AlvaXpress",x+96,y+55,36,col,700,"left",500)};
+    if(tpl===0){cover(c,im,0,0,1080,1350);const g=c.createLinearGradient(0,600,0,1350);g.addColorStop(0,"rgba(8,14,36,0)");g.addColorStop(1,"rgba(8,14,36,.92)");c.fillStyle=g;c.fillRect(0,600,1080,750);
+      const g2=c.createLinearGradient(0,0,0,220);g2.addColorStop(0,"rgba(8,14,36,.7)");g2.addColorStop(1,"rgba(8,14,36,0)");c.fillStyle=g2;c.fillRect(0,0,1080,220);brand(50,40,"#fff");
+      const h=text(c,hook,60,1020,92,"#fff",800,"left",960,100);text(c,nm,60,1020+h+10,42,"#f3e3b0",600,"left",700);
+      c.fillStyle=GOLD;rr(c,60,1230,300,84,42);c.fill();text(c,pr,210,1288,46,NAVY,800,"center");text(c,"alvaxpress.store",1020,1288,36,"#fff",600,"right")}
+    else if(tpl===1){c.fillStyle=NAVY;c.fillRect(0,0,1080,1350);const g=c.createRadialGradient(540,700,50,540,700,800);g.addColorStop(0,"#23469a");g.addColorStop(1,NAVY);c.fillStyle=g;c.fillRect(0,0,1080,1350);brand(50,40,"#fff");
+      const h=text(c,hook,540,230,84,"#fff",800,"center",940,92);c.save();rr(c,90,250+h,900,780-h+40,40);c.clip();c.fillStyle="#fff";c.fillRect(90,250+h,900,820);contain(c,im,90,250+h,900,780-h+40);c.restore();
+      c.fillStyle=GOLD;rr(c,330,1160,420,90,45);c.fill();text(c,pr,540,1223,50,NAVY,800,"center");text(c,nm,540,1300,36,"#f3e3b0",600,"center",960)}
+    else if(tpl===2){c.fillStyle="#f8efd8";c.fillRect(0,0,1080,1350);c.fillStyle=GOLD;c.fillRect(0,0,1080,16);brand(50,50,NAVY);
+      c.save();c.shadowColor="rgba(13,27,64,.35)";c.shadowBlur=40;c.shadowOffsetY=20;c.fillStyle="#fff";rr(c,110,200,860,860,36);c.fill();c.restore();c.save();rr(c,130,220,820,820,26);c.clip();cover(c,im,130,220,820,820);c.restore();
+      c.save();c.translate(870,250);c.rotate(.2);c.fillStyle=NAVY;rr(c,-110,-40,220,80,40);c.fill();text(c,pr,0,16,40,"#fff",800,"center");c.restore();
+      const h=text(c,hook,540,1150,70,NAVY,800,"center",940,76);text(c,nm,540,1150+h+14,36,"#5a4a1a",600,"center",900)}
+    else if(tpl===3){c.fillStyle="#fff";c.fillRect(0,0,1080,1350);cover(c,im,0,0,1080,900);c.fillStyle=NAVY;c.fillRect(0,880,1080,470);c.fillStyle=GOLD;c.fillRect(0,880,1080,12);brand(50,40,"#fff");
+      const h=text(c,hook,60,990,76,"#fff",800,"left",960,82);text(c,nm,60,990+h+8,38,"#f3e3b0",600,"left",960);
+      c.fillStyle=GOLD;rr(c,60,1230,290,84,42);c.fill();text(c,pr,205,1288,46,NAVY,800,"center");text(c,"Order now",1020,1288,40,"#fff",700,"right")}
+    else{cover(c,im,0,0,1080,1350);c.fillStyle="rgba(13,27,64,.88)";c.fillRect(0,0,1080,330);c.fillStyle=GOLD;c.fillRect(0,330,1080,10);brand(50,28,"#fff");text(c,hook,540,200,76,"#fff",800,"center",960,82);
+      c.fillStyle="rgba(13,27,64,.9)";c.fillRect(0,1180,1080,170);text(c,nm,540,1250,40,"#f3e3b0",600,"center",960);text(c,pr+"   |   alvaxpress.store",540,1312,44,"#fff",800,"center",1000)}
+    return cv.toDataURL("image/jpeg",.88)}
+  const ist=(d,h,mi)=>Date.UTC(d.getUTCFullYear(),d.getUTCMonth(),d.getUTCDate(),h,mi)-19800000;
+  const fmt=t=>new Date(t).toLocaleString("en-IN",{timeZone:"Asia/Kolkata",weekday:"short",day:"numeric",month:"short",hour:"numeric",minute:"2-digit"});
+  /* every picture and colour of a product (same-origin only, so the canvas stays clean) */
+  function slidesOf(p){const out=[],seen=new Set(),add=(src,label,hex)=>{if(!src||!String(src).startsWith("/")||seen.has(src))return;seen.add(src);out.push({src,label:label||"",hex:hex||""})};
+    (p.images||[]).slice(0,3).forEach(u=>add(u,""));
+    Object.entries(p.colorImages||{}).forEach(([col,o])=>{const u=o&&(o.front||Object.values(o)[0]);add(u,col,(p.colorHex||{})[col])});
+    (p.images||[]).slice(3,6).forEach(u=>add(u,""));return out.slice(0,6)}
+  
+const hexOf=(n,h)=>{if(/^#[0-9a-f]{3,8}$/i.test(h||""))return h;const t=document.createElement("canvas").getContext("2d");t.fillStyle="#999";t.fillStyle=String(n||"").toLowerCase().replace(/[^a-z]/g,"");return t.fillStyle};
+  
+const PAL=[["#ff3d77","#ff9a3d","#7a2cff"],["#00c6ff","#7b2cff","#ff2d95"],["#ff512f","#dd2476","#fcb045"],["#00b09b","#96c93d","#0d1b40"],["#fc00ff","#00dbde","#1b2a8a"],["#f7971e","#ffd200","#e52d27"]];
+  const cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v)),eo=t=>1-Math.pow(1-cl(t),3),eb=t=>{t=cl(t);return 1+2.7*Math.pow(t-1,3)+1.7*Math.pow(t-1,2)};
+  const MIME=["video/mp4;codecs=avc1.42E01E,mp4a.40.2","video/mp4;codecs=avc1,mp4a.40.2","video/mp4;codecs=avc1","video/mp4","video/webm;codecs=vp9,opus","video/webm"];
+  const mimeOf=()=>{try{return MIME.find(m=>MediaRecorder.isTypeSupported(m))||""}catch(e){return""}};
+  const SL=2.0,INTRO=2.2,OUTRO=2.6;
+  function drawReel(c,t,S){const W=1080,H=1920,pal=S.pal,n=S.slides.length,T=INTRO+n*SL+OUTRO;
+    const a=t*.35,g=c.createLinearGradient(W/2+Math.cos(a)*W,H/2+Math.sin(a)*H,W/2-Math.cos(a)*W,H/2-Math.sin(a)*H);g.addColorStop(0,pal[0]);g.addColorStop(.5,pal[1]);g.addColorStop(1,pal[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+    for(let i=0;i<16;i++){const sx=(i*173)%W,sp=40+(i*37)%70,y=H-((t*sp+i*211)%(H+200))+100,r=30+(i*29)%70;c.fillStyle=i%3?"rgba(255,255,255,.13)":"rgba(255,225,120,.2)";c.beginPath();c.arc(sx+Math.sin(t+i)*30,y,r,0,7);c.fill()}
+    const brand=()=>{c.save();c.beginPath();c.arc(120,110,46,0,7);c.clip();c.drawImage(S.logo,74,64,92,92);c.restore();text(c,"AlvaXpress",186,128,44,"#fff",800,"left",600)};
+    if(t<INTRO){const words=S.hook.split(" "),k=Math.ceil(words.length/2),L=[words.slice(0,k).join(" "),words.slice(k).join(" ")].filter(Boolean);
+      L.forEach((l,i)=>{const p=eb((t-.15-i*.45)/.55);c.save();c.translate(W/2,820+i*190);c.scale(.4+.6*p,.4+.6*p);c.globalAlpha=cl(p);text(c,l,0,0,118,i?"#fff6a8":"#fff",800,"center",980,120);c.restore()});
+      const p2=eb((t-1.1)/.5);c.save();c.translate(W/2,1250);c.scale(p2,p2);c.fillStyle="#fff";rr(c,-250,-70,500,140,70);c.fill();text(c,"From "+S.price,0,22,68,"#0d1b40",800,"center",480);c.restore();brand()}
+    else if(t<INTRO+n*SL){const u=t-INTRO,i=Math.min(n-1,Math.floor(u/SL)),lt=u-i*SL,p=eo(lt/.6),sl=S.slides[i],ty=(S.tr+i)%5;brand();
+      const card=(im,e,type,kb,alpha)=>{c.save();const cx=W/2,cy=900;c.globalAlpha=alpha;
+        if(type===0)c.translate((1-e)*1300,0);else if(type===1){c.translate(cx,cy);c.scale(.55+.45*e,.55+.45*e);c.rotate((1-e)*-.16);c.translate(-cx,-cy)}else if(type===3){c.translate(cx,0);c.scale(Math.max(.02,Math.abs(Math.cos((1-e)*Math.PI/2))),1);c.translate(-cx,0)}else if(type===4)c.translate(0,-(1-e)*1300);
+        if(type===2){c.beginPath();c.arc(cx,cy,(e)*1100,0,7);c.clip()}
+        c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=50;c.shadowOffsetY=24;c.fillStyle="#fff";rr(c,70,290,940,1220,60);c.fill();c.shadowColor="transparent";c.save();rr(c,70,290,940,1220,60);c.clip();const sc=1+.07*kb;c.translate(cx,cy);c.scale(sc,sc);c.translate(-cx,-cy);contain(c,im,95,315,890,1170);c.restore();c.restore()};
+      if(i>0&&p<1){card(S.ims[i-1],1,0,1,cl(1-p));}
+      card(sl.im,p,ty,cl(lt/SL),1);
+      if(lt<.12){c.fillStyle=`rgba(255,255,255,${.7*(1-lt/.12)})`;c.fillRect(0,0,W,H)}
+      const lab=sl.label||S.name.slice(0,26),pp=eb((lt-.25)/.45);c.save();c.translate(W/2,1600);c.scale(pp,pp);c.font=`800 56px ${FONT}`;const w=c.measureText(lab).width+130;c.fillStyle="#0d1b40";rr(c,-w/2,-60,w,120,60);c.fill();if(sl.label){c.fillStyle=hexOf(sl.label,sl.hex);c.strokeStyle="#fff";c.lineWidth=5;c.beginPath();c.arc(-w/2+62,0,26,0,7);c.fill();c.stroke()}text(c,lab,sl.label?-w/2+104:0,20,56,"#fff",800,sl.label?"left":"center",w);c.restore();
+      const pulse=1+.06*Math.sin(t*8);c.save();c.translate(930,250);c.rotate(.18);c.scale(pulse,pulse);c.fillStyle="#ffd54a";rr(c,-120,-48,240,96,48);c.fill();text(c,S.price,0,16,50,"#0d1b40",800,"center",230);c.restore();
+      for(let d=0;d<n;d++){c.fillStyle=d===i?"#fff":"rgba(255,255,255,.45)";c.beginPath();c.arc(W/2+(d-(n-1)/2)*40,1780,d===i?11:8,0,7);c.fill()}
+      text(c,"alvaxpress.store",W/2,1850,40,"#fff",700,"center",900)}
+    else{const u=t-INTRO-n*SL,p=eb(u/.7);c.save();c.translate(W/2,620);c.scale(p,p);c.rotate((1-cl(u/.9))*6.28);c.beginPath();c.arc(0,0,250,0,7);c.clip();c.drawImage(S.logo,-250,-250,500,500);c.restore();
+      const q=cl((u-.5)/.4);c.globalAlpha=q;text(c,"Order now",W/2,1110,110,"#fff",800,"center",980,120);text(c,"alvaxpress.store",W/2,1250,80,"#fff6a8",800,"center",980);text(c,"Delivery across India",W/2,1370,52,"#fff",600,"center",980);text(c,"Custom prints | Bulk orders",W/2,1460,46,"#fff",600,"center",980);c.globalAlpha=1;
+      for(let i=0;i<30;i++){const x=(i*97)%W,y=((u*320+i*131)%(H+100))-50;c.fillStyle=["#fff","#ffd54a","#ff3d77","#00e5ff"][i%4];c.fillRect(x,y,14,24)}}
+    return T}
+  
+const pickHook=(p,slot,used)=>{const opts=HE.filter(x=>(!x.m||slot==="m")&&(!x.e||slot==="e")&&(!x.x||custom(p))).concat(Math.random()<.25?HH.filter(x=>!x.x||custom(p)):[]);let hk=rp(opts);for(let k=0;k<6&&used[hk.h];k++)hk=rp(opts);used[hk.h]=1;return hk};
+  const capOf=(hk,p,track)=>[hk.h+(/[?!.]$/.test(hk.h)?"":"!"),hk.c(p),"",rp(CTA),"Price: "+inr(p.price),(track&&track.credit)?"\n"+track.credit:"","",tags(p)].join("\n").replace(/\n{3,}/g,"\n\n");
+  
+let S=null,C=null;
+window.setup=async d=>{await document.fonts.load("800 40px Poppins");await document.fonts.load("600 40px Poppins");C=document.getElementById("cv").getContext("2d");C.textBaseline="alphabetic";
+  const sl=d.slides.map(x=>({label:x.label,hex:x.hex,src:x.src}));for(const s of sl)s.im=await loadImg(s.src);for(let k=0;sl.length<3&&k<6;k++)sl.push({...sl[k%Math.max(1,sl.length)]});
+  const logo=await loadImg(d.logo);S={slides:sl,ims:sl.map(s=>s.im),logo,hook:d.hook,name:d.name,price:d.price,pal:PAL[d.pal%PAL.length],tr:d.tr};
+  return INTRO+sl.length*SL+OUTRO};
+window.frame=t=>{drawReel(C,t,S)};
+window.cover=()=>{const c=C,W=1080,H=1920,pal=S.pal;
+  const g=c.createLinearGradient(0,0,W,H);g.addColorStop(0,pal[0]);g.addColorStop(.5,pal[1]);g.addColorStop(1,pal[2]);c.fillStyle=g;c.fillRect(0,0,W,H);
+  for(let i=0;i<14;i++){c.fillStyle=i%3?"rgba(255,255,255,.14)":"rgba(255,225,120,.22)";c.beginPath();c.arc((i*173)%W,(i*271)%H,40+(i*37)%80,0,7);c.fill()}
+  c.save();c.beginPath();c.arc(120,150,46,0,7);c.clip();c.drawImage(S.logo,74,104,92,92);c.restore();text(c,"AlvaXpress",186,168,44,"#fff",800,"left",600);
+  c.save();c.shadowColor="rgba(0,0,0,.35)";c.shadowBlur=18;c.shadowOffsetY=6;const h=text(c,S.hook,W/2,470,112,"#fff",800,"center",960,118);c.restore();
+  const top=470+h+10;c.save();c.translate(W/2,top+470);c.rotate(-.04);c.shadowColor="rgba(0,0,0,.4)";c.shadowBlur=50;c.shadowOffsetY=24;c.fillStyle="#fff";rr(c,-420,-460,840,920,56);c.fill();c.shadowColor="transparent";c.save();rr(c,-420,-460,840,920,56);c.clip();contain(c,S.ims[0],-400,-440,800,880);c.restore();c.restore();
+  c.save();c.translate(850,top+60);c.rotate(.14);c.fillStyle="#ffd54a";rr(c,-150,-60,300,120,60);c.fill();text(c,S.price,0,22,62,"#0d1b40",800,"center",290);c.restore();
+  const nm=S.name.length>34?S.name.slice(0,32)+"…":S.name;c.font="800 52px Poppins";const w=Math.min(960,c.measureText(nm).width+120);c.fillStyle="#0d1b40";rr(c,W/2-w/2,1560,w,110,55);c.fill();text(c,nm,W/2,1630,52,"#fff",800,"center",w);
+  c.save();c.translate(W/2,1760);c.fillStyle="#fff";c.beginPath();c.moveTo(-26,-30);c.lineTo(34,0);c.lineTo(-26,30);c.closePath();c.fill();c.restore();
+  text(c,"alvaxpress.store",W/2,1860,44,"#fff",700,"center",900)};
+
+window.gen=(p,slot,credit)=>{const hk=pickHook(p,slot,{});return{hook:hk.h,cap:capOf(hk,p,credit?{credit}:null),pal:Math.floor(Math.random()*PAL.length),tr:Math.floor(Math.random()*5)}};
+</script></body></html>

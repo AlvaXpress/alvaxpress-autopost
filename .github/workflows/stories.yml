@@ -1,0 +1,62 @@
+# Instagram Story daily. Free: uses the same GitHub runner as the reels (about 2 minutes each run).
+name: Instagram Story daily
+on:
+  schedule:
+    - cron: "30 5 * * *"    # 11:00 am India (first try)
+    - cron: "45 5 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "0 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "15 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "30 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "45 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "30 14 * * *"    # 8:00 pm India (first try)
+    - cron: "45 14 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "0 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "15 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "30 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "45 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+  workflow_dispatch:
+concurrency:
+  group: story-ig
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - run: echo "T0=$(date +%s)" >> $GITHUB_ENV
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+      - name: Fonts
+        run: |
+          mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -m 60 -o BodoniModa.ttf "$G/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf" || true
+          curl -fsSL -m 60 -o DancingScript.ttf "$G/dancingscript/DancingScript%5Bwght%5D.ttf" || true
+          curl -fsSL -m 60 -o Montserrat.ttf "$G/montserrat/Montserrat%5Bwght%5D.ttf" || true
+      - name: Make and post
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SITE: https://alvaxpress.store
+          MODE: story
+          CHROME_PATH: /usr/bin/google-chrome
+          EVENT: ${{ github.event_name }}
+        run: node .github/stories/run.mjs
+      - name: Keep the picture for checking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: preview
+          path: .github/stories/work/preview.jpg
+          retention-days: 3
+          if-no-files-found: ignore
+      - name: Report minutes used
+        if: always()
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          M=$(( ( $(date +%s) - T0 + 59 ) / 60 + 1 ))
+          curl -fsS -m 30 -X POST https://alvaxpress.store/api/admin -H "x-admin-password: $ADMIN_PASSWORD" -H "x-job: github" -H "content-type: application/json" -d "{\"action\":\"ghUsage\",\"wf\":\"helper\",\"mins\":$M}" || true

@@ -1,0 +1,19 @@
+# Answers Instagram comments that ask for the link (SHOP, price, link, buy...) with the product link and the WELCOME10 offer. Free; about 1 minute per run.
+name: Instagram comment replies
+on:
+  schedule:
+    - cron: "40 3,6,9,12,15 * * *"   # 9:10 am, 12:10 pm, 3:10 pm, 6:10 pm, 9:10 pm India
+  workflow_dispatch:
+concurrency:
+  group: ig-replies
+  cancel-in-progress: false
+jobs:
+  reply:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Reply to comments
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          curl -sS -m 120 -X POST https://alvaxpress.store/api/admin -H "x-admin-password: $ADMIN_PASSWORD" -H "x-job: github" -H "content-type: application/json" -d '{"action":"igReplyRun"}'
