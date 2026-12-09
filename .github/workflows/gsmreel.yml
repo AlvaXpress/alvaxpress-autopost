@@ -1,0 +1,64 @@
+# Daily fabric GSM tip reel with an AI voice (English and Hindi on alternate days), posted to Instagram through the store.
+# 2:00 pm Dubai / 3:30 pm India (10:00 UTC). Backup timers skip if today's GSM reel already went out.
+name: GSM tip reel daily
+on:
+  schedule:
+    - cron: "0 10 * * *"     # 2:00 pm Dubai (first try)
+    - cron: "25 10 * * *"    # backup try, skipped if already posted
+    - cron: "50 10 * * *"    # backup try, skipped if already posted
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic number 1-25 (blank = today's topic)"
+        default: ""
+      lang:
+        description: "Voice language: en or hi (blank = takes turns)"
+        default: ""
+      dry:
+        description: "Type yes to only make the video (download it from the run page) without posting"
+        default: ""
+concurrency:
+  group: gsm-reel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install edge-tts
+          sudo apt-get install -y fonts-noto-core || true
+      - name: Fonts
+        run: |
+          mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -m 60 -o BodoniModa.ttf "$G/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf" || true
+          curl -fsSL -m 60 -o DancingScript.ttf "$G/dancingscript/DancingScript%5Bwght%5D.ttf" || true
+          curl -fsSL -m 60 -o Montserrat.ttf "$G/montserrat/Montserrat%5Bwght%5D.ttf" || true
+      - name: Make and post the GSM reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SITE: https://alvaxpress.store
+          CHROME_PATH: /usr/bin/google-chrome
+          EVENT: ${{ github.event_name }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          REEL_LANG: ${{ github.event.inputs.lang }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: node .github/gsm/run.mjs
+      - name: Keep the video for checking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gsm-reel
+          path: |
+            .github/gsm/work/reel_small.mp4
+            .github/gsm/work/cover.jpg
+            .github/gsm/work/caption.txt
+          retention-days: 3
+          if-no-files-found: ignore

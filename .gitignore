@@ -1,1 +1,5 @@
 __pycache__/
+node_modules/
+.github/gsm/work/
+.github/guide/work/
+.github/voicereel/assets/music/

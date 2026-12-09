@@ -1,0 +1,63 @@
+# "How to shop on AlvaX" reel: a browser opens alvax.in on a phone-sized screen, searches, opens a product, picks a size
+# and adds it to the cart (nothing is ordered); the screenshots become a reel with an AI voice.
+# Wednesdays and Sundays, 8:00 pm Dubai / 9:30 pm India (16:00 UTC). Backup timers skip if it already went out.
+name: Shop guide reel
+on:
+  schedule:
+    - cron: "0 16 * * 0,3"     # 8:00 pm Dubai (first try)
+    - cron: "25 16 * * 0,3"    # backup try, skipped if already posted
+    - cron: "50 16 * * 0,3"    # backup try, skipped if already posted
+  workflow_dispatch:
+    inputs:
+      lang:
+        description: "Voice language: en or hi (blank = takes turns)"
+        default: ""
+      dry:
+        description: "Type yes to only make the video (download it from the run page) without posting"
+        default: ""
+concurrency:
+  group: shop-guide
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install edge-tts
+          sudo apt-get install -y fonts-noto-core || true
+          npm i --no-save --no-package-lock playwright-core@1
+      - name: Fonts
+        run: |
+          mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -m 60 -o BodoniModa.ttf "$G/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf" || true
+          curl -fsSL -m 60 -o DancingScript.ttf "$G/dancingscript/DancingScript%5Bwght%5D.ttf" || true
+          curl -fsSL -m 60 -o Montserrat.ttf "$G/montserrat/Montserrat%5Bwght%5D.ttf" || true
+      - name: Browse the shop, make and post the reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SITE: https://alvaxpress.store
+          SHOP_URL: https://alvax.in/
+          CHROME_PATH: /usr/bin/google-chrome
+          EVENT: ${{ github.event_name }}
+          REEL_LANG: ${{ github.event.inputs.lang }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: node .github/guide/run.mjs
+      - name: Keep the video for checking
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: shop-guide-reel
+          path: |
+            .github/guide/work/reel_small.mp4
+            .github/guide/work/cover.jpg
+            .github/guide/work/caption.txt
+          retention-days: 3
+          if-no-files-found: ignore

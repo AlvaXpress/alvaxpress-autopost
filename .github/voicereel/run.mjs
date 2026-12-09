@@ -19,7 +19,7 @@ const OFFER = process.env.KIND === 'offer'; // the festival / offer reel now onl
 const isOff = (x) => /^Offer reel/.test(x.name || '');
 if (process.env.EVENT === 'schedule') { // backup timers also fire: skip only if a reel of the same kind went out in the last 75 minutes (double-post guard)
   const q0 = (await adm({ action: 'socialGet' })).q || [];
-  const hit = q0.find((x) => { const age = Date.now() - (x.done || x.at || 0); return x.kind === 'reel' && !/^(Story:|Carousel:)/.test(x.name || '') && isOff(x) === OFFER && (x.st === 'posted' || x.st === 'processing' || x.st === 'queued') && age >= 0 && age < 100 * 6e4; }); // only stops the backup timer (it fires about 40 minutes after the first one) from posting the same reel twice; nothing else blocks
+  const hit = q0.find((x) => { const age = Date.now() - (x.done || x.at || 0); return x.kind === 'reel' && !/^(Story:|Carousel:|GSM tip:|Shop guide:)/.test(x.name || '') && isOff(x) === OFFER && (x.st === 'posted' || x.st === 'processing' || x.st === 'queued') && age >= 0 && age < 100 * 6e4; }); // only stops the backup timer (it fires about 40 minutes after the first one) from posting the same reel twice; nothing else blocks
   if (hit) { console.log('A reel was already posted recently - nothing to do.', JSON.stringify({ name: hit.name, st: hit.st, at: hit.at, done: hit.done })); process.exit(0); }
 }
 const SLOT = (OFFER || VN) ? 'v' : new Date().getUTCHours() < 8 ? 'm' : 'e';
