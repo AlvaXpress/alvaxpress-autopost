@@ -1,0 +1,5 @@
+{
+  "_note": "Changed by the twice-weekly stats check. hooks = how often each first-second hook is used (0 turns one off). shadeChance = share of product reels that become a 'Which colour?' reel.",
+  "hooks": { "price": 1, "guess": 1, "season": 1, "stop": 1 },
+  "shadeChance": 0.4
+}

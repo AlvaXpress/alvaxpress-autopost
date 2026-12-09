@@ -27,6 +27,7 @@ const rupees = (n) => Number(n).toLocaleString('en-IN');
 const dl = async (u) => { const r = await fetch(u.startsWith('/') ? SITE + u : u); if (!r.ok) throw new Error('HTTP ' + r.status); const ct = r.headers.get('content-type') || 'image/jpeg'; if (!/^image\//.test(ct)) throw new Error('not an image'); return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64'); };
 const dims = (dataUri) => { try { const f = path.join(HERE, 'tmp_dim.img'); fs.writeFileSync(f, Buffer.from(dataUri.split(',')[1], 'base64')); const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f]).toString().trim().split(','); fs.rmSync(f, { force: true }); return { w: +o[0], h: +o[1] }; } catch { return null; } };
 let shadeMode = false, hookKind = '', hookCap = '', t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
+const TUNE = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, 'tuning.json'), 'utf8')); } catch { return {}; } })(); // set by the stats check
 const want = parseInt(process.env.TOPIC || '', 10), topics = JSON.parse(fs.readFileSync(path.join(HERE, 'topics.json'), 'utf8'));
 if (want > 0 && want <= topics.length && !OFFER) { t = topics[want - 1]; CUR = t.topic; }
 else if (OFFER) { // festival / offer reel: a few products from the store, shown clearly, with the offer
@@ -112,7 +113,7 @@ else {
     { type: 'clean', style: sty, end: true, big: isK ? 'SHOP NOW' : 'Shop Now', sub: '', image: P(0), say: L('Shop now at AlvaX. Discover. Shop. Enjoy.', 'अभी AlvaX पर shop करो। Discover. Shop. Enjoy.'), min_duration: 3.6 }];
   { // "pick your shade": when the product has 3 or more different colour pictures, sometimes ask the audience to choose one (more comments)
     const seenL = new Set(), shades = []; pics.forEach((x) => { if (x.label && !seenL.has(x.label)) { seenL.add(x.label); shades.push(x); } });
-    if (!KN && process.env.KIND !== 'angles' && shades.length >= 3 && Math.random() < 0.4) {
+    if (!KN && process.env.KIND !== 'angles' && shades.length >= 3 && Math.random() < (Number.isFinite(TUNE.shadeChance) ? TUNE.shadeChance : 0.4)) {
       shadeMode = true; const S3 = shades.slice(0, 3), ord = L(['One.', 'Two.', 'Three.'], ['पहला।', 'दूसरा।', 'तीसरा।']); console.log('Pick your shade reel');
       sc = [{ type: 'angle', big: 'Which colour?', sub: L('Pick 1, 2 or 3', '1, 2 या 3?'), image: S3[0].src, motion: 'in', zoom: 1.12, say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
       S3.forEach((x, k) => sc.push({ type: 'clean', style: sty, ar: x.ar, big: (k + 1) + ' \u2022 ' + up(x.label), sub: '', image: x.src, motion: MO[k + 1], say: ord[k], min_duration: 2.2 }));
@@ -171,7 +172,7 @@ else {
     if (priceTxt) HK.push({ k: 'guess', big: L('Guess the price', 'Price guess करो'), sub: L('Comment below', 'Comment करो'), say: L(`Guess the price of this ${kd}. Comment below.`, `इस ${kd} का price guess करो। Comment में लिखो।`), cap: `Guess the price of this ${kd} 👇 (answer at the end)` });
     HK.push({ k: 'season', big: season[0], sub: season[1], say: L(`${season[0]} This ${kd} is the one.`, `${season[0]} ये ${kd} बिल्कुल सही है।`), cap: `${season[0]} This ${kd} is the one ✨` });
     HK.push({ k: 'stop', big: L('Stop scrolling', 'रुको!'), sub: L('Look at this', 'ये देखो'), say: h0, cap: `Stop scrolling. Look at this ${kd} 👀` });
-    const hk = HK[Math.floor(Date.now() / 36e5) % HK.length]; hookKind = hk.k; hookCap = hk.cap; console.log('Hook:', hk.k, '|', hk.big);
+    const W = (TUNE.hooks || {}), HKw = HK.flatMap((h) => Array(Math.max(0, Math.round(W[h.k] === undefined ? 1 : W[h.k]))).fill(h)), HKp = HKw.length ? HKw : HK; const hk = HKp[Math.floor(Date.now() / 36e5) % HKp.length]; hookKind = hk.k; hookCap = hk.cap; console.log('Hook:', hk.k, '|', hk.big);
     const says = [hk.say, fs2[0].say, L(`Perfect for ${oa} and ${ob}.`, `${oa} और ${ob} के लिए एकदम perfect।`, `${oa} ಮತ್ತು ${ob} ಗೆ ಪರ್ಫೆಕ್ಟ್.`)];
     const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1), l3b = [cap1(oa) + ' & ' + cap1(ob), l3[1]];
     const lab = [[hk.big, hk.sub], fs2[0].lab, l3b]; // 3 scenes, not 4: shorter reels get watched to the end; // on-screen words come from the product, and match what is spoken
