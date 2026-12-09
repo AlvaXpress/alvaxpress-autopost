@@ -8,7 +8,7 @@ export function facts(p) {
   const colors = (Array.isArray(p.colors) ? p.colors : []).map(String).filter(Boolean).slice(0, 5);
   const fabric = (hay.match(/\b(100% ?cotton|pure cotton|poly[- ]?cotton|cotton|polyester|dri-?fit|fleece|denim|linen|silk|georgette|chiffon|rayon|viscose|terry|bio-?wash(?:ed)?)\b/i) || [])[0] || '';
   const fit = (hay.match(/\b(oversized|regular fit|slim fit|relaxed fit|loose fit|boxy fit|boxy)\b/i) || [])[0] || '';
-  const features = desc.split(/[.\n•|;]+|\s-\s/).map((x) => x.trim()).filter((x) => x.length >= 12 && x.length <= 70 && !/https?:|www\.|order|whatsapp|call|₹|rs\.?\s?\d/i.test(x)).slice(0, 3);
+  const features = desc.split(/(?<!\d)\.(?!\d)|[\n•|;]+|\s-\s/).map((x) => x.trim()).filter((x) => x.length >= 12 && x.length <= 70 && !/https?:|www\.|order|whatsapp|call|₹|rs\.?\s?\d/i.test(x)).slice(0, 3);
   return { price: Number(p.price) > 0 ? '₹' + rupees(p.price) : '', sizes, colors, fabric, fit, features };
 }
 
