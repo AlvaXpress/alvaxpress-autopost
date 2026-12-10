@@ -172,7 +172,7 @@ else {
     if (priceTxt) HK.push({ k: 'guess', big: L('Guess the price', 'Price guess करो'), sub: L('Comment below', 'Comment करो'), say: L(`Guess the price of this ${kd}. Comment below.`, `इस ${kd} का price guess करो। Comment में लिखो।`), cap: `Guess the price of this ${kd} 👇 (answer at the end)` });
     HK.push({ k: 'season', big: season[0], sub: season[1], say: L(`${season[0]} This ${kd} is the one.`, `${season[0]} ये ${kd} बिल्कुल सही है।`), cap: `${season[0]} This ${kd} is the one ✨` });
     HK.push({ k: 'stop', big: L('Stop scrolling', 'रुको!'), sub: L('Look at this', 'ये देखो'), say: h0, cap: `Stop scrolling. Look at this ${kd} 👀` });
-    const W = (TUNE.hooks || {}), HKw = HK.flatMap((h) => Array(Math.max(0, Math.round(W[h.k] === undefined ? 1 : W[h.k]))).fill(h)), HKp = HKw.length ? HKw : HK; const hk = HKp[Math.floor(Date.now() / 36e5) % HKp.length]; hookKind = hk.k; hookCap = hk.cap; console.log('Hook:', hk.k, '|', hk.big);
+    const W = (TUNE.hooks || {}), HKw = HK.flatMap((h) => Array(Math.max(0, Math.round(W[h.k] === undefined ? 1 : W[h.k]))).fill(h)), HKp = HKw.length ? HKw : HK; const hk = HKp[(Math.floor(Date.now() / 36e5) + Math.floor(Date.now() / 864e5)) % HKp.length]; // shifts by one each day, so a time slot doesn't get the same hook every day hookKind = hk.k; hookCap = hk.cap; console.log('Hook:', hk.k, '|', hk.big);
     const says = [hk.say, fs2[0].say, L(`Perfect for ${oa} and ${ob}.`, `${oa} और ${ob} के लिए एकदम perfect।`, `${oa} ಮತ್ತು ${ob} ಗೆ ಪರ್ಫೆಕ್ಟ್.`)];
     const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1), l3b = [cap1(oa) + ' & ' + cap1(ob), l3[1]];
     const lab = [[hk.big, hk.sub], fs2[0].lab, l3b]; // 3 scenes, not 4: shorter reels get watched to the end; // on-screen words come from the product, and match what is spoken
@@ -236,7 +236,7 @@ const cap0 = OFFER_CAP ? (OFFER_CAP + '\n\n' + credit).trim() : (prodPick ? [
   '💬 Comment SHOP and we will send you the link',
   '🛍️ alvax.in | 🎁 First order: code WELCOME10',
   '',
-  `${prodTags} ${(TAGS[seg2] || TAGS.everyone).split(' ').slice(0, 2).join(' ')} #alvaxpress`,
+  [...new Set(`${prodTags} ${(TAGS[seg2] || TAGS.everyone).split(' ').slice(0, 3).join(' ')} #alvaxpress`.split(/\s+/).filter(Boolean))].slice(0, 7).join(' '),
   '',
   credit].join('\n') : `💡 ${t.topic}\n\n🎁 Use code WELCOME10 for 10% OFF your first order\nFollow AlvaX for more tips.\n\n🛍️ alvax.in\n\n#alvax #shoppingtips #onlineshopping\n\n${credit}`).trim();
 const cap = (cap0 + '\n\n' + JOIN).trim();

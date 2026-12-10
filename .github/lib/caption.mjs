@@ -1,5 +1,5 @@
 // Shared by the reel, story and carousel posters: product details and search words for the Instagram caption.
-const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const clean = (s) => String(s || '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#x27;?|&#39;?|&apos;/g, "'").replace(/&quot;/g, '"').replace(/\s+/g, ' ').trim();
 export const rupees = (n) => Number(n).toLocaleString('en-IN');
 
 export function facts(p) {
