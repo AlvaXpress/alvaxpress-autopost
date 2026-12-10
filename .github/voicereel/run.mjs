@@ -198,7 +198,7 @@ console.log('Reel:', CUR);
 
 // music: pick a random track from /music and copy it where the kit looks for it
 const mdir = path.join(HERE, 'assets/music'); fs.mkdirSync(mdir, { recursive: true });
-const mus0 = fs.readdirSync(path.join(ROOT, 'music')).filter((f) => f.endsWith('.mp3')), musF = mus0.filter((f) => /^(ref-|mk-)/.test(f)), mus = musF.length ? musF : mus0; // product reels: the reference tracks plus the newer upbeat tracks const pick = mus[Math.floor(Math.random() * mus.length)];
+const mus0 = fs.readdirSync(path.join(ROOT, 'music')).filter((f) => f.endsWith('.mp3')), musF = mus0.filter((f) => /^(ref-|mk-)/.test(f)), mus = musF.length ? musF : mus0; /* product reels: the reference tracks plus the newer upbeat tracks */ const pick = mus[Math.floor(Math.random() * mus.length)];
 fs.copyFileSync(path.join(ROOT, 'music', pick), path.join(mdir, pick));
 const credit = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'music/credits.json'), 'utf8'))[pick] || ''; } catch { return ''; } })(); // every credited track is listed in music/credits.json
 
