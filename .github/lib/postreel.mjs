@@ -32,7 +32,8 @@ const TRACKS = [['funk-it-up', 'Music: Funk It Up by Agus Alvarez (freetouse.com
 export async function makeAndPost({ script, name, cap, work }) {
   const report = async (ok, err) => { if (DRY) return; try { await adm({ action: 'autoReport', ok, err, name, pid: '', slot: 'v' }); } catch (e) { console.log('could not report', e.message); } };
   try {
-    const have = TRACKS.filter(([f]) => fs.existsSync(path.join(ROOT, 'music', f + '.mp3'))), [mf, credit] = have[Math.floor(Math.random() * have.length)];
+    const extra = (() => { try { return Object.entries(JSON.parse(fs.readFileSync(path.join(ROOT, 'music/credits.json'), 'utf8'))).map(([f, c]) => [f.replace(/\.mp3$/, ''), c]); } catch { return []; } })(), ALL = [...TRACKS, ...extra.filter(([f]) => !TRACKS.some((t) => t[0] === f))];
+    const have = ALL.filter(([f]) => fs.existsSync(path.join(ROOT, 'music', f + '.mp3'))), [mf, credit] = have[Math.floor(Math.random() * have.length)];
     const mdir = path.join(KIT, 'assets/music'); fs.mkdirSync(mdir, { recursive: true }); fs.copyFileSync(path.join(ROOT, 'music', mf + '.mp3'), path.join(mdir, mf + '.mp3'));
     const proj = work; fs.rmSync(proj, { recursive: true, force: true }); fs.mkdirSync(proj, { recursive: true });
     try { fs.cpSync(path.join(KIT, 'assets/fonts'), path.join(proj, 'fonts'), { recursive: true }); } catch {}

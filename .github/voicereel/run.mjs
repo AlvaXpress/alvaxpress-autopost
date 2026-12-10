@@ -198,9 +198,9 @@ console.log('Reel:', CUR);
 
 // music: pick a random track from /music and copy it where the kit looks for it
 const mdir = path.join(HERE, 'assets/music'); fs.mkdirSync(mdir, { recursive: true });
-const mus0 = fs.readdirSync(path.join(ROOT, 'music')).filter((f) => f.endsWith('.mp3')), mus = mus0.some((f) => /^ref-/.test(f)) ? mus0.filter((f) => /^ref-/.test(f)) : mus0; const pick = mus[Math.floor(Math.random() * mus.length)];
+const mus0 = fs.readdirSync(path.join(ROOT, 'music')).filter((f) => f.endsWith('.mp3')), musF = mus0.filter((f) => /^(ref-|mk-)/.test(f)), mus = musF.length ? musF : mus0; // product reels: the reference tracks plus the newer upbeat tracks const pick = mus[Math.floor(Math.random() * mus.length)];
 fs.copyFileSync(path.join(ROOT, 'music', pick), path.join(mdir, pick));
-const credit = (() => { try { const m = fs.readFileSync(path.join(HERE, '../reel/autoreel.mjs'), 'utf8').match(/const TRACKS = (\[\[[\s\S]*?\]\]);/); const a = JSON.parse(m[1]).find((x) => x[0] === pick.replace('.mp3', '')); return a ? a[1] : ''; } catch { return ''; } })();
+const credit = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, 'music/credits.json'), 'utf8'))[pick] || ''; } catch { return ''; } })(); // every credited track is listed in music/credits.json
 
 const proj = path.join(HERE, 'projects/today'); fs.rmSync(proj, { recursive: true, force: true }); fs.mkdirSync(proj, { recursive: true });
 const { cap: _c, id: _i, ...script } = t; { const sc2 = script.scenes || [], last = sc2[sc2.length - 1]; if (last && last.say) { last.min_duration = Math.max(Number(last.min_duration) || 0, 3); /* the spoken WhatsApp line made every reel 4 s longer; it stays in the caption */ } } script.music = pick; script.music_volume = t.music_volume || 0.07;
