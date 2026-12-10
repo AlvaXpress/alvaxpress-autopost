@@ -74,15 +74,6 @@ jobs:
           REEL_LANG: ${{ github.event.inputs.lang }}
           DRY: ${{ github.event.inputs.dry }}
         run: node .github/voicereel/run.mjs
-      - name: Compare photo sizes with alvax.in (test runs only)
-        if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}
-        continue-on-error: true
-        run: |
-          curl -sL -m 30 https://alvax.in/ -o /tmp/home.html; P=$(grep -oE 'href="/product/[^"]+' /tmp/home.html | head -3 | sed 's/href="//')
-          echo "product pages: $P"
-          for u in $P; do curl -sL -m 30 "https://alvax.in$u" -o /tmp/p.html; grep -oE '(https?:)?//[^"'"'"' )]+\.(jpe?g|png|webp)[^"'"'"' )]*|/api/img/[^"'"'"' )]+' /tmp/p.html | sort -u | head -6; done > /tmp/imgs.txt; cat /tmp/imgs.txt
-          head -4 /tmp/imgs.txt | while read i; do case "$i" in /*) i="https://alvax.in$i";; esac; curl -sL -m 30 "$i" -o /tmp/i.img && echo "$i -> $(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 /tmp/i.img) $(stat -c %s /tmp/i.img) bytes"; done
-          curl -s -m 30 https://alvaxpress.store/api/products | python3 -c "import json,sys;d=json.load(sys.stdin);d=d if isinstance(d,list) else d.get('items',[]);[print('api', x.get('name','')[:40], (x.get('images') or [''])[0]) for x in d[:4]]"
       - name: Preview frames for checking (test runs only)
         if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}
         run: |
