@@ -1,0 +1,23 @@
+# One-off: downloads new royalty-free tracks (Kevin MacLeod, CC BY 4.0, credited in every caption) into music/.
+name: Add new music
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  add:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download and check
+        run: |
+          which ffprobe || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          while IFS='|' read -r T F; do
+            U="https://incompetech.com/music/royalty-free/mp3-royaltyfree/$(python3 -c "import urllib.parse,sys;print(urllib.parse.quote(sys.argv[1]))" "$T").mp3"
+            curl -sfL -m 90 -A "Mozilla/5.0" -o "music/$F.mp3" "$U" || { echo "no $T"; rm -f "music/$F.mp3"; continue; }
+            D=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "music/$F.mp3" || echo 0)
+            echo "$T -> $D s"; python3 -c "import sys;sys.exit(0 if float('$D' or 0)>30 else 1)" || rm -f "music/$F.mp3"
+          done < .github/newtracks.txt
+          ls -la music
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add music && git commit -qm "Add new royalty-free tracks" && git push -q || echo "nothing new"
