@@ -645,7 +645,7 @@
       const lt = t - st;
       s.el.querySelector('.content').style.transform = `translateY(${(1-easeOut(fadeIn))*60}px)`;
       s.el.querySelectorAll('.kb').forEach(im=>{ const p=clamp(lt/(s.tm.duration||3)), mo=im.dataset.mo||'in', z=(mo==='out'?1.05-0.05*p:1+0.05*p)*(parseFloat(im.dataset.base)||1), x=mo==='left'?(0.5-p)*50:mo==='right'?(p-0.5)*50:0; im.style.transform=`translateX(${x}px) rotate(${im.dataset.rot||0}deg) scale(${z})`; });
-      s.el.querySelectorAll('.cln .flash').forEach(f=>{ f.style.opacity = i===0?0:Math.max(0,0.85*(1-lt/0.22)).toFixed(3); });
+      s.el.querySelectorAll('.cln .flash').forEach(f=>{ f.style.opacity = 0; /* no white flash between photos: it made reels look faded */ });
       s.el.querySelectorAll('.zoomimg').forEach(im=>{ im.style.transform = `scale(${1+0.035*clamp(lt/(s.tm.duration||3))})`; });
       const ub = s.el.querySelector('.ubx');
       if (ub){

@@ -39,7 +39,7 @@ export async function makeAndPost({ script, name, cap, work }) {
     fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify({ ...script, music: mf + '.mp3' }, null, 1));
     execFileSync('python3', [path.join(KIT, 'scripts/voiceover.py'), proj, ...(process.env.SILENT ? ['--silent'] : [])], { stdio: 'inherit' });
     execFileSync('node', [path.join(KIT, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-vf', 'unsharp=3:3:0.35', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
     const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
     if (mp4.length > 28e6) throw new Error('video too big');
     const fullCap = (cap + '\n\n' + credit + '\n\n' + JOIN).trim();

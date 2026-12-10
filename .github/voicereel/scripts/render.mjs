@@ -127,7 +127,7 @@ if (ready.exceptionDetails) die('Template error: ' + JSON.stringify(ready.except
 async function frameAt(t, format = 'jpeg') {
   const r = await S('Runtime.evaluate', { expression: `renderAt(${t.toFixed(4)});1`, returnByValue: true });
   if (r.exceptionDetails) die('Render error at ' + t + 's: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
-  const shot = await S('Page.captureScreenshot', { format, quality: format === 'jpeg' ? 92 : undefined, optimizeForSpeed: true });
+  const shot = await S('Page.captureScreenshot', { format, quality: format === 'jpeg' ? 100 : undefined, optimizeForSpeed: false });
   return Buffer.from(shot.data, 'base64');
 }
 
@@ -156,7 +156,7 @@ if (musicPath && fs.existsSync(musicPath)) {
     `[2:a]volume=${vol},afade=t=out:st=${Math.max(0, total - 1.5).toFixed(2)}:d=1.5[m];[1:a][m]amix=inputs=2:duration=first:dropout_transition=0:normalize=0[a]`,
     '-map', '0:v', '-map', '[a]');
 } else ff.push('-map', '0:v', '-map', '1:a');
-ff.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', '-r', String(fps),
+ff.push('-vf', 'scale=in_range=pc:out_range=tv:out_color_matrix=bt709,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '14', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-r', String(fps), // sharp master: full-quality frames, correct colour range (no washed-out look)
   '-c:a', 'aac', '-b:a', '192k', '-t', total.toFixed(3), '-movflags', '+faststart', outFile);
 const enc = spawn('ffmpeg', ff, { stdio: ['pipe', 'inherit', 'inherit'] });
 enc.on('error', () => die('FFmpeg nahi mila. Setup dobara chalao.'));

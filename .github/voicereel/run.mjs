@@ -66,7 +66,7 @@ else {
     p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
     const seen = new Set(), cand = []; const add = (u, l) => { if (usable(u) && !seen.has(u)) { seen.add(u); cand.push({ u, l: l || '' }); } };
     add((p.images || [])[0]); Object.entries(p.colorImages || {}).forEach(([c, o]) => add(typeof o === 'string' ? o : o && (o.front || Object.values(o)[0]), c)); (p.images || []).slice(1, 3).forEach((u) => add(u)); // different colours first
-    for (const c of cand) { if (pics.length >= 4) break; try { const src = await dl(c.u), d = dims(src); if (d && Math.min(d.w, d.h) < 480) { console.log('skipped small picture', d.w + 'x' + d.h); continue; } pics.push({ src, label: c.l, ar: d ? d.w / d.h : 0.75 }); } catch (e) { console.log('skipped picture', e.message); } }
+    for (const c of cand) { if (pics.length >= 4) break; try { const src = await dl(c.u), d = dims(src); if (d && Math.min(d.w, d.h) < (k < 5 ? 800 : 480)) { console.log('skipped small picture', d.w + 'x' + d.h); continue; } /* HD only: small pictures look blurry when filled to 1080x1920; low-res only as a last resort */ pics.push({ src, label: c.l, ar: d ? d.w / d.h : 0.75 }); } catch (e) { console.log('skipped picture', e.message); } }
     if (!pics.length) pool = pool.filter((x) => x.id !== p.id);
   }
   if (!pics.length) throw new Error('no usable pictures found');
@@ -115,7 +115,7 @@ else {
     const seenL = new Set(), shades = []; pics.forEach((x) => { if (x.label && !seenL.has(x.label)) { seenL.add(x.label); shades.push(x); } });
     if (!KN && process.env.KIND !== 'angles' && shades.length >= 3 && Math.random() < (Number.isFinite(TUNE.shadeChance) ? TUNE.shadeChance : 0.4)) {
       shadeMode = true; const S3 = shades.slice(0, 3), ord = L(['One.', 'Two.', 'Three.'], ['पहला।', 'दूसरा।', 'तीसरा।']); console.log('Pick your shade reel');
-      sc = [{ type: 'angle', big: 'Which colour?', sub: L('Pick 1, 2 or 3', '1, 2 या 3?'), image: S3[0].src, motion: 'in', zoom: 1.12, say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
+      sc = [{ type: 'angle', big: 'Which colour?', sub: L('Pick 1, 2 or 3', '1, 2 या 3?'), image: S3[0].src, motion: 'in', zoom: 1.03, say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
       S3.forEach((x, k) => sc.push({ type: 'clean', style: sty, ar: x.ar, big: (k + 1) + ' \u2022 ' + up(x.label), sub: '', image: x.src, motion: MO[k + 1], say: ord[k], min_duration: 2.2 }));
       sc.push({ type: 'clean', style: sty, end: true, big: isK ? 'PICK ONE' : 'Pick one', sub: '', image: S3[0].src, say: L('Comment one, two or three. And shop now at AlvaX.', 'Comment में एक, दो या तीन लिखो। और AlvaX पर shop करो।'), min_duration: 3.4 });
     }
@@ -177,7 +177,7 @@ else {
     const cap1 = (x) => x.charAt(0).toUpperCase() + x.slice(1), l3b = [cap1(oa) + ' & ' + cap1(ob), l3[1]];
     const lab = [[hk.big, hk.sub], fs2[0].lab, l3b]; // 3 scenes, not 4: shorter reels get watched to the end; // on-screen words come from the product, and match what is spoken
     const pp = pics.length ? pics : [{ src: P(0) }], MOs = shuf2(['in', 'left', 'out', 'right']);
-    sc = lab.map((l, k) => ({ type: 'angle', big: l[0], sub: l[1], image: pp[k % pp.length].src, motion: k ? MOs[k] : 'in', ...(k ? {} : { zoom: 1.12 }), say: says[k], min_duration: k ? 2.3 : 1.8 }));
+    sc = lab.map((l, k) => ({ type: 'angle', big: l[0], sub: l[1], image: pp[k % pp.length].src, motion: k ? MOs[k] : 'in', ...(k ? {} : { zoom: 1.03 }), say: says[k], min_duration: k ? 2.3 : 1.8 }));
     const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
     sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
     const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
@@ -209,7 +209,7 @@ fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify(script, null, 1)
 execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj], { stdio: 'inherit' });
 execFileSync('node', [path.join(HERE, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
 // shrink for upload: same picture quality to the eye, about 4 Mbit/s so a 45 s reel stays near 20 MB
-execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '20', '-maxrate', '4M', '-bufsize', '8M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
+execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-vf', 'unsharp=3:3:0.35', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
 const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
 if (mp4.length > 28e6) throw new Error('video too big');
 
