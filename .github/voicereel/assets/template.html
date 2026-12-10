@@ -323,6 +323,18 @@
   .bstep{position:absolute;left:50%;top:196px;transform:translateX(-50%);z-index:7;display:flex;align-items:center;gap:16px;background:#10224a;color:#fff;border-radius:99px;padding:12px 34px 12px 12px;font:800 42px/1 Poppins,Arial,sans-serif;white-space:nowrap;box-shadow:0 12px 30px rgba(10,20,50,.35)}
   .bstep b{display:grid;place-items:center;width:60px;height:60px;border-radius:50%;background:#b98a2e;color:#fff;font-size:34px}
   .scene:has(.phone) .wm.lg{display:none}
+
+  /* PRO FRAME (angle scenes and cover): the WHOLE product is always shown (never cropped), on a soft blurred copy of
+     its own photo; the words sit in their own band above the photo so they never cover the product; everything stays
+     inside Instagram's safe area (top 250 px and bottom 300 px are covered by the app's name and buttons) */
+  .cln.det.angle .cb{display:block;position:absolute;inset:-140px;width:1360px;height:2200px;object-fit:cover;filter:blur(48px) brightness(.62) saturate(1.1);transform:none}
+  .cln.det.angle .pbox{position:absolute;left:40px;top:560px;width:1000px;height:1060px;border-radius:28px;background:rgba(255,255,255,.07)}
+  .cln.det.angle .cf{left:40px!important;top:560px!important;width:1000px!important;height:1060px!important;object-fit:contain!important;filter:drop-shadow(0 22px 40px rgba(0,0,0,.45))!important;-webkit-mask-image:none!important;mask-image:none!important}
+  .cln.angle .ang{top:290px;height:250px;display:flex;flex-direction:column;justify-content:center}
+  .cln.angle .a1{font-size:84px;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.55),0 0 3px rgba(0,0,0,.4)}
+  .cln.angle .a2{font-size:68px;color:#ffd24a}
+  .hk .hb{position:absolute;inset:-120px;width:1320px;height:2160px;object-fit:cover;filter:blur(46px) brightness(.7) saturate(1.1)}
+  .hk .hp{object-fit:contain!important}
 </style>
 <style>
 @font-face{font-family:'Bodoni Moda';src:url('../fonts/BodoniModa.ttf');font-weight:400 900;font-style:normal}
@@ -482,7 +494,7 @@
       }
       case 'angle': {
         cls='prod';
-        body = `<div class="cln det angle"><img class="cf kb" data-mo="${esc(sc.motion||'in')}" data-base="${sc.zoom||1}" src="${esc(sc.image||'')}"><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div><div class="a2" data-at="0.3" data-anim="pop">${esc(sc.sub||'')}</div></div><div class="flash"></div></div>`;
+        body = `<div class="cln det angle"><img class="cb" src="${esc(sc.image||'')}"><div class="pbox"></div><img class="cf kb" data-mo="${esc(sc.motion||'in')}" data-base="${sc.zoom||1}" src="${esc(sc.image||'')}"><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div><div class="a2" data-at="0.3" data-anim="pop">${esc(sc.sub||'')}</div></div><div class="flash"></div></div>`;
         break;
       }
       case 'clean': {
@@ -508,7 +520,7 @@
         cls='prod';
         const f1=Math.max(64,Math.min(140,Math.floor(900/Math.max(6,(sc.l1||'').length*0.74))));
         const f2=Math.max(80,Math.min(190,Math.floor(820/Math.max(5,(sc.l2||'').length*0.8))));
-        body = `<div class="hk" data-p="${sc.pal||0}"><img class="hp" src="${esc(sc.image||'')}"></div>`; // plain cover: photo only (the logo and WhatsApp number are added on top of every frame)
+        body = `<div class="hk" data-p="${sc.pal||0}"><img class="hb" src="${esc(sc.image||'')}"><img class="hp" src="${esc(sc.image||'')}"></div>`; // plain cover: photo only (the logo and WhatsApp number are added on top of every frame)
         break;
       }
       case 'cover': {
@@ -644,7 +656,7 @@
       s.el.style.zIndex = i+1;
       const lt = t - st;
       s.el.querySelector('.content').style.transform = `translateY(${(1-easeOut(fadeIn))*60}px)`;
-      s.el.querySelectorAll('.kb').forEach(im=>{ const p=clamp(lt/(s.tm.duration||3)), mo=im.dataset.mo||'in', z=(mo==='out'?1.05-0.05*p:1+0.05*p)*(parseFloat(im.dataset.base)||1), x=mo==='left'?(0.5-p)*50:mo==='right'?(p-0.5)*50:0; im.style.transform=`translateX(${x}px) rotate(${im.dataset.rot||0}deg) scale(${z})`; });
+      s.el.querySelectorAll('.kb').forEach(im=>{ const p=clamp(lt/(s.tm.duration||3)), mo=im.dataset.mo||'in', z=(mo==='out'?1.03-0.03*p:1+0.03*p)*(parseFloat(im.dataset.base)||1), x=mo==='left'?(0.5-p)*20:mo==='right'?(p-0.5)*20:0; /* gentle move: the product never drifts out of frame */ im.style.transform=`translateX(${x}px) rotate(${im.dataset.rot||0}deg) scale(${z})`; });
       s.el.querySelectorAll('.cln .flash').forEach(f=>{ f.style.opacity = 0; /* no white flash between photos: it made reels look faded */ });
       s.el.querySelectorAll('.zoomimg').forEach(im=>{ im.style.transform = `scale(${1+0.035*clamp(lt/(s.tm.duration||3))})`; });
       const ub = s.el.querySelector('.ubx');
