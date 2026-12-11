@@ -4,9 +4,9 @@
 name: Shop guide reel
 on:
   schedule:
-    - cron: "0 16 * * 0,3"     # 8:00 pm Dubai (first try)
-    - cron: "25 16 * * 0,3"    # backup try, skipped if already posted
-    - cron: "50 16 * * 0,3"    # backup try, skipped if already posted
+    - cron: "7 16 * * 0,3"     # 8:00 pm Dubai (first try)
+    - cron: "32 16 * * 0,3"    # backup try, skipped if already posted
+    - cron: "57 16 * * 0,3"    # backup try, skipped if already posted
   workflow_dispatch:
     inputs:
       lang:

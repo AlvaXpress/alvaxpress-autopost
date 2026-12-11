@@ -2,18 +2,18 @@
 name: Instagram Story daily
 on:
   schedule:
-    - cron: "30 5 * * *"    # 11:00 am India (first try)
-    - cron: "45 5 * * *"    # 11:00 am India (backup try, skipped if already posted)
-    - cron: "0 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
-    - cron: "15 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
-    - cron: "30 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
-    - cron: "45 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
-    - cron: "30 14 * * *"    # 8:00 pm India (first try)
-    - cron: "45 14 * * *"    # 8:00 pm India (backup try, skipped if already posted)
-    - cron: "0 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
-    - cron: "15 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
-    - cron: "30 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
-    - cron: "45 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "37 5 * * *"    # 11:00 am India (first try)
+    - cron: "52 5 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "7 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "22 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "37 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "52 6 * * *"    # 11:00 am India (backup try, skipped if already posted)
+    - cron: "37 14 * * *"    # 8:00 pm India (first try)
+    - cron: "52 14 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "7 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "22 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "37 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
+    - cron: "52 15 * * *"    # 8:00 pm India (backup try, skipped if already posted)
   workflow_dispatch:
 concurrency:
   group: story-ig

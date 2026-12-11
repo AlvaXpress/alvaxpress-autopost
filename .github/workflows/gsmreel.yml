@@ -3,9 +3,9 @@
 name: GSM tip reel daily
 on:
   schedule:
-    - cron: "0 10 * * *"     # 2:00 pm Dubai (first try)
-    - cron: "25 10 * * *"    # backup try, skipped if already posted
-    - cron: "50 10 * * *"    # backup try, skipped if already posted
+    - cron: "7 10 * * *"     # 2:00 pm Dubai (first try)
+    - cron: "32 10 * * *"    # backup try, skipped if already posted
+    - cron: "57 10 * * *"    # backup try, skipped if already posted
   workflow_dispatch:
     inputs:
       topic:
