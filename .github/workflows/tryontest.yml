@@ -1,0 +1,31 @@
+# Test only: free AI try-on sample (posts nothing). Results go to the tryon-preview branch.
+name: AI try-on test
+on:
+  workflow_dispatch:
+    inputs:
+      product:
+        description: "Part of a product name (blank = a random kurti/gown)"
+        default: ""
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q gradio_client
+      - name: Try on
+        env:
+          PRODUCT: ${{ github.event.inputs.product }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: python .github/tryon/test.py
+      - name: Save results
+        if: always()
+        run: |
+          ls -la out || exit 0
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan tryon-preview && git rm -rfq . && cp /tmp/out/* . && git add *.png *.jpg 2>/dev/null; git commit -qm preview && git push -fq origin tryon-preview
