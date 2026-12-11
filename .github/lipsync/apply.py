@@ -13,23 +13,28 @@ def log(*a): print('[lipsync]', *a, flush=True)
 
 if not os.path.exists(os.path.join(W2L, 'checkpoints/wav2lip_gan.pth')): log('Wav2Lip not installed, skipped'); sys.exit(0)
 script = json.load(open(os.path.join(proj, 'script.json'))); tim = json.load(open(os.path.join(proj, 'timings.json')))
-S = 0.0  # lip-sync the leading wearing scenes (the AI model), not the end card
+S = 0.0  # lip-sync the first wearing scene (the AI model talking to camera), not the end card
 for sc, tm in zip(script['scenes'], tim['scenes']):
     if sc.get('type') != 'wear': break
-    S = tm['start'] + tm['duration']
+    S = tm['start'] + tm['duration']; break  # the first clip only: the second one zooms in, so the face moves
 if S < 1: log('no wearing scene, skipped'); sys.exit(0)
 S = round(S - 0.05, 2); log('lip-sync seconds', S)
 
 # 1) find the face once (the AI clip moves only gently), make a generous square around it
 seg = os.path.join(work, 'seg.mp4')
 run('ffmpeg', '-v', 'error', '-y', '-i', reel, '-t', str(S), '-an', '-vf', 'fps=25', '-c:v', 'libx264', '-crf', '14', seg)
-cap = cv2.VideoCapture(seg); best = None
-casc = cv2.CascadeClassifier(cv2.data.haarcascades + 'haarcascade_frontalface_default.xml')
-for i in range(0, 60, 6):
+sys.path.insert(0, W2L); import numpy as np, face_detection  # Wav2Lip's own face finder (S3FD): reliable, unlike simple detectors
+fa = face_detection.FaceAlignment(face_detection.LandmarksType._2D, flip_input=False, device='cpu')
+cap = cv2.VideoCapture(seg); best = None; k = 0.5  # look at half size: faster, same answer
+for i in (5, 30, 60):
     cap.set(cv2.CAP_PROP_POS_FRAMES, i); ok, fr = cap.read()
     if not ok: break
-    for (x, y, w, h) in casc.detectMultiScale(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY), 1.1, 5, minSize=(60, 60)):
-        if y < 1300 and (best is None or w * h > best[2] * best[3]): best = (x, y, w, h)
+    small = cv2.resize(fr, None, fx=k, fy=k)
+    for d in fa.get_detections_for_batch(np.array([small[..., ::-1]])):
+        if d is None: continue
+        x1, y1, x2, y2 = [int(v / k) for v in d[:4]]; w, h = x2 - x1, y2 - y1
+        if w >= 50 and 120 < x1 + w / 2 < 960 and (best is None or w * h > best[2] * best[3]): best = (x1, y1, w, h)
+    if best: break
 cap.release()
 if best is None: log('no face found, skipped'); sys.exit(0)
 x, y, w, h = best; side = int(max(w, h) * 2.6) // 2 * 2; side = min(side, 1080)
