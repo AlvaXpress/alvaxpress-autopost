@@ -49,6 +49,7 @@ if BGS and os.environ.get('SHOP_BG', 'store') != 'ai':
     pick = random.choice(BGS); bg = Image.open(pick).convert('RGB').resize((1080, 1920), Image.LANCZOS); CW, CH = bg.size
     import json; f0 = os.path.splitext(pick)[0] + '.json'; LAY = json.load(open(f0)) if os.path.exists(f0) else {}  # where the logo ends (top) and where she stands (cx)
     TOP, CX = float(LAY.get('top', 0.22)), float(LAY.get('cx', 0.36))
+    bg = bg.filter(ImageFilter.GaussianBlur(1.6))  # the shop a little out of focus behind her, like a real phone portrait
     x0, y0, x1, y1 = a.getbbox(); person = cut.crop((x0, y0, x1, y1)); pw, ph = person.size
     full = y1 < H * 0.97  # feet in the photo (full length) or cut at the bottom edge
     sc = min(CH * ((0.985 - TOP) if full else (1 - TOP)) / ph, CW * 0.62 / pw); person = person.resize((max(1, round(pw * sc)), max(1, round(ph * sc))), Image.LANCZOS); pw, ph = person.size  # her head stays below the glowing logo
@@ -70,6 +71,7 @@ if BGS and os.environ.get('SHOP_BG', 'store') != 'ai':
     edge = np.clip(cv2.GaussianBlur(full_a[..., 0], (0, 0), 6), 0, 1)[..., None]
     wrap = np.clip((1 - edge) * full_a * 2.2, 0, 1) * 0.35; Bb = cv2.GaussianBlur(B, (0, 0), 12)
     out = B * (1 - full_a) + full_p * full_a; out = out * (1 - wrap) + Bb * wrap
+    out = np.clip((out - 128) * 1.04 + 128 + np.array([3, 1, -2]), 0, 255)  # one shared colour grade over the whole picture, like a single photo
     out = out + np.random.default_rng(3).normal(0, 1.6, out.shape)  # one shared grain over everything, like a single photo
     bg = Image.fromarray(np.clip(out, 0, 255).astype(np.uint8))
     bg.save(dst, quality=95); log('done: model placed in the AlvaXpress store'); sys.exit(0)

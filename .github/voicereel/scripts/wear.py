@@ -25,10 +25,25 @@ for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDra
     except Exception as e:
         print('space failed', space, str(e)[:200], flush=True)
 if not clip: sys.exit(1)
-# slow it a little (calmer motion, longer clip), fill in frames to 30 fps, upscale cleanly to 1080x1920 (full screen 9:16)
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-filter_complex',
-    '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,unsharp=5:5:0.7',  # forward then back (smooth, no frozen end); plain frames, no motion-guessing that smears
-    '-q:v', '2', os.path.join(out, 'f_%04d.jpg')], check=True)
+# forward then back (smooth, no frozen end) at 30 fps, at the clip's own size; then HD: AI super-resolution (FSRCNN x2,
+# free and tiny) instead of plain stretching, then fit to 1080x1920 (full screen 9:16)
+raw = os.path.join(out, 'raw'); os.makedirs(raw, exist_ok=True)
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-filter_complex', '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30',
+    '-q:v', '1', os.path.join(raw, 'r_%04d.jpg')], check=True)
+import cv2
+sr = None
+try:
+    m = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'models', 'FSRCNN_x2.pb')
+    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(m); sr.setModel('fsrcnn', 2); print('HD: FSRCNN x2', flush=True)
+except Exception as e: print('HD: plain resize (', str(e)[:80], ')', flush=True); sr = None
+for f in sorted(os.listdir(raw)):
+    fr = cv2.imread(os.path.join(raw, f)); h, w = fr.shape[:2]
+    if sr is not None and w < 1080: fr = sr.upsample(fr); h, w = fr.shape[:2]
+    k = max(1080 / w, 1920 / h); fr = cv2.resize(fr, (round(w * k), round(h * k)), interpolation=cv2.INTER_AREA if k < 1 else cv2.INTER_LANCZOS4)
+    y0 = (fr.shape[0] - 1920) // 2; x0 = (fr.shape[1] - 1080) // 2; fr = fr[y0:y0 + 1920, x0:x0 + 1080]
+    bl = cv2.GaussianBlur(fr, (0, 0), 1.2); fr = cv2.addWeighted(fr, 1.35, bl, -0.35, 0)  # gentle sharpen
+    cv2.imwrite(os.path.join(out, 'f_' + f[2:]), fr, [cv2.IMWRITE_JPEG_QUALITY, 95])
+shutil.rmtree(raw, ignore_errors=True)
 n = len([f for f in os.listdir(out) if f.startswith('f_')]); print('Wear frames:', n)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faceblur
 if os.environ.get('WEAR_FACE') == 'blank':
