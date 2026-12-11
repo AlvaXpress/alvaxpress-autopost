@@ -72,6 +72,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           KIND: ${{ github.event.inputs.kind }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          WEAR_SEG: ${{ github.event.inputs.topic == 'men' && 'men' || '' }}
           REEL_LANG: ${{ github.event.inputs.lang }}
           DRY: ${{ github.event.inputs.dry }}
         run: node .github/voicereel/run.mjs

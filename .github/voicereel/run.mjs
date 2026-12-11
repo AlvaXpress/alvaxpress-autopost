@@ -61,7 +61,7 @@ else {
   let allSS = ok.filter(isFav); if (VN && !allSS.length && process.env.KIND !== 'verynice') { console.log('No VeryNice products available - making a normal product reel instead'); VN = false; allSS = ok.filter(isFav); }
   let pool = allSS.filter((p) => !recent.has(p.id)); if (!pool.length) pool = allSS; // all recently used: start the SheScale list again
   if (!pool.length) throw new Error(VN ? 'no VeryNice products with usable pictures found' : 'no SheScale or Alva Factory products with usable pictures found');
-  const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name)); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
+  const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name) && (process.env.WEAR_SEG === 'men' ? /\bmen\b|\bmens\b|men's|gents/i.test(x.name + ' ' + JSON.stringify(catsOf(x))) : !/\bmen\b|\bmens\b|men's|gents|\bboys?\b|\bkids?\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))))); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
   let p, pics = [];
   for (let k = 0; k < 6 && pool.length && !pics.length; k++) {
     p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
@@ -194,12 +194,12 @@ else {
       console.log('Wear clips:', wearClips.length);
     }
     if (wearClips.length) {
-      povMode = true; hookKind = 'wear'; console.log('Wearing reel');
+      hookKind = 'wear'; console.log('Wearing reel (with voice)');
       const WH = [['See it move', l3b[0]], ['Watch it flow', 'Real product, real fit'], [`This ${kd}?`, 'See it in motion']], wh = pick1(WH), dTxt = fs2[0].lab[0], im = (k) => pp[k % pp.length].src;
-      sc = [{ type: 'wear', big: wh[0], sub: wh[1], frames: wearClips[0], image: im(0), say: '', duration: wearClips[0].length / 30, min_duration: wearClips[0].length / 30 },
-        ...(wearClips[1] ? [{ type: 'wear', big: 'The full look', sub: priceTxt || l3b[0], frames: wearClips[1], image: im(1), say: '', duration: wearClips[1].length / 30, min_duration: wearClips[1].length / 30 }] : []),
-        { type: 'pov', big: (dTxt.length < 20 ? dTxt : 'The detail') + ', up close', image: im(0), pos: '40% 40%', zoom: 1.8, motion: 'left', say: '', duration: 2.2, min_duration: 2.2 },
-        { type: 'clean', style: sty, end: true, big: priceTxt || 'Shop Now', sub: 'Comment SHOP', image: P(0), say: '', duration: 2.8, min_duration: 2.8 }];
+      sc = [{ type: 'wear', big: wh[0], sub: wh[1], frames: wearClips[0], image: im(0), say: pick1(L([`See how this ${kd} moves.`, `Look at this ${kd} in motion.`, `Watch this ${kd} flow.`], [`देखो ये ${kd} कैसे flow करता है।`, `ये ${kd} चलते हुए देखो।`, `ज़रा ये ${kd} देखो।`])), min_duration: wearClips[0].length / 30 },
+        ...(wearClips[1] ? [{ type: 'wear', big: 'The full look', sub: priceTxt || l3b[0], frames: wearClips[1], image: im(1), say: priceTxt ? L(`The full look, just ${priceTxt}.`, `पूरा look, सिर्फ ${priceTxt} में।`) : L('The full look.', 'पूरा look देखो।'), min_duration: wearClips[1].length / 30 }] : []),
+        { type: 'angle', big: L('The close up', 'Close up'), sub: (dTxt.length < 22 ? dTxt : 'Detailed'), image: im(0), motion: 'in', zoom: 1.08, say: fs2[0].say, min_duration: 2.4 },
+        { type: 'clean', style: sty, end: true, big: priceTxt || 'Shop Now', sub: 'Comment SHOP', image: P(0), say: L('Comment SHOP for the link.', 'Link के लिए SHOP comment करो।'), min_duration: 2.8 }];
       hookCap = wh[0] + ' 👀\n🤖 AI-animated from our real product photo';
     } else
     if (process.env.KIND === 'pov' || (process.env.KIND !== 'angles' && Math.random() < (Number.isFinite(TUNE.povChance) ? TUNE.povChance : 0))) { // faceless POV story: close-ups of the real photo + text, music only
