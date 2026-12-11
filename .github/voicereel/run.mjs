@@ -61,7 +61,7 @@ else {
   let allSS = ok.filter(isFav); if (VN && !allSS.length && process.env.KIND !== 'verynice') { console.log('No VeryNice products available - making a normal product reel instead'); VN = false; allSS = ok.filter(isFav); }
   let pool = allSS.filter((p) => !recent.has(p.id)); if (!pool.length) pool = allSS; // all recently used: start the SheScale list again
   if (!pool.length) throw new Error(VN ? 'no VeryNice products with usable pictures found' : 'no SheScale or Alva Factory products with usable pictures found');
-  const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name) && (process.env.WEAR_SEG === 'men' ? /\bmen\b|\bmens\b|men's|gents/i.test(x.name + ' ' + JSON.stringify(catsOf(x))) : !/\bmen\b|\bmens\b|men's|gents|\bboys?\b|\bkids?\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))))); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
+  const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name) && (process.env.WEAR_SEG === 'men' ? /\b(men|mens|men's|gents)\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))) : !/\b(men|mens|men's|gents|boys?|kids?)\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))))); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
   let p, pics = [];
   for (let k = 0; k < 6 && pool.length && !pics.length; k++) {
     p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
