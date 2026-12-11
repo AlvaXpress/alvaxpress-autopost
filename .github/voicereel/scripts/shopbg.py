@@ -13,6 +13,11 @@ from gradio_client import Client
 def log(*a): print('[shopbg]', *a, flush=True)
 
 im = Image.open(src).convert('RGB'); W, H = im.size
+# only photos with a real model (a face): mannequin and flat-lay photos keep their own background
+import cv2, numpy as np
+g = cv2.cvtColor(np.array(im), cv2.COLOR_RGB2GRAY); casc = cv2.CascadeClassifier(os.environ.get('FACE_XML') or (getattr(cv2, 'data', None) and cv2.data.haarcascades + 'haarcascade_frontalface_default.xml') or '')
+faces = [1] if casc.empty() else [f for f in casc.detectMultiScale(g, 1.1, 6, minSize=(max(24, W // 25), max(24, W // 25))) if f[1] < H * 0.45]
+if not faces: log('no model face in this photo (mannequin or flat lay), keeping its own background'); sys.exit(1)
 
 # 1) the model, cut out (with her outfit)
 cut = remove(im, session=new_session('isnet-general-use'), post_process_mask=True)
