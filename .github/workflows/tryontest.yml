@@ -20,7 +20,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install -q gradio_client pillow
+      - run: |
+          pip install -q gradio_client pillow edge-tts
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
       - name: Try on
         env:
           PRODUCT: ${{ github.event.inputs.product }}
