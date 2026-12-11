@@ -21,6 +21,9 @@ on:
     - cron: "22 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
     - cron: "37 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
     - cron: "52 13 * * *"    # 6:00 pm India SheScale reel (backup try, skipped if already posted)
+  push: # "post now": changing .github/postnow.txt on main makes and posts one wearing reel straight away
+    branches: [main]
+    paths: ['.github/postnow.txt']
   workflow_dispatch:
     inputs:
       topic:
@@ -70,7 +73,7 @@ jobs:
           TOPIC: ${{ github.event.inputs.topic }}
           CHROME_PATH: /usr/bin/google-chrome
           EVENT: ${{ github.event_name }}
-          KIND: ${{ github.event.inputs.kind || (github.event_name == 'schedule' && 'wear' || '') }}
+          KIND: ${{ github.event.inputs.kind || (github.event_name != 'workflow_dispatch' && 'wear' || '') }}
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           WEAR_SEG: ${{ github.event.inputs.topic == 'men' && 'men' || '' }}
           REEL_LANG: ${{ github.event.inputs.lang }}
