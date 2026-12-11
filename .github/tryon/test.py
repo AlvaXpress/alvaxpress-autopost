@@ -13,7 +13,11 @@ want = os.environ.get('PRODUCT', '').lower()
 cand = [p for p in prods if p.get('images') and (want in (p.get('name') or '').lower() if want else any(k in (p.get('name') or '').lower() for k in ['kurti', 'kurta', 'gown', 'anarkali']))]
 cand = [p for p in cand if str(p['images'][0]).startswith('https://cdn.shescale.in')] or cand
 p = random.choice(cand); log('Product:', p['name'], p['images'][0])
-g = os.path.join(OUT, 'garment.jpg'); urllib.request.urlretrieve(p['images'][0] if p['images'][0].startswith('http') else 'https://alvaxpress.store' + p['images'][0], g)
+g = os.path.join(OUT, 'garment.jpg')
+u = p['images'][0] if p['images'][0].startswith('http') else 'https://alvaxpress.store' + p['images'][0]
+raw = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Accept': 'image/avif,image/webp,image/*,*/*', 'Referer': 'https://alvax.in/'}), timeout=60).read()
+from PIL import Image; import io
+im = Image.open(io.BytesIO(raw)).convert('RGB'); log('Garment size', im.size); im.save(g, quality=95)
 
 # 2) an AI model (no real person): full body, plain background, neutral pose
 mp = os.path.join(OUT, 'model.png')
