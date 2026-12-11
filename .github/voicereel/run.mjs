@@ -184,7 +184,7 @@ else {
     const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
     sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
     const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
-    if (process.env.KIND === 'full') { /* product-only reel: each photo fills the screen (nothing cut off), spoken captions, no price, ends on "Visit alvax.in" */
+    const doFull = () => { /* product-only reel: each photo fills the screen, spoken captions, no price, ends on "Visit alvax.in" */
       fullMode = true; hookKind = 'full'; console.log('Product-only full-screen reel');
       const FH = L([[`This ${kd} is a must have`, `Your next favourite ${kd}.`], ['Stop scrolling', `Stop scrolling, look at this ${kd}.`], [`Wedding season ready?`, `Wedding season? This ${kd} is ready.`]], [[`ये ${kd} देखो`, `ये ${kd} आपका next favourite है।`], ['रुको, ये देखो', `रुको, ये ${kd} देखो।`], ['Wedding season ready?', `Wedding season के लिए ये ${kd} perfect है।`]]), fh = pick1(FH), im = (k) => pp[k % pp.length].src;
       sc = [{ type: 'full', big: fh[0], image: im(0), motion: 'in', say: fh[1], min_duration: 2.4 },
@@ -193,7 +193,9 @@ else {
         { type: 'full', big: l3b[0], image: im(0), motion: 'out', say: says[2], min_duration: 2.4 },
         { type: 'clean', style: sty, end: true, big: 'Visit alvax.in', sub: 'Shop now', image: P(0), say: L('Visit alvax.in to shop now.', 'अभी shop करने के लिए alvax.in पर जाओ।'), min_duration: 3 }];
       hookCap = '✨ ' + fh[0];
-    } else {
+    };
+    if (process.env.KIND === 'full') doFull(); else {
+    const ppAll = pp.slice(); /* all photos, kept for the full-screen fallback */
     let wearClips = []; /* free AI wearing reel: the store's own model photo, gently animated; the outfit stays the real one */
     if (process.env.KIND === 'wear' || (!process.env.KIND && seg === 'women' && WEAR_RE.test(p.name) && Math.random() < (Number.isFinite(TUNE.wearChance) ? TUNE.wearChance : 0))) {
       const wd = path.join(HERE, 'projects/wear'); fs.rmSync(wd, { recursive: true, force: true }); fs.mkdirSync(wd, { recursive: true });
@@ -215,7 +217,7 @@ else {
         ...(wearClips[1] ? [{ type: 'wear', big: fs2[0].lab[0], frames: wearClips[1], image: im(0), say: fs2[0].say + ' ' + says[2], min_duration: wearClips[1].length / 30 }] : []),
         { type: 'clean', style: sty, end: true, big: 'Visit alvax.in', sub: 'Shop now', image: P(0), say: L('Visit alvax.in to shop now.', 'अभी shop करने के लिए alvax.in पर जाओ।'), min_duration: 3 }];
       hookCap = '✨ ' + wh[0] + '\n🤖 Shown on our AI model';
-    } else
+    } else if (process.env.KIND === 'wear') { console.log('No AI wearing clip today - full-screen photo reel instead'); pp.splice(0, pp.length, ...ppAll); doFull(); } else
     if (process.env.KIND === 'pov' || (process.env.KIND !== 'angles' && Math.random() < (Number.isFinite(TUNE.povChance) ? TUNE.povChance : 0))) { // faceless POV story: close-ups of the real photo + text, music only
       povMode = true; hookKind = 'pov'; console.log('POV reel');
       const POV = { women: [`POV: you found the ${kd} for the wedding`, `POV: your cousin asks where you got this ${kd}`, `POV: the ${kd} that gets all the compliments`], men: [`POV: you finally upgraded your ${kd2}`, `POV: the ${kd2} everyone asks about`], kids: [`POV: the cutest ${kd2} for the party`], girls: [`POV: her new favourite ${kd2}`], boys: [`POV: his new favourite ${kd2}`], everyone: [`POV: you found the perfect ${kd2}`] }[seg] || [`POV: you found the perfect ${kd2}`];
@@ -239,7 +241,7 @@ else {
   if (hk2.length > 16) hk2 = hk2.slice(0, 16);
   const shortTitle = (n) => { let s = String(n || '').split(/[|\u2013\u2014]/)[0].replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').replace(/\b(new|beautiful|gorgeous|most|ever|stylish|latest|trendy|designer|amazing|stunning|exclusive|collection|ladies|women'?s?)\b/gi, ' ').replace(/\s+/g, ' ').trim(); let w = s.split(' ').filter(Boolean).slice(0, 4); while (w.join(' ').length > 26 && w.length > 1) w.pop(); s = w.join(' ').replace(/\s+(with|and|for|of|in|set of)$/i, ''); if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()); return s.slice(0, 26); };
   const cover_def = { type: 'bhook', bg: 'light', image: P(0), l1: hk1, l2: hk2, ttl: shortTitle(prodPick ? prodPick.name : nm), pal: Math.floor(Math.random() * 4), ...(VN ? { vn: rnd1(['PRICE DROP', 'SPECIAL OFFER', 'MEGA DISCOUNT', 'MEGA SALE']), offer: '\u20b9' + rupees(prodPick.price) } : {}), badge: VN ? 'OFFER \u20b9' + rupees(prodPick.price) : rnd1(['NEW ARRIVAL', 'JUST IN', 'TRENDING NOW', 'BEST SELLER', 'FESTIVE PICK', 'MUST HAVE', 'FRESH DROP']), rib: rnd1(['Order Now!', 'Shop the Look!', 'Grab Yours Today!', 'Shop Now!']) };
-  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: povMode ? 0.55 : 0.15, no_wa: fullMode, captions: true, cover_scene: 0, scenes: sc };
+  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: povMode ? 0.55 : 0.15, no_wa: false, captions: true, cover_scene: 0, scenes: sc };
 }
 console.log('Reel:', CUR);
 
