@@ -1,4 +1,4 @@
-# Hides faces (eyes and mouth) with a soft, heavy blur, so wearing reels never show anyone's face.
+# Makes every face a smooth blank (no eyes, no mouth), like a faceless fashion illustration, so wearing reels never show anyone's face.
 # Uses OpenCV's YuNet face detector (downloaded once), with the built-in Haar detector as a backup.
 import os, sys, glob, urllib.request
 import cv2, numpy as np
@@ -13,7 +13,9 @@ def _yunet():
     except Exception as e:
         print('YuNet not available, using Haar:', str(e)[:120]); return None
 YN = _yunet()
-HAAR = [cv2.CascadeClassifier(cv2.data.haarcascades + n) for n in ('haarcascade_frontalface_default.xml', 'haarcascade_profileface.xml')]
+print('OpenCV', getattr(cv2, '__version__', '?'))
+try: HAAR = [cv2.CascadeClassifier(cv2.data.haarcascades + n) for n in ('haarcascade_frontalface_default.xml', 'haarcascade_profileface.xml')]
+except Exception as e: HAAR = []; print('Haar not available:', str(e)[:80])
 def faces(img):
     h, w = img.shape[:2]; out = []
     if YN is not None:
@@ -26,13 +28,21 @@ def faces(img):
     return [b for b in out if b[2] > w * 0.025]
 def blur(img, boxes):
     if not boxes: return img
-    h, w = img.shape[:2]; k = max(31, (w // 12) | 1); soft = cv2.GaussianBlur(img, (k, k), 0); soft = cv2.GaussianBlur(soft, (k, k), 0)
-    m = np.zeros((h, w), np.float32)
-    for (x, y, fw, fh) in boxes:  # a generous oval: forehead to chin, ear to ear, so no eye or mouth shows
-        cx, cy = x + fw / 2, y + fh * 0.45
-        cv2.ellipse(m, (int(cx), int(cy)), (int(fw * 0.85), int(fh * 1.05)), 0, 0, 360, 1.0, -1)
-    m = cv2.GaussianBlur(m, (0, 0), max(3, w / 150))[..., None]
-    return (img * (1 - m) + soft * m).astype(np.uint8)
+    h, w = img.shape[:2]; out = img.astype(np.float32)
+    for (x, y, fw, fh) in boxes:
+        cx, cy, ax, ay = x + fw / 2, y + fh * 0.56, fw * 0.56, fh * 0.70  # brows to chin, cheek to cheek; hair stays
+        x0, y0, x1, y1 = max(0, int(cx - ax * 1.6)), max(0, int(cy - ay * 1.6)), min(w, int(cx + ax * 1.6)), min(h, int(cy + ay * 1.6))
+        if x1 - x0 < 8 or y1 - y0 < 8: continue
+        crop = out[y0:y1, x0:x1]
+        core = img[int(y + fh * 0.45):int(y + fh * 0.8), int(x + fw * 0.2):int(x + fw * 0.8)].reshape(-1, 3)
+        skin = np.median(core, axis=0) if core.size else crop.reshape(-1, 3).mean(0)  # the face's own skin tone
+        k = max(31, (int(fw) // 2) | 1); shade = cv2.GaussianBlur(crop, (k, k), 0)  # keeps soft light and shadow, no features
+        fill = 0.85 * skin + 0.15 * shade
+        m = np.zeros((y1 - y0, x1 - x0), np.float32)
+        cv2.ellipse(m, (int(cx - x0), int(cy - y0)), (int(ax), int(ay)), 0, 0, 360, 1.0, -1)
+        m = cv2.GaussianBlur(m, (0, 0), max(2, fw / 30))[..., None]
+        out[y0:y1, x0:x1] = crop * (1 - m) + fill * m
+    return np.clip(out, 0, 255).astype(np.uint8)
 def still(src, dst):
     img = cv2.imread(src); b = faces(img); print('faces in photo:', len(b)); cv2.imwrite(dst, blur(img, b), [cv2.IMWRITE_JPEG_QUALITY, 95]); return len(b)
 def frames(d):
