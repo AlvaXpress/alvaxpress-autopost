@@ -185,6 +185,7 @@ else {
     let wearClips = []; /* free AI wearing reel: the store's own model photo, gently animated; the outfit stays the real one */
     if (process.env.KIND === 'wear' || (!process.env.KIND && seg === 'women' && WEAR_RE.test(p.name) && Math.random() < (Number.isFinite(TUNE.wearChance) ? TUNE.wearChance : 0))) {
       const wd = path.join(HERE, 'projects/wear'); fs.rmSync(wd, { recursive: true, force: true }); fs.mkdirSync(wd, { recursive: true });
+      for (let k = 0; k < Math.min(2, pp.length); k++) { try { const m = /^data:[^;]+;base64,(.*)$/.exec(pp[k].src); if (!m) continue; const a = path.join(wd, 's' + k + '.img'), b = path.join(wd, 's' + k + '.jpg'); fs.writeFileSync(a, Buffer.from(m[1], 'base64')); execFileSync('python3', [path.join(HERE, 'scripts/faceblur.py'), 'still', a, b], { stdio: 'inherit' }); pp[k].src = 'data:image/jpeg;base64,' + fs.readFileSync(b).toString('base64'); } catch (e) { console.log('face blur failed', k, String(e.message).slice(0, 120)); } } /* no faces anywhere in a wearing reel: photos, close-up, end card and cover */
       for (let k = 0; k < Math.min(2, pp.length) && wearClips.length < 2; k++) {
         try { const m = /^data:[^;]+;base64,(.*)$/.exec(pp[k].src); const ph = path.join(wd, 'p' + k + '.img'); fs.writeFileSync(ph, m ? Buffer.from(m[1], 'base64') : fs.readFileSync(pp[k].src)); const od = path.join(wd, 'w' + k);
           execFileSync('python3', [path.join(HERE, 'scripts/wear.py'), ph, od], { stdio: 'inherit', timeout: 420000 });

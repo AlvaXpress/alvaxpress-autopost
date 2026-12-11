@@ -30,4 +30,7 @@ subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-vf',
     'setpts=1.25*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=1080:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1440,unsharp=5:5:0.6',
     '-q:v', '2', os.path.join(out, 'f_%04d.jpg')], check=True)
 n = len([f for f in os.listdir(out) if f.startswith('f_')]); print('Wear frames:', n)
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faceblur
+ph = faceblur.faces(__import__('cv2').imread(inp)); hits, tot = faceblur.frames(out)
+if ph and hits < tot * 0.6: print('face not tracked well enough, clip dropped'); sys.exit(1)  # never post a clip where a face might show
 sys.exit(0 if n > 30 else 1)
