@@ -46,18 +46,31 @@ concurrency:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - run: echo "T0=$(date +%s)" >> $GITHUB_ENV
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10" # free Wav2Lip lip-sync needs it; the other scripts run on it too
       - name: Tools
         run: |
           which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
-          pip install edge-tts gradio_client pillow "opencv-python-headless>=4.10,<5" numpy
+          pip install edge-tts gradio_client pillow tqdm scipy
+          pip install torch==2.2.2 --index-url https://download.pytorch.org/whl/cpu
+          pip install "diffusers==0.30.3" "transformers==4.44.2" "accelerate==0.34.2" # AI face; versions that work with the CPU torch above
+          pip install "numpy==1.23.5" "librosa==0.9.2" "numba==0.58.1" "opencv-python-headless==4.10.0.84"
           sudo apt-get install -y fonts-noto-core || true
+      - name: Free lip-sync (Wav2Lip, open source)
+        continue-on-error: true
+        run: |
+          git clone -q --depth 1 https://github.com/Rudrabha/Wav2Lip /tmp/w2l && mkdir -p /tmp/w2l/temp /tmp/w2l/checkpoints
+          get() { out=$1; shift; for u in "$@"; do curl -fsSL -m 600 -o "$out" "$u" && [ $(stat -c%s "$out") -gt 1000000 ] && return 0; done; rm -f "$out"; return 1; }
+          get /tmp/w2l/checkpoints/wav2lip_gan.pth https://huggingface.co/camenduru/Wav2Lip/resolve/main/checkpoints/wav2lip_gan.pth https://huggingface.co/Nekochu/Wav2Lip/resolve/main/wav2lip_gan.pth
+          get /tmp/w2l/face_detection/detection/sfd/s3fd.pth https://www.adrianbulat.com/downloads/python-fan/s3fd-619a316812.pth https://huggingface.co/camenduru/Wav2Lip/resolve/main/face_detection/detection/sfd/s3fd.pth
       - name: Fonts
         run: |
           mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
@@ -77,10 +90,10 @@ jobs:
           HF_TOKEN: ${{ secrets.HF_TOKEN }}
           WEAR_SEG: ${{ github.event.inputs.topic == 'men' && 'men' || '' }}
           REEL_LANG: ${{ github.event.inputs.lang }}
-          DRY: ${{ github.event.inputs.dry }}
+          DRY: ${{ github.event.inputs.dry || (github.event_name == 'push' && contains(github.event.head_commit.message, '[dry]') && 'yes' || '') }}
         run: node .github/voicereel/run.mjs
       - name: Preview frames for checking (test runs only)
-        if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}
+        if: ${{ github.event.inputs.dry == 'yes' || (github.event_name == 'push' && contains(github.event.head_commit.message, '[dry]')) }}
         run: |
           D=.github/voicereel/projects/today; V=$D/reel_small.mp4; [ -f $V ] || exit 0
           mkdir -p /tmp/pv && for t in 0.3 1 3 5 7 9 11 13; do ffmpeg -v error -y -ss $t -i $V -frames:v 1 -vf scale=270:-1 /tmp/pv/f$t.jpg || true; done

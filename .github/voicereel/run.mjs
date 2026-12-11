@@ -257,6 +257,7 @@ try { fs.cpSync(path.join(HERE, 'assets/fonts'), path.join(proj, 'fonts'), { rec
 fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify(script, null, 1));
 execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj, ...(povMode ? ['--silent'] : [])], { stdio: 'inherit' });
 execFileSync('node', [path.join(HERE, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
+if (hookKind === 'wear') { try { execFileSync('python3', [path.join(ROOT, '.github/lipsync/apply.py'), proj], { stdio: 'inherit', timeout: 1500000 }); } catch (e) { console.log('lip-sync skipped:', String(e.message || e).slice(0, 200)); } } // free Wav2Lip: the AI model speaks the voiceover; the reel still posts if this fails
 // shrink for upload: same picture quality to the eye, about 4 Mbit/s so a 45 s reel stays near 20 MB
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-vf', 'unsharp=3:3:0.35', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
 const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
