@@ -1,5 +1,5 @@
 # Free "wearing" clip: animates the store's own model photo with a free Hugging Face image-to-video Space (Wan 2.2).
-# The outfit comes from the real photo, so it stays true to the product. Writes 1080x1440 JPEG frames at 30 fps.
+# The outfit comes from the real photo, so it stays true to the product. Writes 1080x1920 JPEG frames at 30 fps.
 # usage: python3 wear.py <photo.jpg> <out_dir>      exit code 1 = no clip (the reel falls back to the normal type)
 import os, sys, shutil, subprocess, io
 from PIL import Image
@@ -25,9 +25,9 @@ for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDra
     except Exception as e:
         print('space failed', space, str(e)[:200], flush=True)
 if not clip: sys.exit(1)
-# slow it a little (calmer motion, longer clip), fill in frames to 30 fps, upscale cleanly to 1080x1440 (3:4)
+# slow it a little (calmer motion, longer clip), fill in frames to 30 fps, upscale cleanly to 1080x1920 (full screen 9:16)
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-filter_complex',
-    '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1440,unsharp=5:5:0.7',  # forward then back (smooth, no frozen end); plain frames, no motion-guessing that smears
+    '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1920,unsharp=5:5:0.7',  # forward then back (smooth, no frozen end); plain frames, no motion-guessing that smears
     '-q:v', '2', os.path.join(out, 'f_%04d.jpg')], check=True)
 n = len([f for f in os.listdir(out) if f.startswith('f_')]); print('Wear frames:', n)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faceblur

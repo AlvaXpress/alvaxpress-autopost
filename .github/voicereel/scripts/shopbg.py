@@ -20,7 +20,25 @@ a = cut.split()[-1]; cover = sum(1 for v in a.resize((100, 100)).getdata() if v 
 log('cut-out covers', round(cover, 2))
 if not 0.08 < cover < 0.85: log('cut-out looks wrong, keeping the original background'); sys.exit(1)
 
-# 2) a boutique to stand in (a different look each day)
+# 2a) the AlvaXpress store (the owner's own background): model on the left, glowing logo and clothes rack beside her
+import glob
+BGS = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'shopbg', '*.jpg')))
+if BGS and os.environ.get('SHOP_BG', 'store') != 'ai':
+    bg = Image.open(random.choice(BGS)).convert('RGB').resize((1080, 1920), Image.LANCZOS); CW, CH = bg.size
+    x0, y0, x1, y1 = a.getbbox(); person = cut.crop((x0, y0, x1, y1)); pw, ph = person.size
+    full = y1 < H * 0.97  # feet in the photo (full length) or cut at the bottom edge
+    sc = min(CH * (0.78 if full else 0.80) / ph, CW * 0.62 / pw); person = person.resize((max(1, round(pw * sc)), max(1, round(ph * sc))), Image.LANCZOS); pw, ph = person.size
+    px = int(max(10, min(CW - pw - 10, CW * 0.36 - pw / 2))); py = int(CH * 0.985 - ph) if full else CH - ph
+    if full:  # soft floor shadow under the feet
+        sh = Image.new('L', (CW, CH), 0); d = ImageDraw.Draw(sh); d.ellipse((px + pw * 0.12, py + ph - CH * 0.012, px + pw * 0.88, py + ph + CH * 0.014), fill=110)
+        bg = Image.composite(Image.new('RGB', (CW, CH), (30, 22, 18)), bg, sh.filter(ImageFilter.GaussianBlur(14)))
+    al = person.split()[-1]; pr = person.convert('RGB')
+    bl = sum(bg.convert('L').getdata()) / (CW * CH); vals = [v for v, m in zip(pr.convert('L').getdata(), al.getdata()) if m > 128]; pl = sum(vals) / max(1, len(vals))
+    pr = ImageEnhance.Brightness(pr).enhance(max(0.92, min(1.08, (bl / max(pl, 1)) ** 0.2)))
+    bg.paste(pr, (px, py), al.filter(ImageFilter.GaussianBlur(1.1)))
+    bg.save(dst, quality=95); log('done: model placed in the AlvaXpress store'); sys.exit(0)
+
+# 2b) or a fresh AI boutique (SHOP_BG=ai)
 SCENES = [
     'interior of an elegant Indian ethnic wear boutique, racks of colourful silk sarees and lehengas on hangers, warm golden lights, polished marble floor, wooden shelves with folded fabrics',
     'luxury bridal boutique in India, crystal chandelier, cream and gold walls, mannequins in embroidered lehengas in the background, soft warm light, carpeted floor',
