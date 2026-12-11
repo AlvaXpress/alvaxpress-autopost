@@ -338,6 +338,10 @@
 
   /* FACELESS POV: full-screen texture close-up, story text in the middle like creator reels */
   .cln.det.pov .cf{left:0!important;top:0!important;width:1080px!important;height:1920px!important;object-fit:cover!important;-webkit-mask-image:none!important;mask-image:none!important;filter:none!important}
+  .cln.det.wear .cb{display:block;position:absolute;inset:-140px;width:1360px;height:2200px;object-fit:cover;filter:blur(48px) brightness(.55) saturate(1.1);transform:none}
+  .cln.wear canvas.wv{position:absolute;left:0;top:330px;width:1080px;height:1440px}
+  .cln.wear .ang{top:70px!important}
+  .cln.wear .ail{position:absolute;right:28px;top:1700px;background:rgba(0,0,0,.55);color:#fff;font-family:Poppins,sans-serif;font-weight:700;font-size:30px;padding:8px 18px;border-radius:18px}
   .cln.pov .pvs{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 35%,rgba(0,0,0,.05) 65%,rgba(0,0,0,.35))}
   .cln.pov .pv{position:absolute;left:80px;right:80px;top:700px;background:rgba(0,0,0,.42);border-radius:28px;padding:22px 30px 26px;text-align:center;font-family:Poppins,sans-serif;font-weight:800;font-size:72px;line-height:1.15;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.55);paint-order:stroke fill;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 </style>
@@ -502,6 +506,11 @@
         body = `<div class="cln det pov"><img class="cf kb" data-mo="${esc(sc.motion||'in')}" data-base="${sc.zoom||1.6}" style="object-position:${esc(sc.pos||'50% 50%')}" src="${esc(sc.image||'')}"><div class="pvs"></div><div class="pv" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div></div>`;
         break;
       }
+      case 'wear': { // free AI wearing clip: frames of the store photo gently animated (the outfit is the real one), labelled as AI
+        cls='prod';
+        body = `<div class="cln det angle wear"><img class="cb" src="${esc(sc.image||'')}"><canvas class="wv" width="1080" height="1440"></canvas><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div><div class="a2" data-at="0.3" data-anim="pop">${esc(sc.sub||'')}</div></div><div class="ail">AI-animated</div></div>`;
+        break;
+      }
       case 'angle': {
         cls='prod';
         body = `<div class="cln det angle"><img class="cb" src="${esc(sc.image||'')}"><div class="pbox"></div><img class="cf kb" data-mo="${esc(sc.motion||'in')}" data-base="${sc.zoom||1}" src="${esc(sc.image||'')}"><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div><div class="a2" data-at="0.3" data-anim="pop">${esc(sc.sub||'')}</div></div><div class="flash"></div></div>`;
@@ -653,6 +662,7 @@
     const wm=document.createElement('div');wm.innerHTML=`<div class="wm lg"><img src="${esc(brand.avatar||'assets/logo.png')}"></div><div class="wm wa"><i><svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.8 14.2c-.2.7-1.4 1.3-2 1.3-.5.1-1.1.1-1.8-.1-.4-.1-1-.3-1.7-.6-3-1.3-4.9-4.3-5-4.5-.1-.2-1.2-1.600-1.200-3s.8-2.100 1-2.400c.3-.3.600-.3.800-.3h.6c.2 0 .4 0 .600.500l.9 2.100c.1.200.1.400 0 .500l-.4.600-.4.400c-.1.200-.3.400-.1.700.2.300.8 1.300 1.700 2.100 1.100 1 2.100 1.300 2.400 1.500.3.100.5.100.7-.1l1-1.200c.2-.3.400-.2.700-.1l2 .9c.3.200.5.200.6.300.1.200.1.800-.1 1.500z"/></svg></i>89715 92040</div>`;
     while(wm.firstChild) stage.appendChild(wm.firstChild);
   })();
+  const WF = {};
   function renderAt(t){
     const total = T.total || 1;
     scenes.forEach((s,i)=>{
@@ -667,6 +677,7 @@
       const lt = t - st;
       s.el.querySelector('.content').style.transform = `translateY(${(1-easeOut(fadeIn))*60}px)`;
       s.el.querySelectorAll('.kb').forEach(im=>{ const p=clamp(lt/(s.tm.duration||3)), mo=im.dataset.mo||'in', z=(mo==='out'?1.03-0.03*p:1+0.03*p)*(parseFloat(im.dataset.base)||1), x=mo==='left'?(0.5-p)*20:mo==='right'?(p-0.5)*20:0; /* gentle move: the product never drifts out of frame */ im.style.transform=`translateX(${x}px) rotate(${im.dataset.rot||0}deg) scale(${z})`; });
+      { const cv=s.el.querySelector('canvas.wv'); if(cv && s.sc.frames && WF[i]){ const fr=WF[i], k=Math.max(0,Math.min(fr.length-1,Math.floor(lt*30))); if(fr[k].complete && fr[k].naturalWidth) cv.getContext('2d').drawImage(fr[k],0,0,1080,1440); } }
       s.el.querySelectorAll('.cln .flash').forEach(f=>{ f.style.opacity = 0; /* no white flash between photos: it made reels look faded */ });
       s.el.querySelectorAll('.zoomimg').forEach(im=>{ im.style.transform = `scale(${1+0.035*clamp(lt/(s.tm.duration||3))})`; });
       const ub = s.el.querySelector('.ubx');
@@ -755,6 +766,7 @@
   };
   window.__ready = (async ()=>{
     try { await Promise.race([document.fonts.ready, new Promise(r=>setTimeout(r,8000))]); } catch(e){}
+    await Promise.all(scenes.map((s,i)=>(s.sc.frames||[]).length ? Promise.all((WF[i]=s.sc.frames.map(u=>{ const im=new Image(); im.src=u; return im; })).map(im=>im.decode().catch(()=>{}))) : null)); /* wearing clips: every frame decoded before rendering starts */
     fit(); renderAt(0); return true;
   })();
 

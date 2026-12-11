@@ -61,6 +61,7 @@ else {
   let allSS = ok.filter(isFav); if (VN && !allSS.length && process.env.KIND !== 'verynice') { console.log('No VeryNice products available - making a normal product reel instead'); VN = false; allSS = ok.filter(isFav); }
   let pool = allSS.filter((p) => !recent.has(p.id)); if (!pool.length) pool = allSS; // all recently used: start the SheScale list again
   if (!pool.length) throw new Error(VN ? 'no VeryNice products with usable pictures found' : 'no SheScale or Alva Factory products with usable pictures found');
+  const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name)); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
   let p, pics = [];
   for (let k = 0; k < 6 && pool.length && !pics.length; k++) {
     p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
@@ -181,6 +182,26 @@ else {
     const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
     sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
     const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
+    let wearClips = []; /* free AI wearing reel: the store's own model photo, gently animated; the outfit stays the real one */
+    if (process.env.KIND === 'wear' || (!process.env.KIND && seg === 'women' && WEAR_RE.test(p.name) && Math.random() < (Number.isFinite(TUNE.wearChance) ? TUNE.wearChance : 0))) {
+      const wd = path.join(HERE, 'projects/wear'); fs.rmSync(wd, { recursive: true, force: true }); fs.mkdirSync(wd, { recursive: true });
+      for (let k = 0; k < Math.min(2, pp.length) && wearClips.length < 2; k++) {
+        try { const m = /^data:[^;]+;base64,(.*)$/.exec(pp[k].src); const ph = path.join(wd, 'p' + k + '.img'); fs.writeFileSync(ph, m ? Buffer.from(m[1], 'base64') : fs.readFileSync(pp[k].src)); const od = path.join(wd, 'w' + k);
+          execFileSync('python3', [path.join(HERE, 'scripts/wear.py'), ph, od], { stdio: 'inherit', timeout: 420000 });
+          const fr = fs.readdirSync(od).filter((f) => /^f_\d+\.jpg$/.test(f)).sort(); wearClips.push(fr.map((f) => 'file://' + path.join(od, f)));
+        } catch (e) { console.log('wear clip', k, 'not made:', String(e.message || e).slice(0, 160)); }
+      }
+      console.log('Wear clips:', wearClips.length);
+    }
+    if (wearClips.length) {
+      povMode = true; hookKind = 'wear'; console.log('Wearing reel');
+      const WH = [['See it move', l3b[0]], ['Watch it flow', 'Real product, real fit'], [`This ${kd}?`, 'See it in motion']], wh = pick1(WH), dTxt = fs2[0].lab[0], im = (k) => pp[k % pp.length].src;
+      sc = [{ type: 'wear', big: wh[0], sub: wh[1], frames: wearClips[0], image: im(0), say: '', duration: wearClips[0].length / 30, min_duration: wearClips[0].length / 30 },
+        ...(wearClips[1] ? [{ type: 'wear', big: 'The full look', sub: priceTxt || l3b[0], frames: wearClips[1], image: im(1), say: '', duration: wearClips[1].length / 30, min_duration: wearClips[1].length / 30 }] : []),
+        { type: 'pov', big: (dTxt.length < 20 ? dTxt : 'The detail') + ', up close', image: im(0), pos: '40% 40%', zoom: 1.8, motion: 'left', say: '', duration: 2.2, min_duration: 2.2 },
+        { type: 'clean', style: sty, end: true, big: priceTxt || 'Shop Now', sub: 'Comment SHOP', image: P(0), say: '', duration: 2.8, min_duration: 2.8 }];
+      hookCap = wh[0] + ' 👀\n🤖 AI-animated from our real product photo';
+    } else
     if (process.env.KIND === 'pov' || (process.env.KIND !== 'angles' && Math.random() < (Number.isFinite(TUNE.povChance) ? TUNE.povChance : 0))) { // faceless POV story: close-ups of the real photo + text, music only
       povMode = true; hookKind = 'pov'; console.log('POV reel');
       const POV = { women: [`POV: you found the ${kd} for the wedding`, `POV: your cousin asks where you got this ${kd}`, `POV: the ${kd} that gets all the compliments`], men: [`POV: you finally upgraded your ${kd2}`, `POV: the ${kd2} everyone asks about`], kids: [`POV: the cutest ${kd2} for the party`], girls: [`POV: her new favourite ${kd2}`], boys: [`POV: his new favourite ${kd2}`], everyone: [`POV: you found the perfect ${kd2}`] }[seg] || [`POV: you found the perfect ${kd2}`];
