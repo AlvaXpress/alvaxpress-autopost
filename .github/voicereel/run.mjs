@@ -208,13 +208,13 @@ else {
       console.log('Wear clips:', wearClips.length);
     }
     if (wearClips.length) {
-      hookKind = 'wear'; console.log('Wearing reel (with voice)');
-      const WH = [['See it move', l3b[0]], ['Watch it flow', 'Real product, real fit'], [`This ${kd}?`, 'See it in motion']], wh = pick1(WH), dTxt = fs2[0].lab[0], im = (k) => pp[k % pp.length].src;
-      sc = [{ type: 'wear', big: wh[0], sub: wh[1], frames: wearClips[0], image: im(0), say: pick1(L([`See how this ${kd} moves.`, `Look at this ${kd} in motion.`, `Watch this ${kd} flow.`], [`देखो ये ${kd} कैसे flow करता है।`, `ये ${kd} चलते हुए देखो।`, `ज़रा ये ${kd} देखो।`])), min_duration: wearClips[0].length / 30 },
-        ...(wearClips[1] ? [{ type: 'wear', big: 'The full look', sub: priceTxt || l3b[0], frames: wearClips[1], image: im(1), say: priceTxt ? L(`The full look, just ${priceTxt}.`, `पूरा look, सिर्फ ${priceTxt} में।`) : L('The full look.', 'पूरा look देखो।'), min_duration: wearClips[1].length / 30 }] : []),
-        { type: 'angle', big: L('The close up', 'Close up'), sub: (dTxt.length < 22 ? dTxt : 'Detailed'), image: im(0), motion: 'in', zoom: 1.08, say: fs2[0].say, min_duration: 2.4 },
-        { type: 'clean', style: sty, end: true, big: priceTxt || 'Shop Now', sub: 'Comment SHOP', image: P(0), say: L('Comment SHOP for the link.', 'Link के लिए SHOP comment करो।'), min_duration: 2.8 }];
-      hookCap = wh[0] + ' 👀\n🤖 AI-animated from our real product photo';
+      hookKind = 'wear'; fullMode = true; console.log('Wearing reel (AI model, full frame, no price)');
+      const WH = L([[`This ${kd} on her`, `See how this ${kd} looks when worn.`], ['Stop scrolling', `Stop scrolling, look at this ${kd}.`], [`Wedding season ready?`, `Wedding season? This ${kd} is ready.`]], [[`ये ${kd} पहनकर देखो`, `देखो ये ${kd} पहनकर कैसा लगता है।`], ['रुको, ये देखो', `रुको, ये ${kd} देखो।`], ['Wedding season ready?', `Wedding season के लिए ये ${kd} perfect है।`]]);
+      const wh = pick1(seg === 'men' ? WH.map((x) => x.map((y) => y.replace('on her', 'on him'))) : WH), im = (k) => pp[k % pp.length].src;
+      sc = [{ type: 'wear', big: wh[0], frames: wearClips[0], image: im(0), say: wh[1], min_duration: wearClips[0].length / 30 },
+        ...(wearClips[1] ? [{ type: 'wear', big: fs2[0].lab[0], frames: wearClips[1], image: im(0), say: fs2[0].say + ' ' + says[2], min_duration: wearClips[1].length / 30 }] : []),
+        { type: 'clean', style: sty, end: true, big: 'Visit alvax.in', sub: 'Shop now', image: P(0), say: L('Visit alvax.in to shop now.', 'अभी shop करने के लिए alvax.in पर जाओ।'), min_duration: 3 }];
+      hookCap = '✨ ' + wh[0] + '\n🤖 Shown on our AI model';
     } else
     if (process.env.KIND === 'pov' || (process.env.KIND !== 'angles' && Math.random() < (Number.isFinite(TUNE.povChance) ? TUNE.povChance : 0))) { // faceless POV story: close-ups of the real photo + text, music only
       povMode = true; hookKind = 'pov'; console.log('POV reel');

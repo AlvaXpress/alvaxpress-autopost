@@ -349,6 +349,7 @@
   .scene:has(.cln.full) .captions{display:flex!important;top:1440px}
   .scene:has(.cln.full) .cap{font-size:52px;padding:14px 30px}
   .scene:has(.cln.full) .wm.wa{display:none}
+  .cln.full.wear canvas.wv{left:60px!important;top:290px!important;width:960px!important;height:1280px!important;border-radius:0!important;box-shadow:none!important}
   .cln.pov .pvs{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 35%,rgba(0,0,0,.05) 65%,rgba(0,0,0,.35))}
   .cln.pov .pv{position:absolute;left:80px;right:80px;top:700px;background:rgba(0,0,0,.42);border-radius:28px;padding:22px 30px 26px;text-align:center;font-family:Poppins,sans-serif;font-weight:800;font-size:72px;line-height:1.15;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.55);paint-order:stroke fill;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 </style>
@@ -520,7 +521,7 @@
       }
       case 'wear': { // free AI wearing clip: frames of the store photo gently animated (the outfit is the real one), labelled as AI
         cls='prod';
-        body = `<div class="cln det angle wear"><img class="cb" src="${esc(sc.image||'')}"><canvas class="wv" width="1080" height="1440"></canvas><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div><div class="a2" data-at="0.3" data-anim="pop">${esc(sc.sub||'')}</div></div><div class="ail">AI-animated</div></div>`;
+        body = `<div class="cln det angle full wear"><img class="cb" src="${esc(sc.image||'')}"><canvas class="wv" width="1080" height="1440"></canvas><div class="ang"><div class="a1" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div></div></div>`;
         break;
       }
       case 'angle': {
