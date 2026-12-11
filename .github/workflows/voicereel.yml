@@ -27,7 +27,7 @@ on:
         description: "Tip topic 1-10 (blank = a product from your store)"
         default: ""
       kind:
-        description: "Type 'offer' for the festival reel, 'angles' for the every-angle reel, 'verynice' for the VeryNice-only reel with offer price (blank = a product reel)"
+        description: "Type 'offer' for the festival reel, 'angles' for the every-angle reel, 'verynice' for the VeryNice-only reel with offer price, 'pov' for the faceless POV reel (blank = a product reel)"
         default: ""
       lang:
         description: "Voice language: hi (Hindi) or en (English). Blank = takes turns"

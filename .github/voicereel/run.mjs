@@ -26,7 +26,7 @@ const SLOT = (OFFER || VN) ? 'v' : new Date().getUTCHours() < 8 ? 'm' : 'e';
 const rupees = (n) => Number(n).toLocaleString('en-IN');
 const dl = async (u) => { const r = await fetch(u.startsWith('/') ? SITE + u : u); if (!r.ok) throw new Error('HTTP ' + r.status); const ct = r.headers.get('content-type') || 'image/jpeg'; if (!/^image\//.test(ct)) throw new Error('not an image'); return 'data:' + ct + ';base64,' + Buffer.from(await r.arrayBuffer()).toString('base64'); };
 const dims = (dataUri) => { try { const f = path.join(HERE, 'tmp_dim.img'); fs.writeFileSync(f, Buffer.from(dataUri.split(',')[1], 'base64')); const o = execFileSync('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', f]).toString().trim().split(','); fs.rmSync(f, { force: true }); return { w: +o[0], h: +o[1] }; } catch { return null; } };
-let shadeMode = false, hookKind = '', hookCap = '', t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
+let shadeMode = false, povMode = false, hookKind = '', hookCap = '', t, prodPick = null, segOut = 'everyone', OFFER_CAP = '', OFFER_PID = '';
 const TUNE = (() => { try { return JSON.parse(fs.readFileSync(path.join(HERE, 'tuning.json'), 'utf8')); } catch { return {}; } })(); // set by the stats check
 const want = parseInt(process.env.TOPIC || '', 10), topics = JSON.parse(fs.readFileSync(path.join(HERE, 'topics.json'), 'utf8'));
 if (want > 0 && want <= topics.length && !OFFER) { t = topics[want - 1]; CUR = t.topic; }
@@ -181,6 +181,17 @@ else {
     const CU = L([['The close up', 'Look at the detail.'], ['Closer look', 'Every detail counts.'], ['The close up', 'See the finish.'], ['Up close', 'Pure quality.']], [['Close up', 'ज़रा detail देखो।'], ['Closer look', 'हर detail खास है।'], ['Close up', 'finish देखो।'], ['Up close', 'Quality देखो।']], [['Close up', 'ಡೀಟೈಲ್ ನೋಡಿ.'], ['ಹತ್ತಿರದ ನೋಟ', 'ಪ್ರತಿ detail ವಿಶೇಷ.'], ['Close up', 'finish ನೋಡಿ.'], ['Up close', 'quality ನೋಡಿ.']]), cu = pick1(CU);
     sc.push({ type: 'angle', big: L('The close up', 'Close up', 'Close up'), sub: 'Detailed', image: pp[0].src, motion: 'in', zoom: 1.1, say: cu[0] + '. ' + cu[1], min_duration: 2.6 });
     const CTAS = L(['Shop now at AlvaX. Discover. Shop. Enjoy.', 'Get yours now at AlvaX.', 'Order now. Only at AlvaX.', 'Tap shop now. AlvaX.', 'Make it yours. AlvaX.'], ['अभी AlvaX पर shop करो। Discover. Shop. Enjoy.', 'अपना अभी लो, AlvaX पर।', 'अभी order करो। सिर्फ AlvaX पर।', 'Shop now दबाओ। AlvaX।', 'इसे अपना बनाओ। AlvaX।'], ['ಈಗಲೇ AlvaX ನಲ್ಲಿ shop ಮಾಡಿ. Discover. Shop. Enjoy.', 'ನಿಮ್ಮದನ್ನು ಈಗಲೇ ಪಡೆಯಿರಿ, AlvaX ನಲ್ಲಿ.', 'ಈಗಲೇ order ಮಾಡಿ. AlvaX ನಲ್ಲಿ ಮಾತ್ರ.', 'Shop now ಒತ್ತಿ. AlvaX.', 'ಇದನ್ನು ನಿಮ್ಮದಾಗಿಸಿ. AlvaX.']);
+    if (process.env.KIND === 'pov' || (process.env.KIND !== 'angles' && Math.random() < (Number.isFinite(TUNE.povChance) ? TUNE.povChance : 0.34))) { // faceless POV story: close-ups of the real photo + text, music only
+      povMode = true; hookKind = 'pov'; console.log('POV reel');
+      const POV = { women: [`POV: you found the ${kd} for the wedding`, `POV: your cousin asks where you got this ${kd}`, `POV: the ${kd} that gets all the compliments`], men: [`POV: you finally upgraded your ${kd2}`, `POV: the ${kd2} everyone asks about`], kids: [`POV: the cutest ${kd2} for the party`], girls: [`POV: her new favourite ${kd2}`], boys: [`POV: his new favourite ${kd2}`], everyone: [`POV: you found the perfect ${kd2}`] }[seg] || [`POV: you found the perfect ${kd2}`];
+      const pv = pick1(POV), dTxt = fs2[0].lab[0], im = (k) => pp[k % pp.length].src;
+      sc = [{ type: 'pov', big: pv, image: im(0), pos: '50% 35%', zoom: 1.45, motion: 'in', say: '', duration: 2.6, min_duration: 2.6 },
+        { type: 'pov', big: 'Look at this ' + (dTxt.length < 22 ? dTxt.toLowerCase() : 'detail'), image: im(0), pos: '35% 55%', zoom: 2.0, motion: 'left', say: '', duration: 2.2, min_duration: 2.2 },
+        { type: 'pov', big: 'And this finish', image: im(1), pos: '65% 80%', zoom: 1.9, motion: 'right', say: '', duration: 2.0, min_duration: 2.0 },
+        { type: 'angle', big: 'The full look', sub: l3b[0], image: im(0), motion: 'in', zoom: 1, say: '', duration: 2.6, min_duration: 2.6 },
+        { type: 'clean', style: sty, end: true, big: priceTxt || 'Shop Now', sub: 'Comment SHOP', image: P(0), say: '', duration: 2.8, min_duration: 2.8 }];
+      hookCap = pv + ' 👀';
+    } else
     sc.push({ type: 'clean', style: sty, end: true, big: priceTxt && hk.k !== 'season' ? priceTxt : isK ? 'SHOP NOW' : 'Shop Now', sub: priceTxt && hk.k !== 'season' ? 'Comment SHOP' : '', image: P(0), say: (priceTxt && hk.k === 'guess' ? L(`It is just ${priceTxt}. `, `सिर्फ ${priceTxt}। `) : '') + pick1(CTAS), min_duration: 3 });
   }
   sc.forEach((x) => { x.bg = 'light'; });
@@ -192,7 +203,7 @@ else {
   if (hk2.length > 16) hk2 = hk2.slice(0, 16);
   const shortTitle = (n) => { let s = String(n || '').split(/[|\u2013\u2014]/)[0].replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').replace(/\b(new|beautiful|gorgeous|most|ever|stylish|latest|trendy|designer|amazing|stunning|exclusive|collection|ladies|women'?s?)\b/gi, ' ').replace(/\s+/g, ' ').trim(); let w = s.split(' ').filter(Boolean).slice(0, 4); while (w.join(' ').length > 26 && w.length > 1) w.pop(); s = w.join(' ').replace(/\s+(with|and|for|of|in|set of)$/i, ''); if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()); return s.slice(0, 26); };
   const cover_def = { type: 'bhook', bg: 'light', image: P(0), l1: hk1, l2: hk2, ttl: shortTitle(prodPick ? prodPick.name : nm), pal: Math.floor(Math.random() * 4), ...(VN ? { vn: rnd1(['PRICE DROP', 'SPECIAL OFFER', 'MEGA DISCOUNT', 'MEGA SALE']), offer: '\u20b9' + rupees(prodPick.price) } : {}), badge: VN ? 'OFFER \u20b9' + rupees(prodPick.price) : rnd1(['NEW ARRIVAL', 'JUST IN', 'TRENDING NOW', 'BEST SELLER', 'FESTIVE PICK', 'MUST HAVE', 'FRESH DROP']), rib: rnd1(['Order Now!', 'Shop the Look!', 'Grab Yours Today!', 'Shop Now!']) };
-  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: 0.15, captions: true, cover_scene: 0, scenes: sc };
+  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: povMode ? 0.55 : 0.15, captions: true, cover_scene: 0, scenes: sc };
 }
 console.log('Reel:', CUR);
 
@@ -206,7 +217,7 @@ const proj = path.join(HERE, 'projects/today'); fs.rmSync(proj, { recursive: tru
 const { cap: _c, id: _i, ...script } = t; { const sc2 = script.scenes || [], last = sc2[sc2.length - 1]; if (last && last.say) { last.min_duration = Math.max(Number(last.min_duration) || 0, 3); /* the spoken WhatsApp line made every reel 4 s longer; it stays in the caption */ } } script.music = pick; script.music_volume = t.music_volume || 0.07;
 try { fs.cpSync(path.join(HERE, 'assets/fonts'), path.join(proj, 'fonts'), { recursive: true }); } catch {}
 fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify(script, null, 1));
-execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj], { stdio: 'inherit' });
+execFileSync('python3', [path.join(HERE, 'scripts/voiceover.py'), proj, ...(povMode ? ['--silent'] : [])], { stdio: 'inherit' });
 execFileSync('node', [path.join(HERE, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
 // shrink for upload: same picture quality to the eye, about 4 Mbit/s so a 45 s reel stays near 20 MB
 execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-vf', 'unsharp=3:3:0.35', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);

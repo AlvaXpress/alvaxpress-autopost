@@ -335,6 +335,11 @@
   .cln.angle .a2{font-size:64px;color:#ffd24a;margin-top:10px}
   .hk .hb{position:absolute;inset:-120px;width:1320px;height:2160px;object-fit:cover;filter:blur(46px) brightness(.7) saturate(1.1)}
   .hk .hp{object-fit:contain!important}
+
+  /* FACELESS POV: full-screen texture close-up, story text in the middle like creator reels */
+  .cln.det.pov .cf{left:0!important;top:0!important;width:1080px!important;height:1920px!important;object-fit:cover!important;-webkit-mask-image:none!important;mask-image:none!important;filter:none!important}
+  .cln.pov .pvs{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.25),rgba(0,0,0,.05) 35%,rgba(0,0,0,.05) 65%,rgba(0,0,0,.35))}
+  .cln.pov .pv{position:absolute;left:70px;right:70px;top:700px;text-align:center;font-family:Poppins,sans-serif;font-weight:800;font-size:72px;line-height:1.15;color:#fff;-webkit-text-stroke:2px rgba(0,0,0,.55);paint-order:stroke fill;text-shadow:0 4px 18px rgba(0,0,0,.6)}
 </style>
 <style>
 @font-face{font-family:'Bodoni Moda';src:url('../fonts/BodoniModa.ttf');font-weight:400 900;font-style:normal}
@@ -490,6 +495,11 @@
         body = (sc.title?`<h2 class="hl fit">${wordsHeadline(sc.title,0.05,0.09)}</h2>`:'') +
           `<div class="vs"><div class="card before" data-at="0.4"><span class="lab">${esc(sc.before_label||'BEFORE')}</span><div class="txt">${rich(sc.before)}</div></div>
            <div class="card after" data-at="${Math.max(0.9,dur*0.45).toFixed(2)}" data-anim="pop"><span class="lab">${esc(sc.after_label||'AFTER')}</span><div class="txt">${rich(sc.after)}</div></div></div>`;
+        break;
+      }
+      case 'pov': { // faceless POV reel: a close-up of the real photo with one line of story text, no person, no voice
+        cls='prod';
+        body = `<div class="cln det pov"><img class="cf kb" data-mo="${esc(sc.motion||'in')}" data-base="${sc.zoom||1.6}" style="object-position:${esc(sc.pos||'50% 50%')}" src="${esc(sc.image||'')}"><div class="pvs"></div><div class="pv" data-at="0.05" data-anim="pop">${esc(sc.big||'')}</div></div>`;
         break;
       }
       case 'angle': {
