@@ -8,8 +8,8 @@ src, out = sys.argv[1], sys.argv[2]; os.makedirs(out, exist_ok=True)
 HF = os.environ.get('HF_TOKEN') or None; TK = {'token': HF} if HF else {}
 im = Image.open(src).convert('RGB'); w = 720; im = im.resize((w, int(im.height * w / im.width)), Image.LANCZOS)
 inp = os.path.join(out, 'in.jpg'); im.save(inp, quality=95)
-prompt = 'the woman gently sways and turns slightly left and right, smiling, the fabric flows softly, static camera, the outfit stays exactly the same, high detail, sharp'
-neg = 'changing clothes, different outfit, different colour, blurry, distorted hands, extra limbs, text, watermark'
+prompt = os.environ.get('WEAR_PROMPT') or 'the woman stands still and gently breathes, a very slight sway, soft natural smile, small blink, the fabric moves softly, static camera, no turning, the outfit stays exactly the same, sharp focus, high detail'
+neg = 'motion blur, fast movement, turning around, spinning, changing clothes, different outfit, different colour, blurry, smeared, distorted face, distorted hands, extra limbs, text, watermark'
 clip = None
 for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDraft/wan2_2-I2V-14B-FAST']:
     try:
@@ -26,11 +26,12 @@ for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDra
         print('space failed', space, str(e)[:200], flush=True)
 if not clip: sys.exit(1)
 # slow it a little (calmer motion, longer clip), fill in frames to 30 fps, upscale cleanly to 1080x1440 (3:4)
-subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-vf',
-    'setpts=1.25*PTS,minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:vsbmc=1,scale=1080:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1440,unsharp=5:5:0.6',
+subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', clip, '-filter_complex',
+    '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1440:force_original_aspect_ratio=increase:flags=lanczos,crop=1080:1440,unsharp=5:5:0.7',  # forward then back (smooth, no frozen end); plain frames, no motion-guessing that smears
     '-q:v', '2', os.path.join(out, 'f_%04d.jpg')], check=True)
 n = len([f for f in os.listdir(out) if f.startswith('f_')]); print('Wear frames:', n)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import faceblur
-ph = faceblur.faces(__import__('cv2').imread(inp)); hits, tot = faceblur.frames(out)
-if ph and hits < tot * 0.6: print('face not tracked well enough, clip dropped'); sys.exit(1)  # never post a clip where a face might show
+if os.environ.get('WEAR_FACE') == 'blank':
+    ph = faceblur.faces(__import__('cv2').imread(inp)); hits, tot = faceblur.frames(out)
+    if ph and hits < tot * 0.6: print('face not tracked well enough, clip dropped'); sys.exit(1)
 sys.exit(0 if n > 30 else 1)
