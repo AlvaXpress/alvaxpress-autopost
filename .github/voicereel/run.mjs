@@ -63,12 +63,14 @@ else {
   if (!pool.length) throw new Error(VN ? 'no VeryNice products with usable pictures found' : 'no SheScale or Alva Factory products with usable pictures found');
   const WEAR_RE = /kurti|kurta|gown|anarkali|salwar|suit|saree|sari|lehenga|dress|co-ord/i; if (process.env.KIND === 'wear') { const wp = pool.filter((x) => WEAR_RE.test(x.name) && (process.env.WEAR_SEG === 'men' ? /\b(men|mens|men's|gents)\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))) : !/\b(men|mens|men's|gents|boys?|kids?)\b/i.test(x.name + ' ' + JSON.stringify(catsOf(x))))); if (wp.length) pool = wp; } /* wearing reels: clothes that are shown on a model */
   let p, pics = [];
-  for (let k = 0; k < 6 && pool.length && !pics.length; k++) {
+  const NEED2 = process.env.KIND === 'full'; /* product-only reels need at least 2 good photos */
+  for (let k = 0; k < 6 && pool.length && (!pics.length || (NEED2 && pics.length < 2 && k < 5)); k++) {
+    pics = [];
     p = pool[Math.floor(Math.random() * pool.length)]; console.log('Product:', p.name);
     const seen = new Set(), cand = []; const add = (u, l) => { if (usable(u) && !seen.has(u)) { seen.add(u); cand.push({ u, l: l || '' }); } };
     add((p.images || [])[0]); Object.entries(p.colorImages || {}).forEach(([c, o]) => add(typeof o === 'string' ? o : o && (o.front || Object.values(o)[0]), c)); (p.images || []).slice(1, 3).forEach((u) => add(u)); // different colours first
     for (const c of cand) { if (pics.length >= 4) break; try { const src = await dl(c.u), d = dims(src); if (d && Math.min(d.w, d.h) < (k < 5 ? 800 : 480)) { console.log('skipped small picture', d.w + 'x' + d.h); continue; } /* HD only: small pictures look blurry when filled to 1080x1920; low-res only as a last resort */ pics.push({ src, label: c.l, ar: d ? d.w / d.h : 0.75 }); } catch (e) { console.log('skipped picture', e.message); } }
-    if (!pics.length) pool = pool.filter((x) => x.id !== p.id);
+    if (!pics.length || (NEED2 && pics.length < 2)) pool = pool.filter((x) => x.id !== p.id);
   }
   if (!pics.length) throw new Error('no usable pictures found');
   prodPick = p; CUR = p.name;
@@ -237,7 +239,7 @@ else {
   if (hk2.length > 16) hk2 = hk2.slice(0, 16);
   const shortTitle = (n) => { let s = String(n || '').split(/[|\u2013\u2014]/)[0].replace(/\([^)]*\)/g, ' ').replace(/[^\p{L}\p{N}\s&'-]/gu, ' ').replace(/^[A-Za-z]{1,4}[\s-]?\d+\s+/, '').replace(/\b(new|beautiful|gorgeous|most|ever|stylish|latest|trendy|designer|amazing|stunning|exclusive|collection|ladies|women'?s?)\b/gi, ' ').replace(/\s+/g, ' ').trim(); let w = s.split(' ').filter(Boolean).slice(0, 4); while (w.join(' ').length > 26 && w.length > 1) w.pop(); s = w.join(' ').replace(/\s+(with|and|for|of|in|set of)$/i, ''); if (s === s.toUpperCase()) s = s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()); return s.slice(0, 26); };
   const cover_def = { type: 'bhook', bg: 'light', image: P(0), l1: hk1, l2: hk2, ttl: shortTitle(prodPick ? prodPick.name : nm), pal: Math.floor(Math.random() * 4), ...(VN ? { vn: rnd1(['PRICE DROP', 'SPECIAL OFFER', 'MEGA DISCOUNT', 'MEGA SALE']), offer: '\u20b9' + rupees(prodPick.price) } : {}), badge: VN ? 'OFFER \u20b9' + rupees(prodPick.price) : rnd1(['NEW ARRIVAL', 'JUST IN', 'TRENDING NOW', 'BEST SELLER', 'FESTIVE PICK', 'MUST HAVE', 'FRESH DROP']), rib: rnd1(['Order Now!', 'Shop the Look!', 'Grab Yours Today!', 'Shop Now!']) };
-  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: povMode ? 0.55 : 0.15, captions: true, cover_scene: 0, scenes: sc };
+  t = { topic: nm, fx, tag: TAG, cover_def, voice: KN ? (femaleVoice ? 'kn-IN-SapnaNeural' : 'kn-IN-GaganNeural') : HI ? (femaleVoice ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (femaleVoice ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'), rate: KN ? '+10%' : HI ? '+18%' : '+12%', music_volume: povMode ? 0.55 : 0.15, no_wa: fullMode, captions: true, cover_scene: 0, scenes: sc };
 }
 console.log('Reel:', CUR);
 
