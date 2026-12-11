@@ -10,7 +10,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 export const adm = async (b) => {
   if (!PW) throw new Error('ADMIN_PASSWORD secret is missing in GitHub.');
-  const r = await fetch(SITE + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github' }, body: JSON.stringify(b) });
+  let r; for (let k = 0; ; k++) { try { r = await fetch(SITE + '/api/admin', { method: 'POST', headers: { 'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github' }, body: JSON.stringify(b) }); break; } catch (e) { if (k >= 3) throw e; console.log('store connection dropped (' + String(e.cause && e.cause.code || e.message) + '), trying again'); await new Promise((z) => setTimeout(z, 5000 * (k + 1))); } } /* the AI clips take ~10 min, so the store closes the idle connection: retry on a fresh one */
   const j = await r.json().catch(() => ({}));
   if (r.status === 423) { console.log('Emergency lock is ON - stopping.'); process.exit(0); }
   if (!r.ok) throw new Error((j.error || r.status) + '');
