@@ -20,15 +20,17 @@ a = cut.split()[-1]; cover = sum(1 for v in a.resize((100, 100)).getdata() if v 
 log('cut-out covers', round(cover, 2))
 if not 0.08 < cover < 0.85: log('cut-out looks wrong, keeping the original background'); sys.exit(1)
 
-# 2a) the AlvaXpress store (the owner's own background): model on the left, glowing logo and clothes rack beside her
+# 2a) the AlvaX store (the owner's own background): model in front of the wall, glowing logo above, clothes rack beside her
 import glob
 BGS = sorted(glob.glob(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'assets', 'shopbg', '*.jpg')))
 if BGS and os.environ.get('SHOP_BG', 'store') != 'ai':
-    bg = Image.open(random.choice(BGS)).convert('RGB').resize((1080, 1920), Image.LANCZOS); CW, CH = bg.size
+    pick = random.choice(BGS); bg = Image.open(pick).convert('RGB').resize((1080, 1920), Image.LANCZOS); CW, CH = bg.size
+    import json; f0 = os.path.splitext(pick)[0] + '.json'; LAY = json.load(open(f0)) if os.path.exists(f0) else {}  # where the logo ends (top) and where she stands (cx)
+    TOP, CX = float(LAY.get('top', 0.22)), float(LAY.get('cx', 0.36))
     x0, y0, x1, y1 = a.getbbox(); person = cut.crop((x0, y0, x1, y1)); pw, ph = person.size
     full = y1 < H * 0.97  # feet in the photo (full length) or cut at the bottom edge
-    sc = min(CH * (0.78 if full else 0.80) / ph, CW * 0.62 / pw); person = person.resize((max(1, round(pw * sc)), max(1, round(ph * sc))), Image.LANCZOS); pw, ph = person.size
-    px = int(max(10, min(CW - pw - 10, CW * 0.36 - pw / 2))); py = int(CH * 0.985 - ph) if full else CH - ph
+    sc = min(CH * ((0.985 - TOP) if full else (1 - TOP)) / ph, CW * 0.62 / pw)  # her head stays below the glowing logo; person = person.resize((max(1, round(pw * sc)), max(1, round(ph * sc))), Image.LANCZOS); pw, ph = person.size
+    px = int(max(10, min(CW - pw - 10, CW * CX - pw / 2))); py = int(CH * 0.985 - ph) if full else CH - ph
     if full:  # soft floor shadow under the feet
         sh = Image.new('L', (CW, CH), 0); d = ImageDraw.Draw(sh); d.ellipse((px + pw * 0.12, py + ph - CH * 0.012, px + pw * 0.88, py + ph + CH * 0.014), fill=110)
         bg = Image.composite(Image.new('RGB', (CW, CH), (30, 22, 18)), bg, sh.filter(ImageFilter.GaussianBlur(14)))
