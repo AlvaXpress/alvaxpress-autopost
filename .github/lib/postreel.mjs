@@ -46,7 +46,8 @@ export async function makeAndPost({ script, name, cap, work }) {
     const fullCap = (cap + '\n\n' + credit + '\n\n' + JOIN).trim();
     fs.writeFileSync(path.join(proj, 'caption.txt'), fullCap);
     if (DRY) { console.log('DRY run: video made, nothing posted.\n---\n' + fullCap); return; }
-    const cover = 'data:image/jpeg;base64,' + fs.readFileSync(path.join(proj, 'cover.jpg')).toString('base64');
+    const coverOf = (f) => { let b = fs.readFileSync(f); for (const q of [4, 7, 10]) { if (b.length < 950000) break; execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f, '-q:v', String(q), f + '.s.jpg']); b = fs.readFileSync(f + '.s.jpg'); } return 'data:image/jpeg;base64,' + b.toString('base64'); }; // never over the store's 1 MB cover limit
+    const cover = coverOf(path.join(proj, 'cover.jpg'));
     const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap: fullCap, at: Date.now() - 1000, name, pid: '' });
     const CH = 525000, n = Math.ceil(mp4.length / CH);
     for (let i = 0; i < n; i++) await adm({ action: 'socialVidPut', id: add1.id, i, data: mp4.subarray(i * CH, (i + 1) * CH).toString('base64') });

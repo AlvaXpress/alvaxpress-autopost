@@ -124,10 +124,10 @@ await Promise.race([loaded, new Promise((r) => setTimeout(r, 20000))]);
 const ready = await S('Runtime.evaluate', { expression: 'window.__ready', awaitPromise: true, returnByValue: true });
 if (ready.exceptionDetails) die('Template error: ' + JSON.stringify(ready.exceptionDetails).slice(0, 400));
 
-async function frameAt(t, format = 'jpeg') {
+async function frameAt(t, format = 'jpeg', q = 100) {
   const r = await S('Runtime.evaluate', { expression: `renderAt(${t.toFixed(4)});1`, returnByValue: true });
   if (r.exceptionDetails) die('Render error at ' + t + 's: ' + (r.exceptionDetails.exception?.description || r.exceptionDetails.text));
-  const shot = await S('Page.captureScreenshot', { format, quality: format === 'jpeg' ? 100 : undefined, optimizeForSpeed: false });
+  const shot = await S('Page.captureScreenshot', { format, quality: format === 'jpeg' ? q : undefined, optimizeForSpeed: false });
   return Buffer.from(shot.data, 'base64');
 }
 
@@ -178,7 +178,7 @@ const code = await encDone;
 const cs = timings.scenes[script.cover_scene || 0];
 let coverT = cs.start + Math.min(cs.duration - 0.1, 1.8);
 if (script.cover_def) { try { const r = await S('Runtime.evaluate', { expression: `window.addCover(${JSON.stringify(script.cover_def)}, ${(total + 20).toFixed(2)})`, returnByValue: true }); if (!r.exceptionDetails && typeof r.result.value === 'number') coverT = r.result.value; else console.log('cover design skipped:', JSON.stringify(r.exceptionDetails || {}).slice(0, 200)); } catch (e) { console.log('cover design skipped:', e.message); } }
-fs.writeFileSync(path.join(proj, 'cover.jpg'), await frameAt(coverT));
+fs.writeFileSync(path.join(proj, 'cover.jpg'), await frameAt(coverT, 'jpeg', 88)); // the store takes covers up to about 1 MB
 ws.close(); cleanup();
 if (code !== 0) die('FFmpeg ne error diya (code ' + code + ')');
 console.log(`\n✅ Reel ready: ${outFile}  (${total.toFixed(1)} sec, ${Math.round((Date.now() - t0) / 1000)}s me bani)`);
