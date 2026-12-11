@@ -1,1 +1,1 @@
-Dry test 2026-12-11T19:16:49Z: lip-sync with S3FD face finder
+Dry test 2026-12-11T19:38:46Z: boutique background + lip-sync

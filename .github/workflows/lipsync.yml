@@ -2,10 +2,7 @@
 # no Hugging Face queue). Makes the model in the latest preview reel speak a Hindi line. Result: lipsync-preview branch.
 name: Free lip-sync test
 on:
-  workflow_dispatch:
-  push:
-    branches: [main]
-    paths: ['.github/workflows/lipsync.yml', '.github/lipsync/**']
+  workflow_dispatch: # by hand only; lip-sync now runs inside the wearing reel
 permissions:
   contents: write
 jobs:
