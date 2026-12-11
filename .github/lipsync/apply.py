@@ -47,8 +47,14 @@ crop, v16, out = os.path.join(work, 'crop.mp4'), os.path.join(work, 'v.wav'), os
 run('ffmpeg', '-v', 'error', '-y', '-i', seg, '-vf', f'crop={side}:{side}:{X}:{Y}', '-c:v', 'libx264', '-crf', '14', crop)
 run('ffmpeg', '-v', 'error', '-y', '-i', voice, '-t', str(S), '-ar', '16000', '-ac', '1', v16)
 os.makedirs(os.path.join(W2L, 'temp'), exist_ok=True)
-subprocess.run([sys.executable, 'inference.py', '--checkpoint_path', 'checkpoints/wav2lip_gan.pth', '--face', crop, '--audio', v16,
-                '--outfile', out, '--pads', '0', '12', '0', '0', '--face_det_batch_size', '8', '--wav2lip_batch_size', '64'], cwd=W2L, check=True, timeout=1200)
+base = [sys.executable, 'inference.py', '--checkpoint_path', 'checkpoints/wav2lip_gan.pth', '--face', crop, '--audio', v16,
+        '--outfile', out, '--pads', '0', '12', '0', '0', '--face_det_batch_size', '8', '--wav2lip_batch_size', '64']
+try: subprocess.run(base, cwd=W2L, check=True, timeout=1200)
+except subprocess.CalledProcessError:  # the finder lost her face in a few frames (she moves): use a fixed box round the face instead
+    bx0, by0 = x - X, y - Y; pad = int(0.15 * max(w, h))
+    box = [max(0, by0 - pad), min(side, by0 + h + pad), max(0, bx0 - pad), min(side, bx0 + w + pad)]  # y1 y2 x1 x2
+    log('face lost in some frames, trying a fixed face box', box)
+    subprocess.run(base + ['--box'] + [str(v) for v in box], cwd=W2L, check=True, timeout=1200)
 
 # 3) put the square back for those seconds, keep the reel's own sound (voice + music)
 res = os.path.join(work, 'reel_ls.mp4')
