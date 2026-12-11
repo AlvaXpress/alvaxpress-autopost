@@ -15,7 +15,7 @@ log('voice seconds', dur)
 # the talking part: the first clip(s) of the reel, as long as the voice, at 25 fps (what the model expects)
 subprocess.run(['ffmpeg', '-y', '-v', 'error', '-i', 'src.mp4', '-t', f'{dur + 0.3:.2f}', '-an', '-vf', 'fps=25', '-c:v', 'libx264', '-crf', '16', 'in.mp4'], check=True)
 ok = False
-for space in ['fffiloni/LatentSync', 'Nymbo/LatentSync', 'LennyInTech/LatentSync', 'svjack/LatentSync']:
+for space in ['LennyInTech/LatentSync', 'fffiloni/LatentSync']:
     try:
         c = Client(space, verbose=False, **TK)
         try: log(c.view_api(return_format='str', print_info=False)[:900])
@@ -24,6 +24,9 @@ for space in ['fffiloni/LatentSync', 'Nymbo/LatentSync', 'LennyInTech/LatentSync
         for args in [dict(input_video_path={'video': handle_file('in.mp4')}, input_audio_path=handle_file('voice.wav')), dict(input_video_path=handle_file('in.mp4'), input_audio_path=handle_file('voice.wav'))]:
             try: r = c.predict(**args, api_name='/generate_lip_sync_video'); break
             except Exception as e: log('  call failed', space, str(e)[:250])
+        if r is None:
+            try: r = c.predict(video_path={'video': handle_file('in.mp4'), 'subtitles': None}, audio_path=handle_file('voice.wav'), api_name='/main')
+            except Exception as e: log('  /main failed', space, str(e)[:250])
         if r is None:
             try: r = c.predict({'video': handle_file('in.mp4')}, handle_file('voice.wav'), fn_index=0)
             except Exception as e: log('  fn0 failed', space, str(e)[:250])
