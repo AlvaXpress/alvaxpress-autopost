@@ -289,7 +289,7 @@ const cap0 = OFFER_CAP ? (OFFER_CAP + '\n\n' + credit).trim() : (prodPick ? [
   credit].join('\n') : `💡 ${t.topic}\n\n🎁 Use code WELCOME10 for 10% OFF your first order\nFollow AlvaX for more tips.\n\n🛍️ alvax.in\n\n#alvax #shoppingtips #onlineshopping\n\n${credit}`).trim();
 const cap = (cap0 + '\n\n' + JOIN).trim();
 if (DRY) { fs.writeFileSync(path.join(proj, 'caption.txt'), cap); console.log('DRY run: video made, nothing posted.\n---\n' + cap); process.exit(0); }
-const coverOf = (f) => { let b = fs.readFileSync(f); for (const q of [4, 7, 10]) { if (b.length < 950000) break; execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f, '-q:v', String(q), f + '.s.jpg']); b = fs.readFileSync(f + '.s.jpg'); } return 'data:image/jpeg;base64,' + b.toString('base64'); }; // never over the store's 1 MB cover limit
+const coverOf = (f) => { let b = fs.readFileSync(f); for (const q of [4, 7, 10, 14]) { if (b.length < 600000) break; execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f, ...(q >= 10 ? ['-vf', 'scale=720:-2'] : []), '-q:v', String(q), f + '.s.jpg']); b = fs.readFileSync(f + '.s.jpg'); } return 'data:image/jpeg;base64,' + b.toString('base64'); }; // well under the store's 1 MB limit even after base64 (+33%)
 const cover = coverOf(path.join(proj, 'cover.jpg'));
 const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap, at: Date.now() - 1000, name: OFFER_CAP ? 'Offer reel: ' + t.topic : (prodPick ? '' : 'Voice reel: ') + t.topic, pid: OFFER_CAP ? OFFER_PID : prodPick ? prodPick.id : '' });
 const CH = 525000, n = Math.ceil(mp4.length / CH);
