@@ -114,7 +114,7 @@ else {
     { type: 'clean', style: sty, end: true, big: isK ? 'SHOP NOW' : 'Shop Now', sub: '', image: P(0), say: L('Shop now at AlvaX. Discover. Shop. Enjoy.', 'अभी AlvaX पर shop करो। Discover. Shop. Enjoy.'), min_duration: 3.6 }];
   { // "pick your shade": when the product has 3 or more different colour pictures, sometimes ask the audience to choose one (more comments)
     const seenL = new Set(), shades = []; pics.forEach((x) => { if (x.label && !seenL.has(x.label)) { seenL.add(x.label); shades.push(x); } });
-    if (!KN && process.env.KIND !== 'angles' && shades.length >= 3 && Math.random() < (Number.isFinite(TUNE.shadeChance) ? TUNE.shadeChance : 0.4)) {
+    if (!KN && process.env.KIND !== 'angles' && process.env.KIND !== 'wear' && shades.length >= 3 && Math.random() < (Number.isFinite(TUNE.shadeChance) ? TUNE.shadeChance : 0.4)) {
       shadeMode = true; const S3 = shades.slice(0, 3), ord = L(['One.', 'Two.', 'Three.'], ['पहला।', 'दूसरा।', 'तीसरा।']); console.log('Pick your shade reel');
       sc = [{ type: 'angle', big: 'Which colour?', sub: L('Pick 1, 2 or 3', '1, 2 या 3?'), image: S3[0].src, motion: 'in', zoom: 1.03, say: L('Which colour is your pick?', 'कौन सा colour आपकी पसंद है?'), min_duration: 2.4 }];
       S3.forEach((x, k) => sc.push({ type: 'clean', style: sty, ar: x.ar, big: (k + 1) + ' \u2022 ' + up(x.label), sub: '', image: x.src, motion: MO[k + 1], say: ord[k], min_duration: 2.2 }));
