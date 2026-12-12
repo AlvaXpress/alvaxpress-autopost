@@ -1,7 +1,15 @@
-# Daily studio fashion reel: brand AI model wearing a real store product (women's).
+# Studio fashion reel 3 times a day (about 8:30 am, 12:30 pm, 5:30 pm India): brand AI model wearing a real store product (women's).
+# The normal voice reel slots (9 am, 1 pm, 6 pm) skip when this one has posted, so they act as the backup.
 # dry=yes renders only and pushes the preview to the fashion-preview branch; posts nothing.
 name: Fashion reel
 on:
+  schedule:
+    - cron: "52 2 * * *"   # morning (first try)
+    - cron: "7 3 * * *"    # morning (backup, skipped if posted)
+    - cron: "52 6 * * *"   # afternoon (first try)
+    - cron: "7 7 * * *"    # afternoon (backup)
+    - cron: "52 11 * * *"  # evening (first try)
+    - cron: "7 12 * * *"   # evening (backup)
   workflow_dispatch:
     inputs:
       dry:
@@ -17,6 +25,7 @@ permissions:
   contents: write
 concurrency:
   group: fashionreel
+  cancel-in-progress: false
 jobs:
   reel:
     runs-on: ubuntu-latest

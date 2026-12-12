@@ -23,7 +23,9 @@ SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = 
 HF = os.environ.get('HF_TOKEN') or None; TK = {'token': HF} if HF else {}
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 WA = '+91 89715 92040'
-DAY = int((time.time() + 19800) // 86400)  # India day number: everything rotates daily
+DAY0 = int((time.time() + 19800) // 86400)  # India day number
+HR = int(((time.time() + 19800) % 86400) // 3600)
+DAY = DAY0 * 3 + (0 if HR < 11 else 1 if HR < 16 else 2)  # 3 reels a day: every slot gets its own product, hook, song
 
 def adm(body):
     for k in range(4):
@@ -34,12 +36,12 @@ def adm(body):
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
 
-# 0) once a day only
+# 0) once per slot (9 am, 1 pm, 6 pm India)
 q = []
 if PW:
     q = adm({'action': 'socialGet'}).get('q') or []
-    if not DRY and any((x.get('name') or '').startswith('Fashion: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 20 * 3600e3 for x in q):
-        log('Fashion reel already posted today - nothing to do.'); sys.exit(0)
+    if not DRY and any((x.get('name') or '').startswith('Fashion: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 3 * 3600e3 for x in q):
+        log('Fashion reel already posted for this slot - nothing to do.'); sys.exit(0)
 recent = set(x.get('pid') for x in q[-40:] if x.get('pid'))
 
 # 1) a real women's product, not used recently, whose photo shows a model's face; the category rotates daily
@@ -124,16 +126,35 @@ for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDra
         if isinstance(v, dict): v = v.get('path')
         clip = os.path.join(W, 'clip.mp4'); shutil.copy(v, clip); log('Clip from', space); break
     except Exception as e: log('space failed', space, str(e)[:200])
-if not clip: log('free AI video tool unavailable today - nothing posted (the normal reel will go out)'); sys.exit(0)
+if not clip:
+    time.sleep(90)  # free quota often frees up within a minute or two: one more round before the fallback
+    for space in ['linoyts/wan2-2-i2v-rCM']:
+        try:
+            r = Client(space, verbose=False, **TK).predict(input_image=handle_file(os.path.join(OUT, 'still.jpg')), prompt=prompt, negative_prompt=neg, api_name='/generate_video')
+            v = r[0] if isinstance(r, (list, tuple)) else r
+            if isinstance(v, dict): v = v.get('video') or v.get('path') or v
+            if isinstance(v, dict): v = v.get('path')
+            clip = os.path.join(W, 'clip.mp4'); shutil.copy(v, clip); log('Clip from', space, '(retry)')
+        except Exception as e: log('space failed again', space, str(e)[:120])
+STILL_MODE = not clip
+if STILL_MODE: log('AI video tools busy - using the smooth camera-motion version of the same scene')
 
 # 5) HD: FSRCNN x2 on every frame, then 1080x1920 with a light sharpen; slow, forward-then-back loop
-fr = os.path.join(W, 'fr'); os.makedirs(fr, exist_ok=True)
-sh('ffmpeg', '-y', '-v', 'error', '-i', clip, os.path.join(fr, 'f_%04d.png'))
-sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
-for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
-fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
-sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-filter_complex',
-   '[0:v]setpts=1.4*PTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.55:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
+if not STILL_MODE:
+    fr = os.path.join(W, 'fr'); os.makedirs(fr, exist_ok=True)
+    sh('ffmpeg', '-y', '-v', 'error', '-i', clip, os.path.join(fr, 'f_%04d.png'))
+    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
+    for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
+    fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
+    sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-filter_complex',
+       '[0:v]setpts=1.4*PTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.55:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
+else:
+    # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
+    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
+    cv2.imwrite(os.path.join(W, 'still2x.png'), sr.upsample(cv2.imread(os.path.join(OUT, 'still.jpg'))))
+    sh('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-i', os.path.join(W, 'still2x.png'), '-filter_complex',
+       "[0:v]scale=2160:3840:flags=lanczos,zoompan=z='1+0.0002*on':x='iw/2-(iw/zoom/2)':y='ih*0.9-(ih/zoom*0.9)':d=600:s=1080x1920:fps=30,unsharp=5:5:0.45:3:3:0.2,format=yuv420p[v]",
+       '-map', '[v]', '-t', '20', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 
 # 6) words: a new hook, voice line, caption and keywords every day
@@ -199,6 +220,9 @@ cap = '\n'.join([hk[0], '', f'✨ {title}', *facts[:3], '', '🛍️ Shop with u
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
+SKIPN = ('Story:', 'Carousel:', 'GSM tip:', 'Shop guide:')
+if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and any(not (x.get('name') or '').startswith(SKIPN) and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 100 * 60e3 for x in (adm({'action': 'socialGet'}).get('q') or [])):
+    log('Another reel went out in the last 100 minutes (backup reel won the race) - not posting a second one.'); sys.exit(0)
 
 # 9) post through the store (same path as the other reels)
 cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
