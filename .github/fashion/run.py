@@ -1,0 +1,190 @@
+# Daily AlvaXpress fashion reel (owner-approved style, 12 Dec 2026):
+# the AlvaXpress woman model (AI face, a person who does not exist) wears a REAL store product in our studio room,
+# gentle showcase movement, AI-upscaled full HD 9:16, sweet Hindi voice ending with "visit alvax.in",
+# WhatsApp icon + number at the bottom, a "Visit alvax.in" end card. New product, hook, caption and keywords every day.
+# DRY=yes makes the video only (posts nothing). If the free AI video tool is out of credit, it exits without posting,
+# so the normal 6 PM product reel goes out instead.
+import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, datetime
+def sh(*a): subprocess.run(list(a), check=True)
+def log(*a): print(*a, flush=True)
+sh(sys.executable, '-m', 'pip', 'install', '-q', 'rembg', 'onnxruntime', 'numpy<2', 'gradio_client', 'pillow', 'edge-tts')
+subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'opencv-python-headless', 'opencv-python'])
+sh(sys.executable, '-m', 'pip', 'install', '-q', '--force-reinstall', '--no-deps', 'opencv-contrib-python-headless==4.10.0.84')
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from gradio_client import Client, handle_file
+import edge_tts
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+VR = os.path.join(ROOT, '.github/voicereel')
+OUT = 'out'; os.makedirs(OUT, exist_ok=True); W = 'work'; os.makedirs(W, exist_ok=True)
+DRY = (os.environ.get('DRY') or '').lower() in ('1', 'yes', 'true')
+SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = os.environ.get('ADMIN_PASSWORD') or ''
+HF = os.environ.get('HF_TOKEN') or None; TK = {'token': HF} if HF else {}
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
+WA = '+91 89715 92040'
+DAY = int((time.time() + 19800) // 86400)  # India day number: everything rotates daily
+
+def adm(body):
+    for k in range(4):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(SITE + '/api/admin', data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github', **UA}), timeout=120)
+            return json.loads(r.read().decode() or '{}')
+        except Exception as e:
+            if k == 3: raise
+            log('store call retry', str(e)[:120]); time.sleep(5)
+
+# 0) once a day only
+q = []
+if PW:
+    q = adm({'action': 'socialGet'}).get('q') or []
+    if not DRY and any((x.get('name') or '').startswith('Fashion: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 20 * 3600e3 for x in q):
+        log('Fashion reel already posted today - nothing to do.'); sys.exit(0)
+recent = set(x.get('pid') for x in q[-40:] if x.get('pid'))
+
+# 1) a real women's product, not used recently, whose photo shows a model's face; the category rotates daily
+prods = json.load(urllib.request.urlopen(urllib.request.Request(SITE + '/api/products', headers=UA), timeout=60))
+prods = prods if isinstance(prods, list) else prods.get('items', [])
+CATS = [['kurti', 'kurta', 'suit'], ['anarkali', 'gown'], ['saree', 'sari'], ['kurti', 'kurta', 'co-ord', 'suit'], ['lehenga', 'anarkali', 'gown']]
+want = (os.environ.get('PRODUCT') or '').lower()
+def ok(p):
+    n = (p.get('name') or '').lower()
+    return p.get('images') and str(p['images'][0]).startswith('https://cdn.shescale.in') and not p.get('draft') and not (p.get('stock') is not None and p.get('stock') <= 0) and not re.search(r"\b(men|mens|men's|boys?|kids?|girls?)\b", n)
+pool = [p for p in prods if ok(p) and (want in p['name'].lower() if want else True)]
+cat = CATS[DAY % len(CATS)]
+first = [p for p in pool if p.get('id') not in recent and any(k in p['name'].lower() for k in cat)]
+rest = [p for p in pool if p.get('id') not in recent and any(k in p['name'].lower() for k in sum(CATS, []))]
+rnd = random.Random(DAY * 7 + int(os.environ.get('SEED') or 0)); rnd.shuffle(first); rnd.shuffle(rest)
+sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
+photo = None
+for p in (first + rest)[:16]:
+    try:
+        raw = urllib.request.urlopen(urllib.request.Request(p['images'][0], headers=UA), timeout=60).read()
+        im = Image.open(io.BytesIO(raw)).convert('RGB')
+        if min(im.size) < 800: continue
+        im.save(os.path.join(W, 'photo.jpg'), quality=96)
+        if faceblur.faces(cv2.imread(os.path.join(W, 'photo.jpg'))): photo = p; break
+    except Exception as e: log('skip', str(e)[:100])
+if not photo: log('no suitable product photo today - nothing posted'); sys.exit(0)
+name = photo['name']; log('Product:', name)
+low = name.lower()
+kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord'] if k in low), 'outfit')
+kind = {'kurti set': 'kurti set', 'kurta set': 'kurta set', 'sari': 'saree'}.get(kind, kind)
+
+# 2) the AlvaXpress woman's look on the model (only the face is repainted; the outfit is untouched)
+env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
+subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.join(W, 'photo.jpg'), os.path.join(W, 'face.jpg'), str(7 + DAY % 5)], check=True, env=env)
+
+# 3) cut her out and stand her in the studio room: full body, centred, feet above the WhatsApp line
+from rembg import remove, new_session
+im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
+cut = remove(im, session=new_session('isnet-general-use'), post_process_mask=True); cut = cut.crop(cut.getbbox())
+room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
+FEET = 1118; th = int(1280 * 0.76); s = th / cut.height; tw = int(cut.width * s)
+if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
+cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2; y0 = FEET - th
+shd = Image.new('L', (720, 1280), 0); ImageDraw.Draw(shd).ellipse((x0 + tw * 0.18, FEET - 16, x0 + tw * 0.82, FEET + 14), fill=110)
+room.paste((45, 38, 32), (0, 0), shd.filter(ImageFilter.GaussianBlur(14))); room.paste(cut, (x0, y0), cut)
+room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
+
+# 4) gentle showcase movement with a free image-to-video Space
+prompt = 'fashion showcase in a bright studio: the woman stands naturally, then gently moves one hand outward to present her outfit, turns her body very slightly to show the side of the garment, and ends in a graceful model pose with a soft smile; smooth elegant slow movements, hands never cover the outfit, fixed straight-on camera, the outfit stays exactly the same, sharp focus, high detail'
+neg = 'motion blur, fast movement, turning around, spinning, changing clothes, different outfit, blurry, smeared, distorted face, distorted hands, extra limbs, text, watermark'
+clip = None
+for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDraft/wan2_2-I2V-14B-FAST']:
+    try:
+        r = Client(space, verbose=False, **TK).predict(input_image=handle_file(os.path.join(OUT, 'still.jpg')), prompt=prompt, negative_prompt=neg, api_name='/generate_video')
+        v = r[0] if isinstance(r, (list, tuple)) else r
+        if isinstance(v, dict): v = v.get('video') or v.get('path') or v
+        if isinstance(v, dict): v = v.get('path')
+        clip = os.path.join(W, 'clip.mp4'); shutil.copy(v, clip); log('Clip from', space); break
+    except Exception as e: log('space failed', space, str(e)[:200])
+if not clip: log('free AI video tool unavailable today - nothing posted (the normal reel will go out)'); sys.exit(0)
+
+# 5) HD: FSRCNN x2 on every frame, then 1080x1920 with a light sharpen; slow, forward-then-back loop
+fr = os.path.join(W, 'fr'); os.makedirs(fr, exist_ok=True)
+sh('ffmpeg', '-y', '-v', 'error', '-i', clip, os.path.join(fr, 'f_%04d.png'))
+sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
+for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
+fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
+sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-filter_complex',
+   '[0:v]setpts=1.4*PTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.55:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
+def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
+
+# 6) words: a new hook, voice line, caption and keywords every day
+HOOKS = [('Ye look aapke wardrobe mein hona chahiye 😍', f'Hello! Ye {kind} aapke wardrobe mein zaroor hona chahiye.'),
+         ('Office se function tak, ek hi outfit ✨', f'Office ho ya function, ye {kind} har jagah perfect hai.'),
+         ('Isse pehno aur sabki nazar aap par 👀', f'Ise pehniye, aur sabki nazar sirf aap par.'),
+         ('Wedding season ka perfect pick 💫', f'Wedding season ke liye ye {kind} ekdum perfect pick hai.'),
+         ('Comfort bhi, style bhi 💙', f'Comfort bhi, style bhi. Dekhiye ye khoobsurat {kind}.'),
+         ('Aapki next favourite outfit 🛍️', f'Milte hain aapki next favourite outfit se.'),
+         ('Real fit dekhiye, phir order kijiye ✅', f'Pehle real fit dekhiye, phir order kijiye.')]
+hk = HOOKS[DAY % len(HOOKS)]
+mid = 'Soft fabric, sundar design' + (', aur dupatta bhi saath mein.' if 'dupatta' in low else ', aur fitting ekdum perfect.')
+say = f'{hk[1]} {mid} Order ke liye WhatsApp kijiye, ya abhi visit kijiye alvax dot in.'
+asyncio.run(edge_tts.Communicate(say, 'hi-IN-SwaraNeural', rate='-4%', pitch='+6Hz').save(os.path.join(W, 'voice.mp3')))
+ld, vd = dur(os.path.join(W, 'loop.mp4')), dur(os.path.join(W, 'voice.mp3'))
+END = 2.2; body = max(8.0, min(ld * 2, vd + 0.6 - END + 0.8)); total = body + END
+
+# 7) WhatsApp icon + number at the bottom (inside the safe area, below her feet); end card "Visit alvax.in"
+FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+def wa_pill(path):
+    img = Image.new('RGBA', (1080, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(img); ft = ImageFont.truetype(FB, 52)
+    t2 = d.textlength(WA, font=ft); x1 = int((1080 - t2 - 120) / 2)
+    d.rounded_rectangle((x1, 15, x1 + int(t2) + 120, 115), radius=50, fill=(255, 255, 255, 238))
+    d.ellipse((x1 + 16, 27, x1 + 92, 103), fill=(37, 211, 102, 255))
+    # simple phone-in-bubble icon
+    d.ellipse((x1 + 30, 41, x1 + 78, 89), outline='white', width=6); d.polygon([(x1 + 30, 92), (x1 + 38, 78), (x1 + 46, 86)], fill='white')
+    d.arc((x1 + 42, 52, x1 + 66, 78), 200, 340, fill='white', width=6)
+    d.text((x1 + 106, 65), WA, font=ft, fill=(20, 20, 20, 255), anchor='lm'); img.save(path)
+wa_pill(os.path.join(W, 'wa.png'))
+end = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
+end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
+d.text((540, 820), 'Visit', font=ImageFont.truetype(FB, 110), fill='white', anchor='mm')
+d.text((540, 960), 'alvax.in', font=ImageFont.truetype(FB, 160), fill=(255, 214, 120), anchor='mm')
+d.text((540, 1100), 'Shop the look', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 56), fill='white', anchor='mm')
+end.save(os.path.join(W, 'end.png'))
+credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
+MUS = [m for m in ['mk-wallpaper.mp3', 'mk-life-of-riley.mp3', 'mk-carefree.mp3', 'mk-happy-alley.mp3', 'happy-avanti.mp3', 'journey.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
+mus = MUS[DAY % len(MUS)]
+sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
+   '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1700:format=auto,format=yuv420p[v];'
+   f'[3:a]adelay=400|400,volume=1.15[vo];[4:a]volume=0.13,afade=t=in:d=0.6,afade=t=out:st={total-1.2:.2f}:d=1.2[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]',
+   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
+log('Reel', f'{total:.1f}s')
+
+# 8) caption
+TAGS = {'saree': '#saree #sareelove #handloomsaree #sareesofinstagram', 'anarkali': '#anarkali #anarkalisuit #partywear #ethnicgown', 'gown': '#gown #ethnicgown #partywear #indowestern',
+        'lehenga': '#lehenga #lehengacholi #weddingwear #bridesmaid'}.get(kind.split()[0], '#kurti #kurtiset #suitset #kurtilove')
+GEN = ['#ethnicwear', '#indianwear', '#ootdindia', '#fashionreels', '#womenfashion', '#onlineshoppingindia', '#festivewear', '#traditionalwear']
+gen = [GEN[(DAY + k) % len(GEN)] for k in range(3)]
+title = re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U); title = re.sub(r'\s+', ' ', title).strip()
+title = ' '.join(title.split()[:7]); title = title.title() if title.isupper() else title
+facts = []
+for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', '🎨 Colours')]:
+    v = photo.get(key) or photo.get(key[:-1] if key.endswith('s') else key)
+    if isinstance(v, list): v = ', '.join(map(str, v[:6]))
+    if v: facts.append(f'{lab}: {v}')
+JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For offers and updates (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
+cap = '\n'.join([hk[0], '', f'✨ {title}', *facts[:3], '', '🛍️ Visit alvax.in to shop this look', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
+                 ' '.join(dict.fromkeys(TAGS.split() + gen + ['#alvaxpress'])), '', credits.get(mus, ''), '', JOIN]).strip()
+open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
+cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
+if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
+
+# 9) post through the store (same path as the other reels)
+cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
+mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read(); log('Video bytes', len(mp4))
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Fashion: ' + name[:80], 'pid': photo.get('id', '')})
+CH = 525000; n = (len(mp4) + CH - 1) // CH
+for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
+adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')
+st = ''
+for k in range(14):
+    try: urllib.request.urlopen(urllib.request.Request(SITE + '/api/socialrun', data=b'', method='POST', headers=UA), timeout=120)
+    except Exception: pass
+    time.sleep(5 if k < 1 else 30)
+    x = next((y for y in (adm({'action': 'socialGet'}).get('q') or []) if y.get('id') == a['id']), None); st = x.get('st') if x else 'gone'; log('status', st, (x or {}).get('err', ''))
+    if st == 'posted': break
+    if st in ('failed', 'missed'): sys.exit('post failed: ' + str((x or {}).get('err')))
+log('final status', st)
