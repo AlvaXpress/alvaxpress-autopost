@@ -19,7 +19,9 @@ jobs:
         with:
           python-version: "3.12"
       - run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
-      - run: pip install -q pillow opencv-python-headless
+      - run: |
+          pip install -q torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q setuptools basicsr facexlib gfpgan pillow "numpy<2" "opencv-python-headless==4.10.0.84"
       - name: Render
         if: hashFiles('.github/intro/go.txt') != '' 
         run: |
