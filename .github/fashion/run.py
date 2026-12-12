@@ -139,10 +139,31 @@ if not clip:
 STILL_MODE = not clip
 if STILL_MODE: log('AI video tools busy - using the smooth camera-motion version of the same scene')
 
+def clean_faces(fr):
+    # face clean-up on every AI video frame: light denoise + GFPGAN face restore (free, Apache 2.0), blended at 55% so she stays the same person
+    for f in sorted(os.listdir(fr)):
+        p2 = os.path.join(fr, f); im2 = cv2.imread(p2); cv2.imwrite(p2, cv2.fastNlMeansDenoisingColored(im2, None, 3, 3, 5, 15))
+    try:
+        sh(sys.executable, '-m', 'pip', 'install', '-q', 'torchvision', '--index-url', 'https://download.pytorch.org/whl/cpu')
+        sh(sys.executable, '-m', 'pip', 'install', '-q', 'basicsr', 'facexlib', 'gfpgan', 'numpy<2')
+        import importlib.util
+        dp = os.path.join(os.path.dirname(importlib.util.find_spec('basicsr').origin), 'data', 'degradations.py')
+        t = open(dp).read().replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'); open(dp, 'w').write(t)
+        from gfpgan import GFPGANer
+        g = GFPGANer(model_path='https://github.com/TencentARC/GFPGAN/releases/download/v1.3.0/GFPGANv1.4.pth', upscale=1, arch='clean', channel_multiplier=2, bg_upsampler=None)
+        n = 0
+        for f in sorted(os.listdir(fr)):
+            p2 = os.path.join(fr, f); im2 = cv2.imread(p2)
+            _, _, out = g.enhance(im2, has_aligned=False, only_center_face=True, paste_back=True, weight=0.55)
+            if out is not None: cv2.imwrite(p2, out); n += 1
+        log('Face clean-up on', n, 'frames')
+    except Exception as e: log('face restore skipped:', str(e)[:200])
+
 # 5) HD: FSRCNN x2 on every frame, then 1080x1920 with a light sharpen; slow, forward-then-back loop
 if not STILL_MODE:
     fr = os.path.join(W, 'fr'); os.makedirs(fr, exist_ok=True)
     sh('ffmpeg', '-y', '-v', 'error', '-i', clip, os.path.join(fr, 'f_%04d.png'))
+    clean_faces(fr)
     sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
     for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
     fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
@@ -198,7 +219,7 @@ sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'lo
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
    f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
-   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '14', '-maxrate', '16M', '-bufsize', '32M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 log('Reel', f'{total:.1f}s')
 
