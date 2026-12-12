@@ -7,11 +7,12 @@ on:
     paths: ['.github/intro/go.txt']
 permissions:
   contents: write
+  actions: read
 concurrency:
   group: intro-reel-fast
 jobs:
   faces:
-    if: ${{ !contains(github.event.head_commit.message, 'post') }}
+    if: ${{ !contains(github.event.head_commit.message, 'post') && !contains(github.event.head_commit.message, 'reuse') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
     strategy:
@@ -37,6 +38,7 @@ jobs:
           path: .github/intro/faces
   render:
     needs: faces
+    if: ${{ always() && !contains(github.event.head_commit.message, 'post') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -51,6 +53,8 @@ jobs:
           pattern: faces-*
           path: .github/intro/faces
           merge-multiple: true
+          run-id: ${{ contains(github.event.head_commit.message, 'reuse') && '49002964180' || github.run_id }}
+          github-token: ${{ github.token }}
       - run: ls .github/intro/faces/A | wc -l; ls .github/intro/faces/B | wc -l; python .github/intro/make.py
       - name: Save results to this branch
         run: |

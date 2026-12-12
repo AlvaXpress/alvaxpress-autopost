@@ -39,6 +39,44 @@ for k,p in RAW.items():
         fr=W+'fr'+k; os.makedirs(fr,exist_ok=True); sh('ffmpeg','-y','-v','error','-i',p,fr+'/%05d.png'); clean_faces(fr)
     SRC[k]=W+k+'_clean.mp4'
     sh('ffmpeg','-y','-v','error','-framerate','30','-i',fr+'/%05d.png','-c:v','libx264','-crf','10','-preset','slow','-pix_fmt','yuv420p',SRC[k])
+# (source, start, length, kicker, title, zoom direction)
+SC=[('A',0.3,4.5,'Namaste!','Welcome to AlvaX',1),
+    ('B',0.5,3.5,'We bring you','Sarees · Kurtis\nAnarkalis · Lehengas',-1),
+    ('A',5.0,3.0,'Made for','every occasion',1),
+    ('B',4.5,4.6,'New styles every day','Delivery across India',-1),
+    ('A',9.0,3.4,'Easy ordering','Just WhatsApp us',1),
+    ('B',10.5,3.0,'Follow @alvax.in','for daily new looks',-1)]
+END=3.4
+def title_png(i,kick,title):
+    im=Image.new('RGBA',(1080,1920),(0,0,0,0)); d=ImageDraw.Draw(im)
+    g=Image.new('L',(1,620)); [g.putpixel((0,y),int(200*(1-y/620)**1.2)) for y in range(620)]
+    im.paste((12,6,10,255),(0,0,1080,620),g.resize((1080,620)))
+    d.text((540,300),kick,font=ImageFont.truetype(FM,48),fill=GOLD,anchor='mm',stroke_width=2,stroke_fill=(30,12,18))
+    ft=ImageFont.truetype(FS,94 if '\n' not in title else 84)
+    d.multiline_text((540,400 if '\n' not in title else 440),title,font=ft,fill='white',anchor='mm',align='center',spacing=10,stroke_width=2,stroke_fill=(30,12,18))
+    im.save(f'{W}t{i}.png')
+def pill(path):
+    img=Image.new('RGBA',(1080,130),(0,0,0,0)); d=ImageDraw.Draw(img); ft=ImageFont.truetype(FB,50)
+    t2=d.textlength(WA,font=ft); x1=int((1080-t2-120)/2)
+    d.rounded_rectangle((x1,15,x1+int(t2)+120,115),radius=50,fill=(255,255,255,238))
+    d.ellipse((x1+16,27,x1+92,103),fill=(37,211,102,255))
+    d.ellipse((x1+30,41,x1+78,89),outline='white',width=6); d.polygon([(x1+30,92),(x1+38,78),(x1+46,86)],fill='white')
+    d.arc((x1+42,52,x1+66,78),200,340,fill='white',width=6)
+    d.text((x1+106,65),WA,font=ft,fill=(20,20,20,255),anchor='lm'); img.save(path)
+pill(W+'wa.png')
+# subtitles from the voice timings
+srt=open(I+'voice.srt').read()
+subs=[(lambda a,b,t:(a,b,t))(*m) for m in re.findall(r'(\d\d:\d\d:\d\d,\d+) --> (\d\d:\d\d:\d\d,\d+)\n(.+)',srt)]
+def ts(s): h,m,x=s.split(':'); return int(h)*3600+int(m)*60+float(x.replace(',','.'))
+CH=[(0.10,1.90,'Namaste!'),(1.90,4.49,'Welcome to AlvaX.'),(4.49,7.40,'Sarees, kurtis, anarkalis'),(7.40,10.96,'aur lehengas,\nhar occasion ke liye.'),
+    (10.96,13.30,'Har din naye styles,'),(13.30,15.62,'aur poore India mein delivery.'),(15.62,18.84,'Order ke liye\nbas WhatsApp kijiye.'),(18.84,21.20,'Toh follow kijiye,'),(21.20,22.0,'aur shop kijiye!')]
+SUB=[]
+for k,(a0,b0,txt) in enumerate(CH):
+    im=Image.new('RGBA',(1080,260),(0,0,0,0)); d=ImageDraw.Draw(im); ft=ImageFont.truetype(FB,50)
+    bb=d.multiline_textbbox((540,130),txt,font=ft,anchor='mm',align='center',spacing=8)
+    d.rounded_rectangle((bb[0]-28,bb[1]-18,bb[2]+28,bb[3]+18),radius=22,fill=(15,8,12,175))
+    d.multiline_text((540,130),txt,font=ft,fill='white',anchor='mm',align='center',spacing=8)
+    pth=f'{W}s{k}.png'; im.save(pth); SUB.append((a0+0.15,b0+0.15,pth))
 # scene clips with a slow real-camera push (in or out), upscaled first so the motion stays smooth
 parts=[]
 for i,(s,st,ln,kick,title,z) in enumerate(SC):
