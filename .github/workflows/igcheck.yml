@@ -1,0 +1,14 @@
+# Manual, read only: which Instagram account is the store connected to? Posts nothing.
+name: Instagram connection check
+on:
+  workflow_dispatch:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the store
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+        run: |
+          curl -sS -m 60 -X POST https://alvaxpress.store/api/admin -H 'content-type: application/json' -H "x-admin-password: $ADMIN_PASSWORD" -H 'x-job: github' -H 'user-agent: Mozilla/5.0' -d '{"action":"socialCheck"}'; echo
