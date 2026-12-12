@@ -1,7 +1,7 @@
 # Daily AlvaXpress fashion reel (owner-approved style, 12 Dec 2026):
 # the AlvaXpress woman model (AI face, a person who does not exist) wears a REAL store product in our studio room,
 # gentle showcase movement, AI-upscaled full HD 9:16, sweet Hindi voice ending with "visit alvax.in",
-# WhatsApp icon + number at the bottom, a "Visit alvax.in" end card. New product, hook, caption and keywords every day.
+# WhatsApp icon + number at the bottom, a "Shop with us alvax.in" end card. New product, hook, caption and keywords every day.
 # DRY=yes makes the video only (posts nothing). If the free AI video tool is out of credit, it exits without posting,
 # so the normal 6 PM product reel goes out instead.
 import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, datetime
@@ -146,10 +146,10 @@ HOOKS = [('Ye look aapke wardrobe mein hona chahiye 😍', f'Hello! Ye {kind} aa
          ('Real fit dekhiye, phir order kijiye ✅', f'Pehle real fit dekhiye, phir order kijiye.')]
 hk = HOOKS[DAY % len(HOOKS)]
 mid = 'Soft fabric, sundar design' + (', aur dupatta bhi saath mein.' if 'dupatta' in low else ', aur fitting ekdum perfect.')
-say = f'{hk[1]} {mid} Order ke liye WhatsApp kijiye, ya abhi visit kijiye alvax dot in.'
+say = f'{hk[1]} {mid} Order ke liye WhatsApp kijiye. Shop with us, alvax dot in.'
 asyncio.run(edge_tts.Communicate(say, 'hi-IN-SwaraNeural', rate='-4%', pitch='+6Hz').save(os.path.join(W, 'voice.mp3')))
 ld, vd = dur(os.path.join(W, 'loop.mp4')), dur(os.path.join(W, 'voice.mp3'))
-END = 2.2; body = max(8.0, min(ld * 2, vd + 0.6 - END + 0.8)); total = body + END
+END = 2.8; body = max(8.0, min(ld * 2, vd + 0.6 - END + 1.6)); total = body + END - 0.5
 
 # 7) WhatsApp icon + number at the bottom (inside the safe area, below her feet); end card "Visit alvax.in"
 FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
@@ -165,17 +165,18 @@ def wa_pill(path):
 wa_pill(os.path.join(W, 'wa.png'))
 end = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
-d.text((540, 820), 'Visit', font=ImageFont.truetype(FB, 110), fill='white', anchor='mm')
+d.text((540, 830), 'Shop with us', font=ImageFont.truetype(FB, 96), fill='white', anchor='mm')
 d.text((540, 960), 'alvax.in', font=ImageFont.truetype(FB, 160), fill=(255, 214, 120), anchor='mm')
-d.text((540, 1100), 'Shop the look', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 56), fill='white', anchor='mm')
+d.line((380, 1075, 700, 1075), fill=(255, 214, 120), width=4)
+d.text((540, 1140), 'New styles every day', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 52), fill='white', anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
-MUS = [m for m in ['mk-wallpaper.mp3', 'mk-life-of-riley.mp3', 'mk-carefree.mp3', 'mk-happy-alley.mp3', 'happy-avanti.mp3', 'journey.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
+MUS = [m for m in ['mk-wallpaper.mp3', 'summer-madness.mp3', 'mk-life-of-riley.mp3', 'journey.mp3', 'mk-carefree.mp3', 'eastbound.mp3', 'happy-avanti.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
-   f'[3:a]adelay=400|400,volume=1.15[vo];[4:a]volume=0.13,afade=t=in:d=0.6,afade=t=out:st={total-1.2:.2f}:d=1.2[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]',
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
+   f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 log('Reel', f'{total:.1f}s')
@@ -193,7 +194,7 @@ for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', 
     if isinstance(v, list): v = ', '.join(map(str, v[:6]))
     if v: facts.append(f'{lab}: {v}')
 JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For offers and updates (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
-cap = '\n'.join([hk[0], '', f'✨ {title}', *facts[:3], '', '🛍️ Visit alvax.in to shop this look', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
+cap = '\n'.join([hk[0], '', f'✨ {title}', *facts[:3], '', '🛍️ Shop with us: alvax.in', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
                  ' '.join(dict.fromkeys(TAGS.split() + gen + ['#alvaxpress'])), '', credits.get(mus, ''), '', JOIN]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
