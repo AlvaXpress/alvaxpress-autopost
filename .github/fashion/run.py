@@ -223,7 +223,12 @@ HOOKS = [('Ye look aapke wardrobe mein hona chahiye 😍', f'Hello! Ye {kind} aa
          ('Wedding season ka perfect pick 💫', f'Wedding season ke liye ye {kind} ekdum perfect pick hai.'),
          ('Comfort bhi, style bhi 💙', f'Comfort bhi, style bhi. Dekhiye ye khoobsurat {kind}.'),
          ('Aapki next favourite outfit 🛍️', f'Milte hain aapki next favourite outfit se.'),
-         ('Real fit dekhiye, phir order kijiye ✅', f'Pehle real fit dekhiye, phir order kijiye.')]
+         ('Real fit dekhiye, phir order kijiye ✅', f'Pehle real fit dekhiye, phir order kijiye.'),
+         ('POV: shaadi 5 din mein hai, outfit sorted 💍', f'Shaadi bas paanch din mein? Ye {kind} sab sambhal lega.'),
+         ('Apni sister ko bhejo, usko bhi pasand aayega 💌', f'Ye {kind} apni sister ko zaroor dikhaiye.'),
+         ('Haldi, mehendi ya sangeet? Ye wala pakka 🌼', f'Haldi ho, mehendi ho ya sangeet, ye {kind} har function ke liye ready hai.'),
+         ('Fabric ko close se dekhiye 👀', f'Zara fabric ko close se dekhiye. Ye {kind} dikhne mein jitna sundar hai, pehenne mein utna hi aaraam.')]
+# 12 Dec 2026 growth plan: never the same hook type two reels in a row (the slot counter steps through the list in order)
 hk = HOOKS[DAY % len(HOOKS)]
 mid = 'Soft fabric, sundar design' + (', aur dupatta bhi saath mein.' if 'dupatta' in low else ', aur fitting ekdum perfect.')
 say = f'{hk[1]} {mid} Order ke liye WhatsApp kijiye. Shop with us, alvax dot in.'
@@ -267,8 +272,13 @@ if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
 log('Reel size', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB')
 
 # 8) caption
-TAGS = {'saree': '#saree #sareelove #handloomsaree #sareesofinstagram', 'anarkali': '#anarkali #anarkalisuit #partywear #ethnicgown', 'gown': '#gown #ethnicgown #partywear #indowestern',
-        'lehenga': '#lehenga #lehengacholi #weddingwear #bridesmaid'}.get(kind.split()[0], '#kurti #kurtiset #suitset #kurtilove')
+TAGS = {'saree': '#saree #sareelove #partywearsaree #sareesofinstagram', 'anarkali': '#anarkali #anarkalisuit #sangeetoutfit #ethnicgown', 'gown': '#ethnicgown #partywear #sangeetoutfit #indowestern',
+        'lehenga': '#lehenga #weddingguestoutfit #lehengacholi #bridesmaid'}.get(kind.split()[0], '#kurtaset #kurti #officewearwomen #kurtilove')
+# first caption line = item + fabric + occasion (Instagram search reads it); fabric only when the product's own text names it
+OCC = {'saree': 'for receptions and festive days', 'lehenga': 'for weddings and sangeet', 'anarkali': 'for mehendi, sangeet and festive days', 'gown': 'for sangeet and parties',
+       'sharara': 'for weddings and festive days'}.get(kind.split()[0], 'for office, outings and festive days')
+FAB = next((f for f in ['georgette', 'chiffon', 'organza', 'chanderi', 'jacquard', 'velvet', 'crepe', 'rayon', 'linen', 'cotton', 'satin', 'silk', 'net'] if re.search(r'\b' + f + r'\b', (name + ' ' + (photo.get('desc') or '')).lower())), '')
+SHARE = ['💌 Send this to your sister', '💌 Send this to your wedding squad', '💌 Send this to your office bestie', '💌 Send this to someone shopping for a wedding']
 GEN = ['#ethnicwear', '#indianwear', '#ootdindia', '#fashionreels', '#womenfashion', '#onlineshoppingindia', '#festivewear', '#traditionalwear']
 gen = [GEN[(DAY + k) % len(GEN)] for k in range(2)]
 title = re.sub(r'[^\w\s&\'-]', ' ', html.unescape(name).split('|')[0], flags=re.U); title = re.sub(r'\s+', ' ', title).strip()
@@ -280,9 +290,11 @@ for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', 
     if v: facts.append(f'{lab}: {v}')
 for line in [l.strip(' -•*\t') for l in (photo.get('desc') or '').split('\n')]:
     if line and len(facts) < 3 and len(line) < 110 and not re.search(r'₹|rs\.?\s?\d|price', line, re.I): facts.append('▫️ ' + line)
-JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For offers and updates (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
-cap = '\n'.join([f'{title} | {hk[0]}', '', *facts[:3], '', '💌 Send this to someone who would love this look', f"🛍️ Shop this look: {photo.get('url') or 'alvax.in'}", f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
-                 ' '.join(list(dict.fromkeys(TAGS.split()[:2] + gen + ['#alvaxpress']))[:5]), '', credits.get(mus, ''), '', JOIN]).strip()
+JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For new arrivals (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
+title = re.sub(r'(\s+(for|with|and|of|in|&|-))+$', '', title, flags=re.I)
+line1 = title if (not FAB or FAB in title.lower()) else f'{title} in {FAB}'
+cap = '\n'.join([f'{line1} {OCC}', hk[0], '', *facts[:3], '', SHARE[DAY % len(SHARE)], '💬 Comment SHOP and we will send you the link', f"🛍️ Shop this look: {photo.get('url') or 'alvax.in'}", f'📲 WhatsApp: {WA}', '🤖 Shown on our AI model', '',
+                 ' '.join(list(dict.fromkeys(TAGS.split()[:3] + gen[:1] + ['#alvax']))[:5]), '', credits.get(mus, ''), '', JOIN]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
