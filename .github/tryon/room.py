@@ -36,14 +36,14 @@ from rembg import remove, new_session
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
 cut = remove(im, session=new_session('isnet-general-use'), post_process_mask=True); cut = cut.crop(cut.getbbox())
 room = Image.open(os.path.join(HERE, 'room', 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
-th = int(1280 * 0.84); s = th / cut.height; tw = int(cut.width * s)
+th = int(1280 * 0.80); s = th / cut.height; tw = int(cut.width * s)
 if tw > 660: s = 660 / cut.width; tw, th = 660, int(cut.height * s)
-cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2 - 40; y0 = 1250 - th
-shd = Image.new('L', (720, 1280), 0); ImageDraw.Draw(shd).ellipse((x0 + tw * 0.18, 1232, x0 + tw * 0.82, 1268), fill=110)
+cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2; y0 = 1236 - th
+shd = Image.new('L', (720, 1280), 0); ImageDraw.Draw(shd).ellipse((x0 + tw * 0.18, 1220, x0 + tw * 0.82, 1252), fill=110)
 room.paste((45, 38, 32), (0, 0), shd.filter(ImageFilter.GaussianBlur(14))); room.paste(cut, (x0, y0), cut)
 room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
 # 4) gentle motion with a free image-to-video Space
-prompt = 'in a bright dressing room, the woman stands and gently sways, small natural hand movement, soft smile, she glances at the camera, the fabric moves softly, static camera, the outfit stays exactly the same, sharp focus, high detail'
+prompt = 'fashion showcase in a bright studio: the woman stands naturally, then gently moves one hand outward to present her outfit, turns her body very slightly to show the side of the garment, and ends in a graceful model pose with a soft smile; smooth elegant slow movements, hands never cover the outfit, fixed straight-on camera, the outfit stays exactly the same, sharp focus, high detail'
 neg = 'motion blur, fast movement, turning around, spinning, changing clothes, different outfit, blurry, smeared, distorted face, distorted hands, extra limbs, text, watermark'
 clip = None
 for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDraft/wan2_2-I2V-14B-FAST']:
@@ -56,23 +56,14 @@ for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDra
         clip = os.path.join(W, 'clip.mp4'); shutil.copy(v, clip); log('Clip from', space); break
     except Exception as e: log('space failed', space, str(e)[:220])
 if not clip: sys.exit('no free video clip (GPU quota?)')
-# 5) voice, music and a clean end card, full HD 9:16
-say = os.environ.get('SAY') or 'Ye dekho, AlvaXpress ka naya collection. Itna soft fabric, aur fitting ekdum perfect. Har occasion ke liye ready. Abhi alvax dot in par visit karo!'
-asyncio.run(edge_tts.Communicate(say, 'hi-IN-SwaraNeural', rate='+6%').save(os.path.join(W, 'voice.mp3')))
-vd = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'voice.mp3')]).decode())
-F = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+# 5) about 10 s, full HD 9:16, no text and no voice, soft music only
 sh('ffmpeg', '-y', '-v', 'error', '-i', clip, '-filter_complex',
-   '[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.7,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '14', os.path.join(W, 'loop.mp4'))
+   '[0:v]setpts=1.4*PTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.7,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '14', os.path.join(W, 'loop.mp4'))
 ld = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'loop.mp4')]).decode())
-body = max(vd + 0.4, ld)
-sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-t', f'{body:.2f}', '-c:v', 'libx264', '-crf', '14', '-pix_fmt', 'yuv420p', os.path.join(W, 'body.mp4'))
-sh('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-i', os.path.join(OUT, 'still.jpg'), '-t', '2.6', '-vf',
-   f"scale=1080:1920,boxblur=24:2,eq=brightness=-0.12,drawtext=fontfile={F}:text='Visit':fontcolor=white:fontsize=110:x=(w-tw)/2:y=760,drawtext=fontfile={F}:text='alvax.in':fontcolor=white:fontsize=150:x=(w-tw)/2:y=900,fps=30,format=yuv420p",
-   '-c:v', 'libx264', '-crf', '14', os.path.join(W, 'end.mp4'))
-mus = os.path.join(ROOT, 'music', 'mk-life-of-riley.mp3')
-total = body + 2.6
-sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'body.mp4'), '-i', os.path.join(W, 'end.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', mus, '-filter_complex',
-   f'[0:v][1:v]concat=n=2:v=1:a=0[v];[2:a]adelay=300|300[vo];[3:a]volume=0.16,afade=t=out:st={total-1.2:.2f}:d=1.2[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]',
-   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p',
+total = min(10.5, ld)
+mus = os.path.join(ROOT, 'music', os.environ.get('MUSIC') or 'mk-wallpaper.mp3')
+sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'loop.mp4'), '-stream_loop', '-1', '-i', mus, '-filter_complex',
+   f'[1:a]volume=0.35,afade=t=in:d=0.6,afade=t=out:st={total-1.2:.2f}:d=1.2[a]', '-map', '0:v', '-map', '[a]', '-t', f'{total:.2f}',
+   '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '10M', '-bufsize', '20M', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'room_reel.mp4'))
 log('done', f'{total:.1f}s')
