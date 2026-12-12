@@ -58,12 +58,17 @@ rnd = random.Random(DAY * 7 + int(os.environ.get('SEED') or 0)); rnd.shuffle(fir
 sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
 from rembg import remove, new_session
 RS = new_session('isnet-general-use')
-def full_body(img):
-    # the model must be fully in the photo: nothing cut at the bottom (feet/hem) and space above the head
+def full_body(img, face):
+    # the model must be fully in the photo (nothing cut at the feet/hem, space above the head)
+    # and not a mirror selfie (no arm/phone raised beside the face)
     m = np.array(remove(img.resize((img.width // 4, img.height // 4)), session=RS, only_mask=True)) > 128
     h, w = m.shape; rows = np.where(m.any(axis=1))[0]
     if not len(rows): return False
-    return m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2
+    if not (m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2): return False
+    fx, fy, fw, fh = [v // 4 for v in face]
+    widths = [np.ptp(np.where(m[r])[0]) for r in range(fy + fh // 4, min(h, fy + fh)) if m[r].any()]
+    if widths and max(widths) > 2.3 * fw: log('skip (selfie / hand by face)'); return False
+    return True
 photo = None
 for p in (first + rest)[:16]:
     for u in [x for x in p['images'][:4] if str(x).startswith('https://cdn.shescale.in')]:
@@ -74,7 +79,7 @@ for p in (first + rest)[:16]:
             im.save(os.path.join(W, 'photo.jpg'), quality=96)
             fs = faceblur.faces(cv2.imread(os.path.join(W, 'photo.jpg')))
             if not fs: continue
-            if not full_body(im): log('skip (not full body):', p['name'][:50]); continue
+            if not full_body(im, max(fs, key=lambda b: b[2])): log('skip (not full body):', p['name'][:50]); continue
             photo = p; break
         except Exception as e: log('skip', str(e)[:100])
     if photo: break
