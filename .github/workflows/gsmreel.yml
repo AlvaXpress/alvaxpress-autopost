@@ -1,11 +1,11 @@
-# Daily fabric GSM tip reel with an AI voice (English and Hindi on alternate days), posted to Instagram through the store.
+# Fabric GSM tip reel, Tuesday and Friday (cut from daily on 12 Dec: 3 reels a day max) with an AI voice (English and Hindi on alternate days), posted to Instagram through the store.
 # 2:00 pm Dubai / 3:30 pm India (10:00 UTC). Backup timers skip if today's GSM reel already went out.
 name: GSM tip reel daily
 on:
   schedule:
-    - cron: "7 10 * * *"     # 2:00 pm Dubai (first try)
-    - cron: "32 10 * * *"    # backup try, skipped if already posted
-    - cron: "57 10 * * *"    # backup try, skipped if already posted
+    - cron: "7 10 * * 2,5"     # 2:00 pm Dubai (first try)
+    - cron: "32 10 * * 2,5"    # backup try, skipped if already posted
+    - cron: "57 10 * * 2,5"    # backup try, skipped if already posted
   workflow_dispatch:
     inputs:
       topic:

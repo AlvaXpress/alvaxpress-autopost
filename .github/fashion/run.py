@@ -4,7 +4,7 @@
 # WhatsApp icon + number at the bottom, a "Shop with us alvax.in" end card. New product, hook, caption and keywords every day.
 # DRY=yes makes the video only (posts nothing). If the free AI video tool is out of credit, it exits without posting,
 # so the normal 6 PM product reel goes out instead.
-import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, datetime
+import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, datetime, html
 def sh(*a): subprocess.run(list(a), check=True)
 def log(*a): print(*a, flush=True)
 sh(sys.executable, '-m', 'pip', 'install', '-q', 'rembg', 'onnxruntime', 'numpy<2', 'gradio_client', 'pillow', 'edge-tts')
@@ -25,7 +25,8 @@ UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.3
 WA = '+91 89715 92040'
 DAY0 = int((time.time() + 19800) // 86400)  # India day number
 HR = int(((time.time() + 19800) % 86400) // 3600)
-DAY = DAY0 * 3 + (0 if HR < 11 else 1 if HR < 16 else 2)  # 3 reels a day: every slot gets its own product, hook, song
+SLOTN = 0 if HR < 13 else 1 if HR < 18 else 2
+DAY = DAY0 * 3 + SLOTN  # 3 reels a day: every slot gets its own product, hook, song
 
 def adm(body):
     for k in range(4):
@@ -36,6 +37,9 @@ def adm(body):
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
 
+WD = datetime.datetime.utcfromtimestamp(time.time() + 19800).weekday()
+if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and ((SLOTN == 1 and WD in (1, 4)) or (SLOTN == 2 and WD in (2, 6))):
+    log('This slot belongs to the GSM tip / shop guide reel today (3 reels a day max) - nothing to do.'); sys.exit(0)
 # 0) once per slot (9 am, 1 pm, 6 pm India)
 q = []
 if PW:
@@ -228,8 +232,8 @@ log('Reel', f'{total:.1f}s')
 TAGS = {'saree': '#saree #sareelove #handloomsaree #sareesofinstagram', 'anarkali': '#anarkali #anarkalisuit #partywear #ethnicgown', 'gown': '#gown #ethnicgown #partywear #indowestern',
         'lehenga': '#lehenga #lehengacholi #weddingwear #bridesmaid'}.get(kind.split()[0], '#kurti #kurtiset #suitset #kurtilove')
 GEN = ['#ethnicwear', '#indianwear', '#ootdindia', '#fashionreels', '#womenfashion', '#onlineshoppingindia', '#festivewear', '#traditionalwear']
-gen = [GEN[(DAY + k) % len(GEN)] for k in range(3)]
-title = re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U); title = re.sub(r'\s+', ' ', title).strip()
+gen = [GEN[(DAY + k) % len(GEN)] for k in range(2)]
+title = re.sub(r'[^\w\s&\'-]', ' ', html.unescape(name).split('|')[0], flags=re.U); title = re.sub(r'\s+', ' ', title).strip()
 title = ' '.join(title.split()[:7]); title = title.title() if title.isupper() else title
 facts = []
 for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', '🎨 Colours')]:
@@ -237,8 +241,8 @@ for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', 
     if isinstance(v, list): v = ', '.join(map(str, v[:6]))
     if v: facts.append(f'{lab}: {v}')
 JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For offers and updates (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
-cap = '\n'.join([hk[0], '', f'✨ {title}', *facts[:3], '', '🛍️ Shop with us: alvax.in', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
-                 ' '.join(dict.fromkeys(TAGS.split() + gen + ['#alvaxpress'])), '', credits.get(mus, ''), '', JOIN]).strip()
+cap = '\n'.join([f'{title} | {hk[0]}', '', *facts[:3], '', '💌 Send this to someone who would love this look', '🛍️ Shop with us: alvax.in', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
+                 ' '.join(list(dict.fromkeys(TAGS.split()[:2] + gen + ['#alvaxpress']))[:5]), '', credits.get(mus, ''), '', JOIN]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
