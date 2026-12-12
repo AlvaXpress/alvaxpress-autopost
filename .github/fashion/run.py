@@ -172,8 +172,19 @@ if not STILL_MODE:
     sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
     for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
     fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
-    sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-filter_complex',
-       '[0:v]setpts=1.4*PTS,split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0,fps=30,scale=1080:1920:flags=lanczos,unsharp=5:5:0.55:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p[v]', '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
+    # real-camera look: natural speed (no slow-mo, no rewind), motion-interpolated to 30 fps, clips joined with soft dissolves,
+    # a slow steady camera push-in over the whole reel and light film grain
+    sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-vf',
+       "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p",
+       '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'fwd.mp4'))
+    d1 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'fwd.mp4')]).decode())
+    XF = 0.8; NCP = max(3, int(20 / max(1.0, d1 - XF)) + 1); ins = []; fc = ''; last = '0:v'; off = 0.0
+    for k in range(NCP): ins += ['-i', os.path.join(W, 'fwd.mp4')]
+    for k in range(1, NCP):
+        off += d1 - XF; fc += f'[{last}][{k}:v]xfade=transition=fade:duration={XF}:offset={off:.3f}[x{k}];'; last = f'x{k}'
+    nfr = int((off + d1) * 30) + 30
+    fc += f"[{last}]zoompan=z='1+0.07*on/{nfr}':x='iw/2-(iw/zoom/2)':y='ih*0.88-(ih/zoom*0.88)':d=1:s=1080x1920:fps=30,noise=alls=3:allf=t,format=yuv420p[v]"
+    sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 else:
     # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
     sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
@@ -199,9 +210,9 @@ ld, vd = dur(os.path.join(W, 'loop.mp4')), dur(os.path.join(W, 'voice.mp3'))
 END = 2.8; body = max(8.0, min(ld * 2, vd + 0.6 - END + 1.6)); total = body + END - 0.5
 
 # 7) WhatsApp icon + number at the bottom (inside the safe area, below her feet); end card "Visit alvax.in"
-FB = '/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf'
+FD = os.path.join(HERE, 'fonts'); FB = os.path.join(FD, 'Poppins-SemiBold.ttf'); FM = os.path.join(FD, 'Poppins-Medium.ttf'); FS = os.path.join(FD, 'DMSerifDisplay-Italic.ttf')  # Poppins + DM Serif Display (SIL OFL)
 def wa_pill(path):
-    img = Image.new('RGBA', (1080, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(img); ft = ImageFont.truetype(FB, 52)
+    img = Image.new('RGBA', (1080, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(img); ft = ImageFont.truetype(FB, 50)
     t2 = d.textlength(WA, font=ft); x1 = int((1080 - t2 - 120) / 2)
     d.rounded_rectangle((x1, 15, x1 + int(t2) + 120, 115), radius=50, fill=(255, 255, 255, 238))
     d.ellipse((x1 + 16, 27, x1 + 92, 103), fill=(37, 211, 102, 255))
@@ -212,10 +223,10 @@ def wa_pill(path):
 wa_pill(os.path.join(W, 'wa.png'))
 end = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
-d.text((540, 830), 'Shop with us', font=ImageFont.truetype(FB, 96), fill='white', anchor='mm')
-d.text((540, 960), 'alvax.in', font=ImageFont.truetype(FB, 160), fill=(255, 214, 120), anchor='mm')
+d.text((540, 830), 'Shop with us', font=ImageFont.truetype(FS, 112), fill='white', anchor='mm')
+d.text((540, 965), 'alvax.in', font=ImageFont.truetype(FB, 150), fill=(255, 214, 120), anchor='mm')
 d.line((380, 1075, 700, 1075), fill=(255, 214, 120), width=4)
-d.text((540, 1140), 'New styles every day', font=ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf', 52), fill='white', anchor='mm')
+d.text((540, 1140), 'New styles every day', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
 MUS = [m for m in ['mk-wallpaper.mp3', 'summer-madness.mp3', 'mk-life-of-riley.mp3', 'journey.mp3', 'mk-carefree.mp3', 'eastbound.mp3', 'happy-avanti.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
