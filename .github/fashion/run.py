@@ -145,7 +145,8 @@ def clean_faces(fr):
         p2 = os.path.join(fr, f); im2 = cv2.imread(p2); cv2.imwrite(p2, cv2.fastNlMeansDenoisingColored(im2, None, 3, 3, 5, 15))
     try:
         sh(sys.executable, '-m', 'pip', 'install', '-q', 'torchvision', '--index-url', 'https://download.pytorch.org/whl/cpu')
-        sh(sys.executable, '-m', 'pip', 'install', '-q', 'basicsr', 'facexlib', 'gfpgan', 'numpy<2')
+        sh(sys.executable, '-m', 'pip', 'install', '-q', 'setuptools', 'basicsr', 'facexlib', 'gfpgan', 'numpy<2')
+        import setuptools  # noqa: provides distutils on Python 3.12
         import importlib.util
         dp = os.path.join(os.path.dirname(importlib.util.find_spec('basicsr').origin), 'data', 'degradations.py')
         t = open(dp).read().replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'); open(dp, 'w').write(t)
