@@ -44,7 +44,7 @@ if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and ((SLOTN == 
 q = []
 if PW:
     q = adm({'action': 'socialGet'}).get('q') or []
-    if not DRY and any((x.get('name') or '').startswith('Fashion: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 3 * 3600e3 for x in q):
+    if not DRY and any((x.get('name') or '').startswith('Fashion: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 2.5 * 3600e3 for x in q):
         log('Fashion reel already posted for this slot - nothing to do.'); sys.exit(0)
 recent = set(x.get('pid') for x in q[-40:] if x.get('pid'))
 
