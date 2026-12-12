@@ -1,5 +1,5 @@
 # One-off @alvax.in introduction reel. Runs only on the intro-reel branch when go.txt changes:
-# "render" = clean faces + render, commit the preview back here (posts nothing); "post" = post the reviewed reel.
+# "render" = clean faces (4 parallel jobs) + render, commit the preview back here (posts nothing); "post" = post the reviewed reel.
 name: Intro reel
 on:
   push:
@@ -8,32 +8,65 @@ on:
 permissions:
   contents: write
 concurrency:
-  group: intro-reel
+  group: intro-reel-fast
 jobs:
-  intro:
+  faces:
+    if: ${{ !contains(github.event.head_commit.message, 'post') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 50
+    strategy:
+      matrix:
+        part: ['A:0:3', 'A:1:3', 'A:2:3', 'B:0:3', 'B:1:3', 'B:2:3']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install -q torchvision --index-url https://download.pytorch.org/whl/cpu
+          pip install -q setuptools basicsr facexlib gfpgan pillow "numpy<2" "opencv-python-headless==4.10.0.84"
+      - run: python .github/intro/make.py
+        env:
+          PART: ${{ matrix.part }}
+      - run: echo "N=$(echo '${{ matrix.part }}' | tr ':' '-')" >> $GITHUB_ENV
+      - uses: actions/upload-artifact@v4
+        with:
+          name: faces-${{ env.N }}
+          path: .github/intro/faces
+  render:
+    needs: faces
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
-      - run: |
-          pip install -q torchvision --index-url https://download.pytorch.org/whl/cpu
-          pip install -q setuptools basicsr facexlib gfpgan pillow "numpy<2" "opencv-python-headless==4.10.0.84"
-      - name: Render
-        if: hashFiles('.github/intro/go.txt') != '' 
-        run: |
-          if grep -q render .github/intro/go.txt; then python .github/intro/make.py; fi
-      - name: Post
-        if: always()
-        env:
-          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-        run: |
-          if grep -q post .github/intro/go.txt; then python .github/intro/post.py; fi
+      - run: pip install -q pillow "numpy<2" "opencv-python-headless==4.10.0.84"
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: faces-*
+          path: .github/intro/faces
+          merge-multiple: true
+      - run: ls .github/intro/faces/A | wc -l; ls .github/intro/faces/B | wc -l; python .github/intro/make.py
       - name: Save results to this branch
-        if: always()
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git add .github/intro/out && git commit -qm "Intro reel: $(cat .github/intro/go.txt)" && git push -q || true
+          git add .github/intro/out && git commit -qm "Intro reel preview" && git push -q
+  post:
+    if: ${{ contains(github.event.head_commit.message, 'post') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python .github/intro/post.py
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+      - if: always()
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add .github/intro/out && git commit -qm "Intro reel posted" && git push -q || true
