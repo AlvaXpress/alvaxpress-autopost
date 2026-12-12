@@ -116,7 +116,13 @@ subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.j
 
 # 3) cut her out and stand her in the studio room: full body, centred, feet above the WhatsApp line
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
-cut = remove(im, session=RS, post_process_mask=True); cut = cut.crop(cut.getbbox())
+cut = remove(im, session=RS, post_process_mask=True)
+# keep only the model (largest connected shape): drops stray props or bits of the old background the cut-out picked up
+al = np.array(cut.split()[-1]); nlab, lab, st, _ = cv2.connectedComponentsWithStats((al > 30).astype(np.uint8), 8)
+if nlab > 2:
+    big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); keep = cv2.dilate((lab == big).astype(np.uint8), np.ones((9, 9), np.uint8))
+    cut.putalpha(Image.fromarray((al * keep).astype(np.uint8)))
+cut = cut.crop(cut.getbbox())
 room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
 FEET = 1205; th = int(1280 * 0.72); s = th / cut.height; tw = int(cut.width * s)
 if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
@@ -193,12 +199,13 @@ if not STILL_MODE:
        "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p",
        '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'fwd.mp4'))
     d1 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'fwd.mp4')]).decode())
-    XF = 0.8; NCP = max(3, int(20 / max(1.0, d1 - XF)) + 1); ins = []; fc = ''; last = '0:v'; off = 0.0
-    for k in range(NCP): ins += ['-i', os.path.join(W, 'fwd.mp4')]
-    for k in range(1, NCP):
-        off += d1 - XF; fc += f'[{last}][{k}:v]xfade=transition=fade:duration={XF}:offset={off:.3f}[x{k}];'; last = f'x{k}'
-    nfr = int((off + d1) * 30) + 30
-    fc += f"[{last}]zoompan=z='1+0.07*on/{nfr}':x='iw/2-(iw/zoom/2)':y='ih*0.88-(ih/zoom*0.88)':d=1:s=1080x1920:fps=30,noise=alls=3:allf=t,format=yuv420p[v]"
+    # joined like an edited shoot: clean cuts between takes, each take with its own slow camera move (push in / ease out)
+    NCP = max(3, int(20 / max(1.0, d1)) + 1); ins = []; fc = ''; nf = int(d1 * 30) + 1
+    for k in range(NCP):
+        ins += ['-i', os.path.join(W, 'fwd.mp4')]
+        z0, z1 = (1.0, 1.05) if k % 2 == 0 else (1.06, 1.02)
+        fc += f"[{k}:v]zoompan=z='{z0}+({z1 - z0:.3f})*on/{nf}':x='iw/2-(iw/zoom/2)':y='ih*0.88-(ih/zoom*0.88)':d=1:s=1080x1920:fps=30,setsar=1[s{k}];"
+    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,noise=alls=3:allf=t,format=yuv420p[v]'
     sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 else:
     # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
