@@ -13,7 +13,7 @@ jobs:
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
-      - run: pip install edge-tts==7.0.2
+      - run: pip install -U edge-tts
       - run: edge-tts --voice hi-IN-SwaraNeural --rate=-4% --pitch=+6Hz -f .github/intro/say.txt --write-media .github/intro/voice.mp3 --write-subtitles .github/intro/voice.srt
       - run: |
           git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
