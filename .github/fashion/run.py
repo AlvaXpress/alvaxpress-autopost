@@ -49,18 +49,30 @@ if PW:
 recent = set(x.get('pid') for x in q[-40:] if x.get('pid'))
 
 # 1) a real women's product, not used recently, whose photo shows a model's face; the category rotates daily
-prods = json.load(urllib.request.urlopen(urllib.request.Request(SITE + '/api/products', headers=UA), timeout=60))
-prods = prods if isinstance(prods, list) else prods.get('items', [])
-CATS = [['kurti', 'kurta', 'suit'], ['anarkali', 'gown'], ['saree', 'sari'], ['kurti', 'kurta', 'co-ord', 'suit'], ['lehenga', 'anarkali', 'gown']]
-want = (os.environ.get('PRODUCT') or '').lower()
-def ok(p):
-    n = (p.get('name') or '').lower()
-    return p.get('images') and str(p['images'][0]).startswith('https://cdn.shescale.in') and not p.get('draft') and not (p.get('stock') is not None and p.get('stock') <= 0) and not re.search(r"\b(men|mens|men's|boys?|kids?|girls?)\b", n)
-pool = [p for p in prods if ok(p) and (want in p['name'].lower() if want else True)]
+# products come only from the live alvax.in shop: its sitemap lists every product page, and each page carries the
+# product's own photos, name and description (schema.org Product data)
+SHOP = 'https://alvax.in'
+CATS = [['kurti', 'kurta', 'suit'], ['anarkali', 'gown'], ['saree', 'sari'], ['kurti', 'kurta', 'co-ord', 'coord', 'suit'], ['lehenga', 'anarkali', 'gown', 'sharara']]
+want = (os.environ.get('PRODUCT') or '').lower().replace(' ', '-')
+sm = urllib.request.urlopen(urllib.request.Request(SHOP + '/sitemap.xml', headers=UA), timeout=60).read().decode('utf-8', 'replace')
+slugs = list(dict.fromkeys(re.findall(r'<loc>https://alvax\.in/product/([^<]+)</loc>', sm)))
+slugs = [x for x in slugs if not re.search(r'(^|-)(men|mens|boys?|kids?|girls?|baby)(-|$)', x) and (want in x if want else True)]
 cat = CATS[DAY % len(CATS)]
-first = [p for p in pool if p.get('id') not in recent and any(k in p['name'].lower() for k in cat)]
-rest = [p for p in pool if p.get('id') not in recent and any(k in p['name'].lower() for k in sum(CATS, []))]
+first = [x for x in slugs if x not in recent and any(k in x for k in cat)]
+rest = [x for x in slugs if x not in recent and x not in first and any(k in x for k in sum(CATS, []))]
 rnd = random.Random(DAY * 7 + int(os.environ.get('SEED') or 0)); rnd.shuffle(first); rnd.shuffle(rest)
+def shop_product(slug):
+    t = urllib.request.urlopen(urllib.request.Request(f'{SHOP}/product/{slug}', headers=UA), timeout=60).read().decode('utf-8', 'replace')
+    for m in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', t, re.S):
+        try: data = json.loads(m)
+        except Exception: continue
+        for d in (data if isinstance(data, list) else [data]):
+            if isinstance(d, dict) and d.get('@type') == 'Product':
+                off = d.get('offers') or {}; off = off[0] if isinstance(off, list) and off else off
+                if 'OutOfStock' in str(off.get('availability', '')): return None
+                imgs = d.get('image') or []; imgs = [imgs] if isinstance(imgs, str) else imgs
+                return {'id': slug, 'name': html.unescape(d.get('name') or slug), 'images': imgs, 'desc': html.unescape(d.get('description') or ''), 'url': f'alvax.in/product/{slug}'}
+    return None
 sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
 from rembg import remove, new_session
 RS = new_session('isnet-general-use')
@@ -76,8 +88,11 @@ def full_body(img, face):
     if widths and max(widths) > 2.3 * fw: log('skip (selfie / hand by face)'); return False
     return True
 photo = None
-for p in (first + rest)[:16]:
-    for u in [x for x in p['images'][:4] if str(x).startswith('https://cdn.shescale.in')]:
+for slug in (first + rest)[:16]:
+    try: p = shop_product(slug)
+    except Exception as e: log('skip', slug, str(e)[:80]); continue
+    if not p: continue
+    for u in [x for x in p['images'][:4] if str(x).startswith('https://')]:
         try:
             raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
             im = Image.open(io.BytesIO(raw)).convert('RGB')
@@ -256,8 +271,10 @@ for key, lab in [('fabric', '🧵 Fabric'), ('sizes', '📏 Sizes'), ('colors', 
     v = photo.get(key) or photo.get(key[:-1] if key.endswith('s') else key)
     if isinstance(v, list): v = ', '.join(map(str, v[:6]))
     if v: facts.append(f'{lab}: {v}')
+for line in [l.strip(' -•*\t') for l in (photo.get('desc') or '').split('\n')]:
+    if line and len(facts) < 3 and len(line) < 110 and not re.search(r'₹|rs\.?\s?\d|price', line, re.I): facts.append('▫️ ' + line)
 JOIN = '\n'.join(['⠀', '━━━━━━━━━━', '⠀', '📲 JOIN OUR WHATSAPP COMMUNITY', 'For offers and updates (link in bio)', '⠀', f'💬 WhatsApp us: {WA}', '⠀', '━━━━━━━━━━', '⠀'])
-cap = '\n'.join([f'{title} | {hk[0]}', '', *facts[:3], '', '💌 Send this to someone who would love this look', '🛍️ Shop with us: alvax.in', f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
+cap = '\n'.join([f'{title} | {hk[0]}', '', *facts[:3], '', '💌 Send this to someone who would love this look', f"🛍️ Shop this look: {photo.get('url') or 'alvax.in'}", f'📲 WhatsApp: {WA}', '🎁 First order: code WELCOME10', '🤖 Shown on our AI model', '',
                  ' '.join(list(dict.fromkeys(TAGS.split()[:2] + gen + ['#alvaxpress']))[:5]), '', credits.get(mus, ''), '', JOIN]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
