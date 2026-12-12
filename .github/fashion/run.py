@@ -13,6 +13,7 @@ sh(sys.executable, '-m', 'pip', 'install', '-q', '--force-reinstall', '--no-deps
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from gradio_client import Client, handle_file
 import edge_tts
+import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
 VR = os.path.join(ROOT, '.github/voicereel')
 OUT = 'out'; os.makedirs(OUT, exist_ok=True); W = 'work'; os.makedirs(W, exist_ok=True)
@@ -54,15 +55,28 @@ first = [p for p in pool if p.get('id') not in recent and any(k in p['name'].low
 rest = [p for p in pool if p.get('id') not in recent and any(k in p['name'].lower() for k in sum(CATS, []))]
 rnd = random.Random(DAY * 7 + int(os.environ.get('SEED') or 0)); rnd.shuffle(first); rnd.shuffle(rest)
 sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
+from rembg import remove, new_session
+RS = new_session('isnet-general-use')
+def full_body(img):
+    # the model must be fully in the photo: nothing cut at the bottom (feet/hem) and space above the head
+    m = np.array(remove(img.resize((img.width // 4, img.height // 4)), session=RS, only_mask=True)) > 128
+    h, w = m.shape; rows = np.where(m.any(axis=1))[0]
+    if not len(rows): return False
+    return m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2
 photo = None
 for p in (first + rest)[:16]:
-    try:
-        raw = urllib.request.urlopen(urllib.request.Request(p['images'][0], headers=UA), timeout=60).read()
-        im = Image.open(io.BytesIO(raw)).convert('RGB')
-        if min(im.size) < 800: continue
-        im.save(os.path.join(W, 'photo.jpg'), quality=96)
-        if faceblur.faces(cv2.imread(os.path.join(W, 'photo.jpg'))): photo = p; break
-    except Exception as e: log('skip', str(e)[:100])
+    for u in [x for x in p['images'][:4] if str(x).startswith('https://cdn.shescale.in')]:
+        try:
+            raw = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+            im = Image.open(io.BytesIO(raw)).convert('RGB')
+            if min(im.size) < 800: continue
+            im.save(os.path.join(W, 'photo.jpg'), quality=96)
+            fs = faceblur.faces(cv2.imread(os.path.join(W, 'photo.jpg')))
+            if not fs: continue
+            if not full_body(im): log('skip (not full body):', p['name'][:50]); continue
+            photo = p; break
+        except Exception as e: log('skip', str(e)[:100])
+    if photo: break
 if not photo: log('no suitable product photo today - nothing posted'); sys.exit(0)
 name = photo['name']; log('Product:', name)
 low = name.lower()
@@ -74,11 +88,10 @@ env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
 subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.join(W, 'photo.jpg'), os.path.join(W, 'face.jpg'), str(7 + DAY % 5)], check=True, env=env)
 
 # 3) cut her out and stand her in the studio room: full body, centred, feet above the WhatsApp line
-from rembg import remove, new_session
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
-cut = remove(im, session=new_session('isnet-general-use'), post_process_mask=True); cut = cut.crop(cut.getbbox())
+cut = remove(im, session=RS, post_process_mask=True); cut = cut.crop(cut.getbbox())
 room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
-FEET = 1118; th = int(1280 * 0.76); s = th / cut.height; tw = int(cut.width * s)
+FEET = 1112; th = int(1280 * 0.78); s = th / cut.height; tw = int(cut.width * s)
 if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
 cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2; y0 = FEET - th
 shd = Image.new('L', (720, 1280), 0); ImageDraw.Draw(shd).ellipse((x0 + tw * 0.18, FEET - 16, x0 + tw * 0.82, FEET + 14), fill=110)
@@ -87,7 +100,7 @@ room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
 
 # 4) gentle showcase movement with a free image-to-video Space
 prompt = 'fashion showcase in a bright studio: the woman stands naturally, then gently moves one hand outward to present her outfit, turns her body very slightly to show the side of the garment, and ends in a graceful model pose with a soft smile; smooth elegant slow movements, hands never cover the outfit, fixed straight-on camera, the outfit stays exactly the same, sharp focus, high detail'
-neg = 'motion blur, fast movement, turning around, spinning, changing clothes, different outfit, blurry, smeared, distorted face, distorted hands, extra limbs, text, watermark'
+neg = 'motion blur, fast movement, turning around, spinning, changing clothes, different outfit, blurry, smeared, distorted face, distorted hands, extra limbs, mobile phone, selfie, holding phone, text, watermark'
 clip = None
 for space in ['linoyts/wan2-2-i2v-rCM', 'zerogpu-aoti/wan2-2-fp8da-aoti', 'VIDraft/wan2_2-I2V-14B-FAST']:
     try:
@@ -147,7 +160,7 @@ MUS = [m for m in ['mk-wallpaper.mp3', 'mk-life-of-riley.mp3', 'mk-carefree.mp3'
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1700:format=auto,format=yuv420p[v];'
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1768:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15[vo];[4:a]volume=0.13,afade=t=in:d=0.6,afade=t=out:st={total-1.2:.2f}:d=1.2[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
