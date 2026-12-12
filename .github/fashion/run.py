@@ -10,6 +10,7 @@ def log(*a): print(*a, flush=True)
 sh(sys.executable, '-m', 'pip', 'install', '-q', 'rembg', 'onnxruntime', 'numpy<2', 'gradio_client', 'pillow', 'edge-tts')
 subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'opencv-python-headless', 'opencv-python'])
 sh(sys.executable, '-m', 'pip', 'install', '-q', '--force-reinstall', '--no-deps', 'opencv-contrib-python-headless==4.10.0.84')
+from PIL import ImageChops
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 from gradio_client import Client, handle_file
 import edge_tts
@@ -91,11 +92,19 @@ subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.j
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
 cut = remove(im, session=RS, post_process_mask=True); cut = cut.crop(cut.getbbox())
 room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
-FEET = 1112; th = int(1280 * 0.78); s = th / cut.height; tw = int(cut.width * s)
+FEET = 1226; th = int(1280 * 0.78); s = th / cut.height; tw = int(cut.width * s)
 if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
 cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2; y0 = FEET - th
-shd = Image.new('L', (720, 1280), 0); ImageDraw.Draw(shd).ellipse((x0 + tw * 0.18, FEET - 16, x0 + tw * 0.82, FEET + 14), fill=110)
-room.paste((45, 38, 32), (0, 0), shd.filter(ImageFilter.GaussianBlur(14))); room.paste(cut, (x0, y0), cut)
+# grounding: a soft wide floor shadow, a darker contact shadow right under the feet/hem, and a faint shadow cast back-left
+al = np.array(cut.split()[-1]) > 40; band = al[-max(6, th // 30):]; cols = np.where(band.any(axis=0))[0]
+fx0, fx1 = (x0 + cols[0], x0 + cols[-1]) if len(cols) else (x0 + tw * 0.3, x0 + tw * 0.7)
+shd = Image.new('L', (720, 1280), 0); d2 = ImageDraw.Draw(shd)
+d2.ellipse((fx0 - tw * 0.18, FEET - 22, fx1 + tw * 0.18, FEET + 26), fill=95)
+soft = shd.filter(ImageFilter.GaussianBlur(18))
+c2 = Image.new('L', (720, 1280), 0); ImageDraw.Draw(c2).ellipse((fx0 - 6, FEET - 7, fx1 + 6, FEET + 9), fill=170)
+cast = Image.new('L', (720, 1280), 0); ImageDraw.Draw(cast).polygon([(fx0, FEET), (fx1, FEET), (fx1 - tw * 0.55, FEET - 60), (fx0 - tw * 0.75, FEET - 52)], fill=45)
+mask = ImageChops.lighter(ImageChops.lighter(soft, c2.filter(ImageFilter.GaussianBlur(5))), cast.filter(ImageFilter.GaussianBlur(22)))
+room.paste((38, 30, 24), (0, 0), mask); room.paste(cut, (x0, y0), cut)
 room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
 
 # 4) gentle showcase movement with a free image-to-video Space
@@ -160,7 +169,7 @@ MUS = [m for m in ['mk-wallpaper.mp3', 'mk-life-of-riley.mp3', 'mk-carefree.mp3'
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1768:format=auto,format=yuv420p[v];'
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]concat=n=2:v=1:a=0[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15[vo];[4:a]volume=0.13,afade=t=in:d=0.6,afade=t=out:st={total-1.2:.2f}:d=1.2[m];[vo][m]amix=inputs=2:duration=longest:normalize=0[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '12M', '-bufsize', '24M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
