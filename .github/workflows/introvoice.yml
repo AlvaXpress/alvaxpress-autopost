@@ -1,0 +1,20 @@
+# One-off: makes the Hinglish voice-over for the @alvax.in introduction reel (free Microsoft Edge voice, same as the fashion reels).
+# Runs only on the intro-voice branch, posts nothing, commits voice.mp3 + timings back to this branch.
+name: Intro reel voice
+on:
+  push:
+    branches: [intro-voice]
+    paths: ['.github/intro/say.txt']
+permissions:
+  contents: write
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install edge-tts==7.0.2
+      - run: edge-tts --voice hi-IN-SwaraNeural --rate=-4% --pitch=+6Hz -f .github/intro/say.txt --write-media .github/intro/voice.mp3 --write-subtitles .github/intro/voice.srt
+      - run: |
+          git config user.name github-actions && git config user.email github-actions@users.noreply.github.com
+          git add .github/intro && git commit -m "Intro reel voice" && git push
