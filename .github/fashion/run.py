@@ -99,7 +99,7 @@ subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.j
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
 cut = remove(im, session=RS, post_process_mask=True); cut = cut.crop(cut.getbbox())
 room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
-FEET = 1226; th = int(1280 * 0.78); s = th / cut.height; tw = int(cut.width * s)
+FEET = 1205; th = int(1280 * 0.72); s = th / cut.height; tw = int(cut.width * s)
 if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
 cut = cut.resize((tw, th), Image.LANCZOS); x0 = (720 - tw) // 2; y0 = FEET - th
 # grounding: a soft wide floor shadow, a darker contact shadow right under the feet/hem, and a faint shadow cast back-left
