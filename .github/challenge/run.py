@@ -49,6 +49,7 @@ if not DRY and any((x.get('name') or '').startswith(TAG) and x.get('st') in ('po
 used = set(x.get('pid') for x in q if x.get('pid') and (x.get('name') or '').startswith('Challenge Day '))
 
 # 1) today's product: a fixed shuffle of the whole shop, walked one step a day, never repeating a challenge product
+_dbg = []; PREFER_VIDEO = (os.environ.get('PREFER_VIDEO') or '').lower() == 'yes'
 VSEEN = {}  # a video found on 2+ different products is a site-wide clip, not the product's own
 def product(slug):
     t = get(f'{SHOP}/product/{slug}'); p = None
@@ -75,6 +76,8 @@ def product(slug):
     p['videos'] = list(dict.fromkeys(v for v in vids if not re.search(r'logo|banner|hero|background|/bg', v.lower())))[:3]
     for v in p['videos']: VSEEN.setdefault(v, set()).add(slug)
     if p['videos']: log('Videos on page:', p['videos'])
+    elif PREFER_VIDEO and len(VSEEN) == 0 and not _dbg:  # sample runs: show how the page mentions video, once
+        _dbg.append(1); log('video mentions:', [u[max(0, m.start() - 120):m.start() + 160] for m in re.finditer(r'(?i)video', u)][:8])
     return p
 want = (os.environ.get('PRODUCT') or '').lower().replace(' ', '-')
 sm = get(SHOP + '/sitemap.xml')
@@ -232,7 +235,7 @@ HOOKS_EN = [f'Dost, maine ek challenge start kiya hai: 1 saal mein 1 profitable 
             f'Clothing business challenge, Day {N}. Roz ek naya product, poore 1 saal!']
 hk = 0 if N <= 3 else N % len(HOOKS_HI)
 lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
-p_hi = f'आज का प्रोडक्ट है ये {kind_hi}।' + (f' फ़ैब्रिक है {fab_hi}' + (f', और इसमें है {feat[2]}।' if feat else '।') if fab else (f' इसमें है {feat[2]}।' if feat else '')) + (f' कीमत सिर्फ़ {price} रुपये।' if price else '')
+p_hi = f'आज का प्रोडक्ट है ये {kind_hi}।' + (f' फ़ैब्रिक है {fab_hi}' + (f', और इसमें है {feat[1]}।' if feat else '।') if fab else (f' इसमें है {feat[1]}।' if feat else '')) + (f' कीमत सिर्फ़ {price} रुपये।' if price else '')
 p_en = f'Aaj ka product: {kind_en}.' + (f' Fabric: {fab_en}' + (f', with {feat[0]}.' if feat else '.') if fab else (f' {feat[0]}.' if feat else '')) + (f' Price sirf ₹{price}.' if price else '')
 lines_hi.append(p_hi); lines_en.append(p_en)
 if nc >= 2:
