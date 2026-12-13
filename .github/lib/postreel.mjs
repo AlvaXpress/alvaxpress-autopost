@@ -40,8 +40,8 @@ export async function makeAndPost({ script, name, cap, work }) {
     fs.writeFileSync(path.join(proj, 'script.json'), JSON.stringify({ ...script, music: mf + '.mp3' }, null, 1));
     execFileSync('python3', [path.join(KIT, 'scripts/voiceover.py'), proj, ...(process.env.SILENT ? ['--silent'] : [])], { stdio: 'inherit' });
     execFileSync('node', [path.join(KIT, 'scripts/render.mjs'), proj, '--fps', '30'], { stdio: 'inherit' });
-    const LOGO = path.join(ROOT, '.github/fashion/alvax-logo-badge.png'); // AlvaX round badge, small in the top-right corner (desmon, 13 Dec 2026)
-    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-i', LOGO, '-filter_complex', '[1:v]scale=170:170:flags=lanczos[lg];[0:v]unsharp=3:3:0.35[s];[s][lg]overlay=W-w-44:200:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
+    const LOGO = path.join(ROOT, '.github/fashion/alvax-logo-badge.png'); // AlvaX round badge, small at the left edge, beside the phone and clear of the title (desmon, 13 Dec 2026)
+    execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', path.join(proj, 'reel_v1.mp4'), '-i', LOGO, '-filter_complex', '[1:v]scale=150:150:flags=lanczos[lg];[0:v]unsharp=3:3:0.35[s];[s][lg]overlay=30:290:format=auto,format=yuv420p[v]', '-map', '[v]', '-map', '0:a?', '-c:v', 'libx264', '-preset', 'slow', '-profile:v', 'high', '-crf', '17', '-maxrate', '8M', '-bufsize', '16M', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv', '-c:a', 'copy', '-movflags', '+faststart', path.join(proj, 'reel_small.mp4')]);
     const mp4 = fs.readFileSync(path.join(proj, 'reel_small.mp4')); console.log('Video bytes', mp4.length);
     if (mp4.length > 28e6) throw new Error('video too big');
     const fullCap = (cap + '\n\n' + credit + '\n\n' + JOIN).trim();
