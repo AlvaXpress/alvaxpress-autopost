@@ -199,13 +199,29 @@ if not STILL_MODE:
        "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p",
        '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'fwd.mp4'))
     d1 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'fwd.mp4')]).decode())
-    # joined like an edited shoot: clean cuts between takes, each take with its own slow camera move (push in / ease out)
-    NCP = max(3, int(20 / max(1.0, d1)) + 1); ins = []; fc = ''; nf = int(d1 * 30) + 1
+    # edited like a real shoot (desmon, 13 Dec 2026: "not the same position every time"): cuts between different framings,
+    # wide full body, waist-up close shot, a slow tilt down the outfit, the hem and fabric, a side drift; every take starts
+    # at a different moment of the clip, and the order changes every reel. Zooms are made by per-frame Lanczos scaling
+    # (no zoompan pixel jitter) and kept moderate so the picture stays sharp.
+    SHOTS = [  # (zoom from, zoom to, x from, x to, y from, y to) with x/y as 0..1 of the free room around the crop
+        (1.00, 1.06, 0.50, 0.50, 0.92, 0.92),   # wide: full body, slow push in
+        (1.38, 1.44, 0.50, 0.50, 0.16, 0.20),   # close: face and neckline / top of the outfit
+        (1.32, 1.32, 0.50, 0.50, 0.12, 0.80),   # tilt: down the outfit from top to hem
+        (1.10, 1.03, 0.20, 0.80, 0.85, 0.88),   # side drift: full body, camera slides across
+        (1.40, 1.36, 0.50, 0.50, 0.78, 0.70),   # detail: lower half, border and fabric
+        (1.20, 1.14, 0.55, 0.45, 0.45, 0.50),   # mid: knees up, gentle ease out
+    ]
+    order = [0] + random.Random(DAY * 13 + 5).sample(range(1, len(SHOTS)), len(SHOTS) - 1)
+    TL = max(2.0, min(3.2, d1 * 0.75)); NCP = int(22 / TL) + 1; ins = []; fc = ''
     for k in range(NCP):
-        ins += ['-i', os.path.join(W, 'fwd.mp4')]
-        z0, z1 = (1.0, 1.05) if k % 2 == 0 else (1.06, 1.02)
-        fc += f"[{k}:v]zoompan=z='{z0}+({z1 - z0:.3f})*on/{nf}':x='iw/2-(iw/zoom/2)':y='ih*0.88-(ih/zoom*0.88)':d=1:s=1080x1920:fps=30,setsar=1[s{k}];"
-    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,noise=alls=3:allf=t,format=yuv420p[v]'
+        z0, z1, xa, xb, ya, yb = SHOTS[order[k % len(order)]]
+        st0 = ((k * 0.41) % 1.0) * max(0.0, d1 - TL)
+        ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
+        P = f'(t/{TL:.2f})'; E = f'(0.5-0.5*cos(PI*min(1,{P})))'  # eased camera move
+        Z = f'({z0}+({z1 - z0:.3f})*{E})'
+        fc += (f"[{k}:v]setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
+               f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1[s{k}];")
+    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,cas=0.45,noise=alls=2:allf=t,format=yuv420p[v]'
     sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 else:
     # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
@@ -239,14 +255,12 @@ END = 2.8; body = max(8.0, min(ld * 2, vd + 0.6 - END + 1.6)); total = body + EN
 # 7) WhatsApp icon + number at the bottom (inside the safe area, below her feet); end card "Visit alvax.in"
 FD = os.path.join(HERE, 'fonts'); FB = os.path.join(FD, 'Poppins-SemiBold.ttf'); FM = os.path.join(FD, 'Poppins-Medium.ttf'); FS = os.path.join(FD, 'DMSerifDisplay-Italic.ttf')  # Poppins + DM Serif Display (SIL OFL)
 def wa_pill(path):
+    # the real WhatsApp logo (the official glyph, from the Simple Icons set, CC0) in WhatsApp green, then the number
     img = Image.new('RGBA', (1080, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(img); ft = ImageFont.truetype(FB, 50)
-    t2 = d.textlength(WA, font=ft); x1 = int((1080 - t2 - 120) / 2)
-    d.rounded_rectangle((x1, 15, x1 + int(t2) + 120, 115), radius=50, fill=(255, 255, 255, 238))
-    d.ellipse((x1 + 16, 27, x1 + 92, 103), fill=(37, 211, 102, 255))
-    # simple phone-in-bubble icon
-    d.ellipse((x1 + 30, 41, x1 + 78, 89), outline='white', width=6); d.polygon([(x1 + 30, 92), (x1 + 38, 78), (x1 + 46, 86)], fill='white')
-    d.arc((x1 + 42, 52, x1 + 66, 78), 200, 340, fill='white', width=6)
-    d.text((x1 + 106, 65), WA, font=ft, fill=(20, 20, 20, 255), anchor='lm'); img.save(path)
+    t2 = d.textlength(WA, font=ft); x1 = int((1080 - t2 - 124) / 2)
+    d.rounded_rectangle((x1, 15, x1 + int(t2) + 124, 115), radius=50, fill=(255, 255, 255, 242))
+    ic = Image.open(os.path.join(HERE, 'whatsapp-logo.png')).convert('RGBA').resize((74, 74), Image.LANCZOS); img.alpha_composite(ic, (x1 + 20, 28))
+    d.text((x1 + 108, 65), WA, font=ft, fill=(20, 20, 20, 255), anchor='lm'); img.save(path)
 wa_pill(os.path.join(W, 'wa.png'))
 # AlvaX logo (desmon, 13 Dec 2026): the round badge as a small corner mark through the reel (top right, below Instagram's
 # camera icon and clear of her head), and the full logo big on the end card
@@ -273,7 +287,7 @@ sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'lo
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-filter_complex',
    f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
-   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '7M', '-bufsize', '14M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '15', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 log('Reel', f'{total:.1f}s')
 # the store takes at most 40 upload pieces (about 20 MB): squeeze a little more if needed
