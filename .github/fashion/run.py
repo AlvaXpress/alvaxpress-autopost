@@ -1,7 +1,7 @@
 # Daily AlvaXpress fashion reel (owner-approved style, 12 Dec 2026):
 # the AlvaXpress woman model (AI face, a person who does not exist) wears a REAL store product in our studio room,
 # gentle showcase movement, AI-upscaled full HD 9:16, sweet Hindi voice ending with "visit alvax.in",
-# WhatsApp icon + number at the bottom, a "Shop with us alvax.in" end card. New product, hook, caption and keywords every day.
+# WhatsApp icon + number at the bottom, the AlvaX logo badge in the top corner, a "Shop with us alvax.in" end card with the full logo. New product, hook, caption and keywords every day.
 # DRY=yes makes the video only (posts nothing). If the free AI video tool is out of credit, it exits without posting,
 # so the normal 6 PM product reel goes out instead.
 import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, datetime, html
@@ -248,19 +248,30 @@ def wa_pill(path):
     d.arc((x1 + 42, 52, x1 + 66, 78), 200, 340, fill='white', width=6)
     d.text((x1 + 106, 65), WA, font=ft, fill=(20, 20, 20, 255), anchor='lm'); img.save(path)
 wa_pill(os.path.join(W, 'wa.png'))
+# AlvaX logo (desmon, 13 Dec 2026): the round badge as a small corner mark through the reel (top right, below Instagram's
+# camera icon and clear of her head), and the full logo big on the end card
+def logo_mark(path, size=184):
+    b = Image.open(os.path.join(HERE, 'alvax-logo-badge.png')).convert('RGBA').resize((size, size), Image.LANCZOS)
+    pad = 24; img = Image.new('RGBA', (size + 2 * pad, size + 2 * pad), (0, 0, 0, 0))
+    sh_ = Image.new('L', img.size, 0); ImageDraw.Draw(sh_).ellipse((pad, pad + 6, pad + size, pad + size + 6), fill=110)
+    img.paste((0, 0, 0, 255), (0, 0), sh_.filter(ImageFilter.GaussianBlur(9))); img.alpha_composite(b, (pad, pad)); img.save(path)
+    return pad
+LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 184 - 40 - LPAD, 200 - LPAD
 end = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
-d.text((540, 830), 'Shop with us', font=ImageFont.truetype(FS, 112), fill='white', anchor='mm')
-d.text((540, 965), 'alvax.in', font=ImageFont.truetype(FB, 150), fill=(255, 214, 120), anchor='mm')
-d.line((380, 1075, 700, 1075), fill=(255, 214, 120), width=4)
-d.text((540, 1140), 'New styles every day', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
+lg = Image.open(os.path.join(HERE, 'alvax-logo-clean.png')).convert('RGBA'); lg = lg.resize((560, round(lg.height * 560 / lg.width)), Image.LANCZOS)
+end.paste(lg, ((1080 - lg.width) // 2, 250), lg)
+d.text((540, 930), 'Shop with us', font=ImageFont.truetype(FS, 112), fill='white', anchor='mm')
+d.text((540, 1065), 'alvax.in', font=ImageFont.truetype(FB, 150), fill=(255, 214, 120), anchor='mm')
+d.line((380, 1175, 700, 1175), fill=(255, 214, 120), width=4)
+d.text((540, 1240), 'New styles every day', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
 MUS = [m for m in ['mk-wallpaper.mp3', 'summer-madness.mp3', 'mk-life-of-riley.mp3', 'journey.mp3', 'mk-carefree.mp3', 'eastbound.mp3', 'happy-avanti.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
-   '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
+   '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-filter_complex',
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '15', '-maxrate', '7M', '-bufsize', '14M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
