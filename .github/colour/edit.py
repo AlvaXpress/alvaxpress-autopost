@@ -44,6 +44,27 @@ def zoom_blur(im, k):  # radial zoom blur of strength k (0..1)
         acc = r if acc is None else Image.blend(acc, r, 1 / (i + 1))
     return acc
 
+def glitch(im, k, seed):  # RGB split + sliced offsets (reference 8)
+    if k < 0.03: return im
+    import random as _r
+    rr = _r.Random(seed); r, g, b = im.split(); o = int(26 * k)
+    r = ImageChops.offset(r, o, 0); b = ImageChops.offset(b, -o, 0); out = Image.merge('RGB', (r, g, b))
+    for _ in range(int(3 + 6 * k)):
+        y = rr.randrange(0, SH - 60); h = rr.randrange(20, 140); dx = rr.randint(-int(90 * k), int(90 * k))
+        band = out.crop((0, y, SW, min(SH, y + h))); out.paste(ImageChops.offset(band, dx, 0), (0, y))
+    return out
+
+def cut_fx(im, kind, k, seed, phase=0.5):
+    if kind == 'glitch': return glitch(im, k, seed)
+    if kind == 'leak': return light_leak(im, k, phase)
+    return zoom_blur(im, k)
+
+def card(im, w, h, angle=0, border=10):  # white-framed photo card with a soft shadow, optionally tilted (reference 11)
+    c = Image.new('RGBA', (w + 2 * border, h + 2 * border), (255, 255, 255, 255)); c.paste(cover(im, w, h, 0.2), (border, border))
+    if angle: c = c.rotate(angle, resample=Image.BICUBIC, expand=True)
+    sh = Image.new('RGBA', (c.width + 40, c.height + 40), (0, 0, 0, 0)); a = c.split()[-1].point(lambda v: 90 if v else 0)
+    sh.paste((0, 0, 0, 255), (20, 28), a); sh = sh.filter(ImageFilter.GaussianBlur(10)); sh.alpha_composite(c, (20, 20)); return sh
+
 _LEAK = {}
 def light_leak(im, a, phase):
     # warm orange/red light sweeping across (screen blend)
@@ -56,11 +77,13 @@ def light_leak(im, a, phase):
     g = _LEAK['g'].transform((SW, SH), Image.AFFINE, (1, 0, int((phase - 0.5) * SW * 0.9), 0, 1, 0))
     return Image.blend(im, ImageChops.screen(im, g), min(1, a))
 
-def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0):
+def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0, look='grid', cut='zoom', words=('NEW', 'COLOURS', 'JUST', 'DROPPED')):
     FB, FM, FS, FSR = fonts  # Poppins SemiBold, Poppins Medium, DM Serif italic, DM Serif regular
     N = len(photos)
     full = [cover(p, int(SW * 1.12), int(SH * 1.12)) for p in photos]  # 12% spare for the push-in
     tiles = [cover(p, 360, 640) for p in photos]
+    cards = [card(p, 330, 560, a) for p, a in zip(photos * 3, [-7, 6, -3, 8, -9, 4][:max(5, N)])]
+    gray = [Image.merge('RGB', [f_.convert('L')] * 3) for f_ in full[:1]]
     fT = ImageFont.truetype(FB, 92); fT2 = ImageFont.truetype(FM, 40); fBig = ImageFont.truetype(FSR, 190); fSm = ImageFont.truetype(FM, 34)
     fNum = ImageFont.truetype(FB, 150); fChip = ImageFont.truetype(FB, 60); fChip2 = ImageFont.truetype(FM, 38)
     A, B, C1 = 2.6, 2.4, 0.75
@@ -76,7 +99,40 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     head = f'{kind.upper()} EDIT'; colour_line = f'{N} COLOURS'
     for f in range(nf):
         t = f / FPS
-        if t < A:  # A) tiles pop in on black around the typed line
+        if t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
+            fr = push(full[0], t, A); d = ImageDraw.Draw(fr); w0 = kind.split()[0].upper()
+            typed(d, (SW // 2, 860), w0, ImageFont.truetype(FSR, 230 if len(w0) < 7 else 180), int(max(0, t - 0.2) * 12), anchor='mm', stroke=3)
+            if t > 1.1: typed(d, (SW // 2, 1020), f'IN {N} COLOURS', ImageFont.truetype(FB, 54), int((t - 1.1) * 30), anchor='mm', colourful=False, fill='white', stroke=3, spacing=6)
+            if t > A - 0.25: fr = zoom_blur(fr, (t - (A - 0.25)) / 0.25)
+        elif t < A and look == 'kinetic':  # A) reference 3/12: words land one by one, a light flash on each
+            fr = Image.blend(push(full[0], t, A), Image.new('RGB', (SW, SH), 0), 0.35); d = ImageDraw.Draw(fr); n_ = min(len(words), int(t / 0.5) + 1)
+            for j in range(n_):
+                big = j % 2 == 1; ft_ = ImageFont.truetype(FSR if big else FB, 170 if big else 70)
+                d.text((SW // 2 + (-170 if j == 2 else 170 if j == 0 else 0), 700 + j * 130 - (0 if j < 2 else 40)), words[j], font=ft_, fill=PAL[j % len(PAL)], stroke_width=3, stroke_fill=(0, 0, 0), anchor='mm')
+            v_ = t - (n_ - 1) * 0.5
+            if v_ < 0.18: fr = light_leak(fr, 1 - v_ / 0.18, 0.3 + 0.2 * n_)
+        elif t < A and look == 'bw':  # A) reference 11: black-and-white, framed cards pop in, then the colour comes in
+            base = push(full[0], t, A); g_ = push(gray[0].resize(full[0].size), t, A); m_ = ease((t - 1.1) / 0.6)
+            fr = Image.blend(g_, base, m_).convert('RGBA')
+            for j in range(min(2, N - 1)):
+                tt = (t - 0.3 - j * 0.3) / 0.35
+                if tt > 0 and t < 1.9:
+                    c_ = cards[j + 1].resize((max(1, int(cards[j + 1].width * 0.8 * back(tt))), max(1, int(cards[j + 1].height * 0.8 * back(tt)))), Image.BILINEAR)
+                    fr.alpha_composite(c_, (60 + j * 600 if j == 0 else SW - c_.width - 60, 620))
+            fr = fr.convert('RGB'); d = ImageDraw.Draw(fr)
+            typed(d, (SW // 2, 470), 'NEW IN', ImageFont.truetype(FSR, 150), int(max(0, t - 0.1) * 14), anchor='mm', stroke=3)
+            if t > A - 0.25: fr = cut_fx(fr, cut, (t - (A - 0.25)) / 0.25, f)
+        elif t < A and look == 'collage':  # A) reference 11: tilted photo cards fly in on a light studio wall
+            fr = Image.new('RGBA', (SW, SH), (236, 234, 232, 255)); spots = [(40, 260), (560, 200), (300, 640), (20, 1000), (600, 980), (320, 1180)]
+            for j, (x, y) in enumerate(spots):
+                tt = (t - 0.1 - j * 0.22) / 0.35
+                if tt <= 0: continue
+                s_ = back(tt); c_ = cards[j % len(cards)]; c_ = c_.resize((max(1, int(c_.width * s_)), max(1, int(c_.height * s_))), Image.BILINEAR)
+                fr.alpha_composite(c_, (x + (cards[0].width - c_.width) // 2, y + (cards[0].height - c_.height) // 2))
+            fr = fr.convert('RGB'); d = ImageDraw.Draw(fr)
+            typed(d, (SW // 2, 140), 'NEW COLLECTION', ImageFont.truetype(FB, 84), int(max(0, t - 0.2) * 24), anchor='mm', stroke=4)
+            if t > A - 0.25: fr = cut_fx(fr, cut, (t - (A - 0.25)) / 0.25, f)
+        elif t < A:  # A) reference 7: tiles pop in on black around the typed line
             fr = Image.new('RGB', (SW, SH), (8, 8, 10)); slots = [(0, 0), (360, 0), (720, 0), (0, 1280), (360, 1280), (720, 1280)]
             for i, (x, y) in enumerate(slots):
                 tt = (t - 0.15 - i * 0.18) / 0.35
@@ -89,7 +145,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
             if t > A - 0.25: fr = zoom_blur(fr, (t - (A - 0.25)) / 0.25)
         elif t < A + B:  # B) magazine title on colour 1
             u = t - A; fr = push(full[0], u, B)
-            if u < 0.25: fr = zoom_blur(fr, 1 - u / 0.25)
+            if u < 0.25: fr = cut_fx(fr, cut, 1 - u / 0.25, f, 1 - u / 0.25)
             fr = Image.blend(fr, Image.new('RGB', fr.size, (0, 0, 0)), 0.22); fr = fr.convert('RGBA'); ov = Image.new('RGBA', fr.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
             typed(d, (SW // 2, 700), head, fSm, int(max(0, u - 0.1) * 40), anchor='mm', colourful=False, fill=(255, 236, 200), stroke=0, spacing=6)
             word = kind.split()[0].upper(); typed(d, (SW // 2, 840), word, fBig, int(max(0, u - 0.35) * 16), anchor='mm', stroke=2)
@@ -109,8 +165,8 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
             if u < 0.2: fr = light_leak(fr, 1 - u / 0.2, 1)
         elif t < A + B + C + D:  # D) each colour full screen, zoom-blur cuts, chip pops in
             u = t - A - B - C; i = min(N - 1, int(u / per)); v = u - i * per; fr = push(full[i], v, per)
-            if v < 0.2: fr = zoom_blur(fr, 1 - v / 0.2)
-            if v > per - 0.15 and i < N - 1: fr = zoom_blur(fr, (v - (per - 0.15)) / 0.15)
+            if v < 0.2: fr = cut_fx(fr, cut, 1 - v / 0.2, f, 1 - v / 0.2)
+            if v > per - 0.15 and i < N - 1: fr = cut_fx(fr, cut, (v - (per - 0.15)) / 0.15, f, (v - (per - 0.15)) / 0.15)
             if i == N - 1 and v > per - 0.35: fr = light_leak(fr, (v - (per - 0.35)) / 0.35, (v - (per - 0.35)) / 0.35)
             fr = fr.convert('RGBA'); ov = Image.new('RGBA', fr.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
             s = back((v - 0.12) / 0.3)

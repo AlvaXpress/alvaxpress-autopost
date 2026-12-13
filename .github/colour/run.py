@@ -36,6 +36,8 @@ def adm(body):
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
+if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 3 * 3600e3 for x in q):
+    log('Colour reel already posted for this slot - nothing to do.'); sys.exit(0)
 recent = set(x.get('pid') for x in q[-60:] if x.get('pid') and (x.get('name') or '').startswith('Colours: '))
 
 # 1) a product with 3+ colours (from the shop's own variant list), not shown in a colour reel recently
@@ -84,7 +86,7 @@ P = None; picks = []
 for slug in slugs[:400]:
     try: p = product(slug)
     except Exception as e: log('skip', slug, str(e)[:80]); continue
-    if not p or len(p['colors']) < 3 or len(p['images']) < 3: continue
+    if not p or len(p['colors']) < 2 or len(p['images']) < 2: continue
     log('Candidate:', p['name'], '|', ', '.join(p['colors']), '|', len(p['images']), 'photos')
     cands = []
     for i, u in enumerate([x for x in p['images'][:20] if str(x).startswith('https://')]):
@@ -106,9 +108,9 @@ for slug in slugs[:400]:
         if d > 38 or ci in used_c or nm in used_n: continue
         used_c.add(ci); used_n.add(nm); got.append((nm, p['colors'][nm], cands[ci], round(d, 1)))
     log('Matched:', [(g[0], g[3], os.path.basename(g[2][0])) for g in got])
-    if len(got) >= 3:
+    if len(got) >= 2:
         order = list(p['colors']); got.sort(key=lambda g: order.index(g[0])); P, picks = p, got[:6]; break
-if not P: log('no product with 3+ matching colour photos - nothing posted'); sys.exit(0)
+if not P: log('no product with 2+ matching colour photos - nothing posted'); sys.exit(0)
 name = P['name']; low = name.lower(); N = len(picks)
 kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
 log('Product:', name, '| colours:', [g[0] for g in picks])
@@ -121,7 +123,7 @@ for k, (nm, hx, c, d) in enumerate(picks):
     r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), c[0], dst, '9'], env=env)
     if r.returncode != 0 or not os.path.exists(dst): log('face repaint failed - colour dropped:', nm); continue
     shots.append((nm, hx, dst))
-if len(shots) < 3: log('fewer than 3 colours left - nothing posted'); sys.exit(0)
+if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
 # 3) HD frames: Real-ESRGAN (free, BSD-3, CPU) when the photo is small; photo fitted to the width, blurred copy behind
@@ -246,6 +248,13 @@ end.save(os.path.join(W, 'end.png'))
 STYLE = (os.environ.get('STYLE') or 'edit').lower()
 if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn frame by frame in edit.py
     sys.path.insert(0, HERE); import edit
+    # a different look every day, rotating through desmon's 12 references (intro x cut style)
+    LOOKS = ['grid', 'bigword', 'kinetic', 'bw', 'collage']; CUTS = ['zoom', 'glitch', 'leak']
+    LOOK = os.environ.get('LOOK') or LOOKS[DAY % len(LOOKS)]; CUT = os.environ.get('CUT') or CUTS[(DAY // len(LOOKS) + DAY) % len(CUTS)]
+    # voice over on 2 reels a week (Wed + Sun India), music only on the other days, like the references (desmon, 13 Dec 2026)
+    WDAY = time.gmtime(time.time() + 19800).tm_wday
+    VOICE = (os.environ.get('VOICE') or ('yes' if WDAY in (2, 6) else 'no')).lower() == 'yes'
+    log('Look', LOOK, '| cuts', CUT, '| voice', VOICE)
     ph = []
     for k, (nm, hx, src) in enumerate(shots):
         im = Image.open(src).convert('RGB')
@@ -253,12 +262,13 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
         ph.append(im)
     T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
-                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0)
+                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT)
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
-    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'edit.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
-       f'[1:a]adelay=2700|2700,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
+    AF = (f'[1:a]adelay=2700|2700,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]' if VOICE else
+          f'[2:a]volume=0.9,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5,alimiter=limit=0.95[a]')
+    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'edit.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex', AF,
        '-map', '0:v', '-map', '[a]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-pix_fmt', 'yuv420p',
        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
     if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:

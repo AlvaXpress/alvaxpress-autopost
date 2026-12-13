@@ -40,6 +40,8 @@ def adm(body):
 WD = datetime.datetime.utcfromtimestamp(time.time() + 19800).weekday()
 if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and ((SLOTN == 1 and WD in (1, 4)) or (SLOTN == 2 and WD in (2, 6))):
     log('This slot belongs to the GSM tip / shop guide reel today (3 reels a day max) - nothing to do.'); sys.exit(0)
+if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and SLOTN == 1:
+    log('3:30 pm India slot belongs to the colour reel (colourreel.yml) - nothing to do.'); sys.exit(0)
 # 0) once per slot (9 am, 1 pm, 6 pm India)
 q = []
 if PW:

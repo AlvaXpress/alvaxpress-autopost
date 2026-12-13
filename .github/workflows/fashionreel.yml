@@ -1,4 +1,4 @@
-# Studio fashion reel 3 times a day (11:30 am, 3:30 pm, 8:30 pm India: best times from the Dec audit): brand AI model wearing a real store product (women's).
+# Studio fashion reel 3 times a day (11:30 am, 3:30 pm, 8:30 pm India: best times from the Dec audit; since 13 Dec the 3:30 pm slot is the colour reel, colourreel.yml): brand AI model wearing a real store product (women's).
 # The voice reel (voicereel.yml) runs about an hour after each slot only as a backup. Tue/Fri 3:30 pm = GSM tip, Wed/Sun 8:30 pm = shop guide.
 # dry=yes renders only and pushes the preview to the fashion-preview branch; posts nothing.
 name: Fashion reel
