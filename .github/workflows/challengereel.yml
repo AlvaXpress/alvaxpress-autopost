@@ -3,6 +3,9 @@
 # NO schedule yet: desmon approves the sample first. dry=yes renders only and pushes the preview to branch challenge-preview.
 name: Challenge reel
 on:
+  push:  # preview only: a push to the work branch renders the Day 1 sample (never posts)
+    branches: [challenge-reel]
+    paths: ['.github/challenge/**', '.github/workflows/challengereel.yml']
   workflow_dispatch:
     inputs:
       dry:
@@ -42,16 +45,16 @@ jobs:
       - name: Make reel
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
-          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
-          DAYNO: ${{ github.event.inputs.day }}
+          DRY: ${{ github.event_name == 'push' && 'yes' || github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
+          DAYNO: ${{ github.event_name == 'push' && '1' || github.event.inputs.day }}
           PRODUCT: ${{ github.event.inputs.product }}
           SEED: ${{ github.event.inputs.seed }}
           VOICE_NAME: ${{ github.event.inputs.voice_name }}
-          PREFER_VIDEO: ${{ github.event.inputs.prefer_video }}
+          PREFER_VIDEO: ${{ github.event_name == 'push' && 'yes' || github.event.inputs.prefer_video }}
           CHALLENGE_START: "2026-12-14"
         run: python .github/challenge/run.py
       - name: Save preview
-        if: always() && github.event.inputs.dry == 'yes'
+        if: always() && (github.event_name == 'push' || github.event.inputs.dry == 'yes')
         run: |
           ls -la out || exit 0
           cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
