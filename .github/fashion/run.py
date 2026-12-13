@@ -124,7 +124,7 @@ def esr(bgr, out_w):
             sh(sys.executable, '-m', 'pip', 'install', '-q', 'setuptools', 'basicsr', 'realesrgan', 'numpy<2')
             import setuptools, importlib.util  # noqa
             dp = os.path.join(os.path.dirname(importlib.util.find_spec('basicsr').origin), 'data', 'degradations.py')
-            open(dp, 'w').write(open(dp).read().replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'))
+            src_ = open(dp).read(); open(dp, 'w').write(src_.replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'))
             import torch; torch.set_num_threads(os.cpu_count() or 4)
             from realesrgan import RealESRGANer
             from realesrgan.archs.srvgg_arch import SRVGGNetCompact
