@@ -1,4 +1,4 @@
-# Manual, read only: which Instagram account is the store connected to? Posts nothing.
+# Manual, read only: which Instagram account is the store connected to, and did the last reels reach Facebook? Posts nothing.
 name: Instagram connection check
 on:
   workflow_dispatch:
@@ -11,4 +11,8 @@ jobs:
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
-          curl -sS -m 60 -X POST https://alvaxpress.store/api/admin -H 'content-type: application/json' -H "x-admin-password: $ADMIN_PASSWORD" -H 'x-job: github' -H 'user-agent: Mozilla/5.0' -d '{"action":"socialCheck"}'; echo
+          H=(-H 'content-type: application/json' -H "x-admin-password: $ADMIN_PASSWORD" -H 'x-job: github' -H 'user-agent: Mozilla/5.0')
+          curl -sS -m 60 -X POST https://alvaxpress.store/api/admin "${H[@]}" -d '{"action":"socialCheck"}'; echo
+          echo "Last 6 reels (Instagram status, Facebook result):"
+          curl -sS -m 60 -X POST https://alvaxpress.store/api/admin "${H[@]}" -d '{"action":"socialGet"}' \
+            | jq -r '[.q[] | select(.kind=="reel")] | .[-6:][] | [(.at/1000|todate), .st, .name, ("fb=" + (.fb|tostring)), ("fbErr=" + (.fbErr // ""))] | @tsv'
