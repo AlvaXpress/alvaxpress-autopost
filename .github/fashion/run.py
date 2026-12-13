@@ -169,7 +169,11 @@ room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
 # the same scene at 2x (1440x2560) for the close-up and fabric shots: the room is AI-upscaled and the model is pasted
 # from the full-resolution product photo, so these shots are truly sharp
 roomH = Image.fromarray(cv2.cvtColor(esr(cv2.imread(os.path.join(HERE, 'room.png')), 1440), cv2.COLOR_BGR2RGB)).resize((1440, 2560), Image.LANCZOS)
-roomH.paste((38, 30, 24), (0, 0), mask.resize((1440, 2560), Image.LANCZOS)); cH = cutF.resize((tw * 2, th * 2), Image.LANCZOS)
+roomH.paste((38, 30, 24), (0, 0), mask.resize((1440, 2560), Image.LANCZOS)); cH = cutF
+if cutF.width < tw * 2:  # small product photo: AI-upscale the model too, so she is as sharp as the room
+    up = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(cutF.convert('RGB')), cv2.COLOR_RGB2BGR), tw * 2), cv2.COLOR_BGR2RGB))
+    cH = up.resize((tw * 2, th * 2), Image.LANCZOS); cH.putalpha(cutF.split()[-1].resize((tw * 2, th * 2), Image.LANCZOS))
+cH = cH.resize((tw * 2, th * 2), Image.LANCZOS)
 roomH.paste(cH, (x0 * 2, y0 * 2), cH); roomH.save(os.path.join(W, 'still_hd.png')); log('HD still', cutF.size)
 
 # 4) gentle showcase movement with a free image-to-video Space
@@ -232,41 +236,36 @@ if not STILL_MODE:
        "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1440:2560:flags=lanczos,eq=contrast=1.03:saturation=1.05,format=yuv420p",
        '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'fwd.mp4'))
     d1 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'fwd.mp4')]).decode())
-    # edited like a real shoot (desmon, 13 Dec 2026: "not the same position every time"): cuts between different framings,
-    # wide full body, waist-up close shot, a slow tilt down the outfit, the hem and fabric, a side drift; every take starts
-    # at a different moment of the clip, and the order changes every reel. Zooms are made by per-frame Lanczos scaling
-    # (no zoompan pixel jitter) and kept moderate so the picture stays sharp.
-    SHOTS = [  # (zoom from, zoom to, x from, x to, y from, y to) with x/y as 0..1 of the free room around the crop
-        (1.00, 1.06, 0.50, 0.50, 0.92, 0.92),   # wide: full body, slow push in
-        (1.38, 1.44, 0.50, 0.50, 0.16, 0.20),   # close: face and neckline / top of the outfit
-        (1.32, 1.32, 0.50, 0.50, 0.12, 0.80),   # tilt: down the outfit from top to hem
-        (1.10, 1.03, 0.20, 0.80, 0.85, 0.88),   # side drift: full body, camera slides across
-        (1.40, 1.36, 0.50, 0.50, 0.78, 0.70),   # detail: lower half, border and fabric
-        (1.20, 1.14, 0.55, 0.45, 0.45, 0.50),   # mid: knees up, gentle ease out
-    ]
-    order = [0] + random.Random(DAY * 13 + 5).sample(range(1, len(SHOTS)), len(SHOTS) - 1)
-    TL = max(2.0, min(3.2, d1 * 0.75)); NCP = int(22 / TL) + 1; ins = []; fc = ''
-    for k in range(NCP):
-        z0, z1, xa, xb, ya, yb = SHOTS[order[k % len(order)]]
-        st0 = ((k * 0.41) % 1.0) * max(0.0, d1 - TL)
-        sid = order[k % len(order)]
-        if sid in (2, 4) or (sid == 1 and k % 2):  # tilt, fabric detail and every other close-up: from the sharp HD photo
-            ins += ['-loop', '1', '-framerate', '30', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'still_hd.png')]
-        else:
-            ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
-        P = f'(t/{TL:.2f})'; E = f'(0.5-0.5*cos(PI*min(1,{P})))'  # eased camera move
-        Z = f'({z0}+({z1 - z0:.3f})*{E})'
-        fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,format=yuv420p,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
-               f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1[s{k}];")
-    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,cas=0.5,format=yuv420p[v]'
-    sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 else:
-    # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
-    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
-    shutil.copy(os.path.join(W, 'still_hd.png'), os.path.join(W, 'still2x.png'))
-    sh('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-i', os.path.join(W, 'still2x.png'), '-filter_complex',
-       "[0:v]scale=2160:3840:flags=lanczos,zoompan=z='1+0.0002*on':x='iw/2-(iw/zoom/2)':y='ih*0.9-(ih/zoom*0.9)':d=600:s=1080x1920:fps=30,unsharp=5:5:0.45:3:3:0.2,format=yuv420p[v]",
-       '-map', '[v]', '-t', '20', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
+    d1 = 3.0  # no AI clip today: every shot comes from the sharp HD studio photo, with the same varied camera work
+# edited like a real shoot (desmon, 13 Dec 2026: "not the same position every time"): cuts between different framings,
+# wide full body, waist-up close shot, a slow tilt down the outfit, the hem and fabric, a side drift; every take starts
+# at a different moment of the clip, and the order changes every reel. Zooms are made by per-frame Lanczos scaling
+# (no zoompan pixel jitter) and kept moderate so the picture stays sharp.
+SHOTS = [  # (zoom from, zoom to, x from, x to, y from, y to) with x/y as 0..1 of the free room around the crop
+    (1.00, 1.06, 0.50, 0.50, 0.92, 0.92),   # wide: full body, slow push in
+    (1.38, 1.44, 0.50, 0.50, 0.16, 0.20),   # close: face and neckline / top of the outfit
+    (1.32, 1.32, 0.50, 0.50, 0.12, 0.80),   # tilt: down the outfit from top to hem
+    (1.10, 1.03, 0.20, 0.80, 0.85, 0.88),   # side drift: full body, camera slides across
+    (1.40, 1.36, 0.50, 0.50, 0.78, 0.70),   # detail: lower half, border and fabric
+    (1.20, 1.14, 0.55, 0.45, 0.45, 0.50),   # mid: knees up, gentle ease out
+]
+order = [0] + random.Random(DAY * 13 + 5).sample(range(1, len(SHOTS)), len(SHOTS) - 1)
+TL = max(2.0, min(3.2, d1 * 0.75)); NCP = int(22 / TL) + 1; ins = []; fc = ''
+for k in range(NCP):
+    z0, z1, xa, xb, ya, yb = SHOTS[order[k % len(order)]]
+    st0 = ((k * 0.41) % 1.0) * max(0.0, d1 - TL)
+    sid = order[k % len(order)]
+    if sid in (2, 4) or (sid == 1 and k % 2):  # tilt, fabric detail and every other close-up: from the sharp HD photo
+        ins += ['-loop', '1', '-framerate', '30', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'still_hd.png')]
+    else:
+        ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
+    P = f'(t/{TL:.2f})'; E = f'(0.5-0.5*cos(PI*min(1,{P})))'  # eased camera move
+    Z = f'({z0}+({z1 - z0:.3f})*{E})'
+    fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,format=yuv420p,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
+           f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1[s{k}];")
+fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,cas=0.5,format=yuv420p[v]'
+sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 
 # 6) words: a new hook, voice line, caption and keywords every day
