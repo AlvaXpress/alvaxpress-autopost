@@ -199,7 +199,7 @@ def logo_mark(path, size=184):
     img.paste((0, 0, 0, 255), (0, 0), sh_.filter(ImageFilter.GaussianBlur(9))); img.alpha_composite(b, (pad, pad)); img.save(path); return pad
 LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 184 - 40 - LPAD, 200 - LPAD
 # the "pick one" grid: every colour side by side with its number
-cols_ = 2 if N <= 4 else 3; rows_ = (N + cols_ - 1) // cols_; tw_, th_ = 1080 // cols_, 1400 // rows_
+cols_ = 2 if N <= 4 else 3; rows_ = (N + cols_ - 1) // cols_; tw_, th_ = 1080 // cols_, 1160 // rows_  # tiles end above the WhatsApp pill
 grid = Image.new('RGB', (1080, 1920), (24, 18, 22)); gd = ImageDraw.Draw(grid)
 gd.text((540, 300), 'Which colour is yours?', font=ImageFont.truetype(FS, 84), fill='white', anchor='mm')
 gd.text((540, 395), f'Comment 1 to {N}', font=ImageFont.truetype(FB, 54), fill=(255, 214, 120), anchor='mm')
