@@ -16,6 +16,9 @@ on:
       music:
         description: "Music file name (blank = today's track)"
         default: ""
+      style:
+        description: "edit = CapCut-style cuts (grid pop-in, title, 1-2-3 line-up), classic = first sample style"
+        default: "edit"
   push:
     branches: [colour-reel]
     paths: [.github/colour/**, .github/workflows/colourreel.yml]
@@ -42,6 +45,7 @@ jobs:
           PRODUCT: ${{ github.event.inputs.product }}
           SEED: ${{ github.event.inputs.seed }}
           MUSIC: ${{ github.event.inputs.music }}
+          STYLE: ${{ github.event.inputs.style || 'edit' }}
         run: python .github/colour/run.py
       - name: Save preview
         if: always() && (github.event_name == 'push' || github.event.inputs.dry == 'yes')

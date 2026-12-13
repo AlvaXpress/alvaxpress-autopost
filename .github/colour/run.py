@@ -243,57 +243,81 @@ d.text((540, 1240), f'{N} colours available', font=ImageFont.truetype(FM, 50), f
 d.text((540, 1340), 'Follow @alvax.in', font=ImageFont.truetype(FB, 58), fill=(255, 214, 120), anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 
-# 5) timing: the first colour holds while the hook is read, then quick cuts through the colours, the grid, the end card;
-# stretched a little if the voice is longer
-GRID, END, XF = 2.6, 2.8, 0.3
-first = 3.0; each = max(1.5, min(2.4, (vd + 0.8 - first - GRID - END + XF * (N + 1)) / max(1, N - 1)))
-durs = [first] + [each] * (N - 1) + [GRID, END]
-total0 = sum(durs) + 1
-ins, fc = [], ''
-MOVES = [(1.00, 1.07, 0.5, 0.5, 0.30, 0.38), (1.08, 1.00, 0.5, 0.5, 0.45, 0.35), (1.05, 1.05, 0.40, 0.60, 0.40, 0.40), (1.04, 1.10, 0.5, 0.5, 0.55, 0.45)]
-for k in range(N):
-    T = durs[k]; ins += ['-loop', '1', '-framerate', '30', '-t', f'{T:.2f}', '-i', os.path.join(W, f'hd{k}.jpg')]
-    z0, z1, xa, xb, ya, yb = MOVES[(k + DAY) % len(MOVES)]
-    E = f'(0.5-0.5*cos(PI*min(1,t/{T:.2f})))'; Z = f'({z0}+({z1 - z0:.3f})*{E})'
-    fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
-           f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1,format=yuv420p[p{k}];")
-ins += ['-loop', '1', '-framerate', '30', '-t', f'{GRID:.2f}', '-i', os.path.join(W, 'grid.png'), '-loop', '1', '-framerate', '30', '-t', f'{END:.2f}', '-i', os.path.join(W, 'end.png')]
-fc += f'[{N}:v]fps=30,setsar=1,format=yuv420p[p{N}];[{N + 1}:v]fps=30,setsar=1,format=yuv420p[p{N + 1}];'
-# overlays per colour shot: label chip (pops in), corner logo; hook over the first shot
-o = N + 2; lab_in = []
-for k in range(N): ins += ['-loop', '1', '-t', f'{durs[k]:.2f}', '-i', os.path.join(W, f'lab{k}.png')]; lab_in.append(o + k)
-o += N; ins += ['-framerate', '30', '-i', os.path.join(W, 'hook', 'h_%03d.png'), '-loop', '1', '-t', f'{total0:.2f}', '-i', os.path.join(W, 'logo.png'), '-i', os.path.join(W, 'wa.png')]
-HKI, LGI, WAI = o, o + 1, o + 2
-fc += f'[{LGI}:v]format=rgba,split={N}' + ''.join(f'[lg{k}]' for k in range(N)) + ';'
-for k in range(N):
-    fc += f'[{lab_in[k]}:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1[l{k}];[p{k}][l{k}]overlay=0:1480:format=auto[q{k}];[q{k}][lg{k}]overlay={LX}:{LY}:format=auto,format=yuv420p[r{k}];'
-fc += f'[{HKI}:v]format=rgba,fade=t=out:st=2.4:d=0.4:alpha=1[hk];[r0][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[r0h];'
-seq = ['r0h'] + [f'r{k}' for k in range(1, N)] + [f'p{N}', f'p{N + 1}']
-TR = ['slideleft', 'smoothleft', 'slideup', 'wipeleft', 'circleopen', 'smoothup']
-cur, off = seq[0], durs[0] - XF
-for i in range(1, len(seq)):
-    tr = 'fade' if i == len(seq) - 1 else TR[(i + DAY) % len(TR)]
-    fc += f'[{cur}][{seq[i]}]xfade=transition={tr}:duration={XF}:offset={off:.2f}[x{i}];'; cur = f'x{i}'; off += durs[i] - XF
-total = off + XF
-fc += f'[{cur}][{WAI}:v]overlay=0:1660:format=auto,cas=0.4,format=yuv420p[v];'
-credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
-MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
-mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
-ins += ['-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus)]
-VI, MI = WAI + 1, WAI + 2
-fc += (f'[{VI}:a]adelay=500|500,volume=1.15,asplit[vo][sc];[{MI}:a]volume=0.42,afade=t=in:d=0.3,afade=t=out:st={total - 1.5:.2f}:d=1.5[m0];'
-       f'[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]')
-sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film',
-   '-crf', '15', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
-   '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
-if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
-    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
-    shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
-log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus)
-# contact sheet for review
-sheet = Image.new('RGB', (360 * (N + 2), 640), 'white')
-for i, f in enumerate([os.path.join(W, f'hd{k}.jpg') for k in range(N)] + [os.path.join(W, 'grid.png'), os.path.join(W, 'end.png')]): sheet.paste(Image.open(f).convert('RGB').resize((360, 640), Image.LANCZOS), (360 * i, 0))
-sheet.save(os.path.join(OUT, 'frames.jpg'), quality=88)
+STYLE = (os.environ.get('STYLE') or 'edit').lower()
+if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn frame by frame in edit.py
+    sys.path.insert(0, HERE); import edit
+    ph = []
+    for k, (nm, hx, src) in enumerate(shots):
+        im = Image.open(src).convert('RGB')
+        if im.width < 1440: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), 1440), cv2.COLOR_BGR2RGB))
+        ph.append(im)
+    T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
+                    Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
+                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), min_total=vd + 3.4)
+    credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
+    MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
+    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'edit.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex',
+       f'[1:a]adelay=2700|2700,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
+       '-map', '0:v', '-map', '[a]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-pix_fmt', 'yuv420p',
+       '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
+    if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
+        sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
+        shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
+    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-vf', 'fps=2,scale=270:480,tile=10x3', '-frames:v', '1', os.path.join(OUT, 'frames.jpg'))
+    log('Reel (edit style)', f'{T:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus)
+else:
+    # 5) timing: the first colour holds while the hook is read, then quick cuts through the colours, the grid, the end card;
+    # stretched a little if the voice is longer
+    GRID, END, XF = 2.6, 2.8, 0.3
+    first = 3.0; each = max(1.5, min(2.4, (vd + 0.8 - first - GRID - END + XF * (N + 1)) / max(1, N - 1)))
+    durs = [first] + [each] * (N - 1) + [GRID, END]
+    total0 = sum(durs) + 1
+    ins, fc = [], ''
+    MOVES = [(1.00, 1.07, 0.5, 0.5, 0.30, 0.38), (1.08, 1.00, 0.5, 0.5, 0.45, 0.35), (1.05, 1.05, 0.40, 0.60, 0.40, 0.40), (1.04, 1.10, 0.5, 0.5, 0.55, 0.45)]
+    for k in range(N):
+        T = durs[k]; ins += ['-loop', '1', '-framerate', '30', '-t', f'{T:.2f}', '-i', os.path.join(W, f'hd{k}.jpg')]
+        z0, z1, xa, xb, ya, yb = MOVES[(k + DAY) % len(MOVES)]
+        E = f'(0.5-0.5*cos(PI*min(1,t/{T:.2f})))'; Z = f'({z0}+({z1 - z0:.3f})*{E})'
+        fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
+               f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1,format=yuv420p[p{k}];")
+    ins += ['-loop', '1', '-framerate', '30', '-t', f'{GRID:.2f}', '-i', os.path.join(W, 'grid.png'), '-loop', '1', '-framerate', '30', '-t', f'{END:.2f}', '-i', os.path.join(W, 'end.png')]
+    fc += f'[{N}:v]fps=30,setsar=1,format=yuv420p[p{N}];[{N + 1}:v]fps=30,setsar=1,format=yuv420p[p{N + 1}];'
+    # overlays per colour shot: label chip (pops in), corner logo; hook over the first shot
+    o = N + 2; lab_in = []
+    for k in range(N): ins += ['-loop', '1', '-t', f'{durs[k]:.2f}', '-i', os.path.join(W, f'lab{k}.png')]; lab_in.append(o + k)
+    o += N; ins += ['-framerate', '30', '-i', os.path.join(W, 'hook', 'h_%03d.png'), '-loop', '1', '-t', f'{total0:.2f}', '-i', os.path.join(W, 'logo.png'), '-i', os.path.join(W, 'wa.png')]
+    HKI, LGI, WAI = o, o + 1, o + 2
+    fc += f'[{LGI}:v]format=rgba,split={N}' + ''.join(f'[lg{k}]' for k in range(N)) + ';'
+    for k in range(N):
+        fc += f'[{lab_in[k]}:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1[l{k}];[p{k}][l{k}]overlay=0:1480:format=auto[q{k}];[q{k}][lg{k}]overlay={LX}:{LY}:format=auto,format=yuv420p[r{k}];'
+    fc += f'[{HKI}:v]format=rgba,fade=t=out:st=2.4:d=0.4:alpha=1[hk];[r0][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[r0h];'
+    seq = ['r0h'] + [f'r{k}' for k in range(1, N)] + [f'p{N}', f'p{N + 1}']
+    TR = ['slideleft', 'smoothleft', 'slideup', 'wipeleft', 'circleopen', 'smoothup']
+    cur, off = seq[0], durs[0] - XF
+    for i in range(1, len(seq)):
+        tr = 'fade' if i == len(seq) - 1 else TR[(i + DAY) % len(TR)]
+        fc += f'[{cur}][{seq[i]}]xfade=transition={tr}:duration={XF}:offset={off:.2f}[x{i}];'; cur = f'x{i}'; off += durs[i] - XF
+    total = off + XF
+    fc += f'[{cur}][{WAI}:v]overlay=0:1660:format=auto,cas=0.4,format=yuv420p[v];'
+    credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
+    MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
+    ins += ['-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus)]
+    VI, MI = WAI + 1, WAI + 2
+    fc += (f'[{VI}:a]adelay=500|500,volume=1.15,asplit[vo][sc];[{MI}:a]volume=0.42,afade=t=in:d=0.3,afade=t=out:st={total - 1.5:.2f}:d=1.5[m0];'
+           f'[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]')
+    sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film',
+       '-crf', '15', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+       '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
+    if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
+        sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
+        shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
+    log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus)
+    # contact sheet for review
+    sheet = Image.new('RGB', (360 * (N + 2), 640), 'white')
+    for i, f in enumerate([os.path.join(W, f'hd{k}.jpg') for k in range(N)] + [os.path.join(W, 'grid.png'), os.path.join(W, 'end.png')]): sheet.paste(Image.open(f).convert('RGB').resize((360, 640), Image.LANCZOS), (360 * i, 0))
+    sheet.save(os.path.join(OUT, 'frames.jpg'), quality=88)
 
 # 6) caption
 TAGS = {'saree': '#saree #sareelove #partywearsaree', 'anarkali': '#anarkali #anarkalisuit #ethnicgown', 'gown': '#ethnicgown #partywear #indowestern',
