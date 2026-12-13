@@ -72,3 +72,4 @@ jobs:
             .github/guide/work/debug/
           retention-days: 3
           if-no-files-found: ignore
+# schedule re-registered 2026-12-13 after the workflow restore

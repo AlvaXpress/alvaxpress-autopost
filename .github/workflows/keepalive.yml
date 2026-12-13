@@ -19,3 +19,4 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add .keepalive
           git commit -m "Keep schedules on" && git push
+# schedule re-registered 2026-12-13 after the workflow restore

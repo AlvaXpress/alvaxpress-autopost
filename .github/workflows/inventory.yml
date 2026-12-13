@@ -20,3 +20,4 @@ jobs:
             echo
             sleep 5
           done
+# schedule re-registered 2026-12-13 after the workflow restore

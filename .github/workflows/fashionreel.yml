@@ -51,3 +51,4 @@ jobs:
           ls -la out || exit 0
           cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan fashion-preview && git rm -rfq . && cp /tmp/out/* . && git add $(ls *.jpg *.mp4 *.txt 2>/dev/null); git commit -qm preview && git push -fq origin fashion-preview
+# schedule re-registered 2026-12-13 after the workflow restore

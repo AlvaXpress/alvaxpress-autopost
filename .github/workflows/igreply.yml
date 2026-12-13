@@ -17,3 +17,4 @@ jobs:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
         run: |
           curl -sS -m 120 -X POST https://alvaxpress.store/api/admin -H "x-admin-password: $ADMIN_PASSWORD" -H "x-job: github" -H "content-type: application/json" -d '{"action":"igReplyRun"}'
+# schedule re-registered 2026-12-13 after the workflow restore
