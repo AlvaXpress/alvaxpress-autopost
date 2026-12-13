@@ -252,13 +252,15 @@ SHOTS = [  # (zoom from, zoom to, x from, x to, y from, y to) with x/y as 0..1 o
     (1.40, 1.36, 0.50, 0.50, 0.78, 0.70),   # detail: lower half, border and fabric
     (1.20, 1.14, 0.55, 0.45, 0.45, 0.50),   # mid: knees up, gentle ease out
 ]
-order = [0] + random.Random(DAY * 13 + 5).sample(range(1, len(SHOTS)), len(SHOTS) - 1)
+SHOTS.append((1.42, 1.00, 0.50, 0.50, 0.14, 0.92))  # reveal (first shot only): starts close on her face, pulls out to the whole outfit
+# 13 Dec 2026 (desmon: "first 3 seconds most important"): every reel opens with the reveal, so there is movement from frame 1
+order = [len(SHOTS) - 1] + random.Random(DAY * 13 + 5).sample(range(0, len(SHOTS) - 1), len(SHOTS) - 1)
 TL = max(2.0, min(3.2, d1 * 0.75)); NCP = int(22 / TL) + 1; ins = []; fc = ''
 for k in range(NCP):
     z0, z1, xa, xb, ya, yb = SHOTS[order[k % len(order)]]
     st0 = ((k * 0.41) % 1.0) * max(0.0, d1 - TL)
     sid = order[k % len(order)]
-    if sid in (2, 4) or (sid == 1 and k % 2):  # tilt, fabric detail and every other close-up: from the sharp HD photo
+    if k > 0 and (sid in (2, 4) or (sid == 1 and k % 2)):  # tilt, fabric detail and every other close-up: from the sharp HD photo
         ins += ['-loop', '1', '-framerate', '30', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'still_hd.png')]
     else:
         ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
@@ -281,7 +283,11 @@ HOOKS = [('Ye look aapke wardrobe mein hona chahiye 😍', f'Hello! Ye {kind} aa
          ('POV: shaadi 5 din mein hai, outfit sorted 💍', f'Shaadi bas paanch din mein? Ye {kind} sab sambhal lega.'),
          ('Apni sister ko bhejo, usko bhi pasand aayega 💌', f'Ye {kind} apni sister ko zaroor dikhaiye.'),
          ('Haldi, mehendi ya sangeet? Ye wala pakka 🌼', f'Haldi ho, mehendi ho ya sangeet, ye {kind} har function ke liye ready hai.'),
-         ('Fabric ko close se dekhiye 👀', f'Zara fabric ko close se dekhiye. Ye {kind} dikhne mein jitna sundar hai, pehenne mein utna hi aaraam.')]
+         ('Fabric ko close se dekhiye 👀', f'Zara fabric ko close se dekhiye. Ye {kind} dikhne mein jitna sundar hai, pehenne mein utna hi aaraam.'),
+         ('Rukiye! Ye scroll mat kijiye 🛑', f'Rukiye! Ye {kind} dekhe bina scroll mat kijiye.'),
+         ('Yes ya No? Comment mein batao 👇', f'Ye {kind} aapko pasand aaya? Yes ya no, comment mein batao.'),
+         ('Rate this look 1 se 10 👇', f'Is look ko ek se das mein kitna denge? Comment kijiye.'),
+         ('Isko save karo, baad mein dhundhoge 📌', f'Is {kind} ko abhi save kar lijiye, baad mein zaroor dhundhenge.')]
 # 12 Dec 2026 growth plan: never the same hook type two reels in a row (the slot counter steps through the list in order)
 hk = HOOKS[DAY % len(HOOKS)]
 mid = 'Soft fabric, sundar design' + (', aur dupatta bhi saath mein.' if 'dupatta' in low else ', aur fitting ekdum perfect.')
@@ -310,14 +316,14 @@ def logo_mark(path, size=184):
     return pad
 def hook_card(path, text):
     # the hook on screen for the first 3 seconds (most viewers decide in 2-3 s): bold white words on a dark glass box, top left
-    text = re.sub(r'[^\w\s,.!?:\'&-]', '', text, flags=re.U).strip(); ft = ImageFont.truetype(FB, 60)
+    text = re.sub(r'[^\w\s,.!?:\'&-]', '', text, flags=re.U).strip(); ft = ImageFont.truetype(FB, 66)
     img = Image.new('RGBA', (1080, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(img); words = text.split(); lines = ['']
     for w_ in words:
-        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > 700: lines.append(w_)
+        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > 760: lines.append(w_)
         else: lines[-1] = (lines[-1] + ' ' + w_).strip()
-    lw = max(d.textlength(l, font=ft) for l in lines); hgt = 78 * len(lines) + 40
+    lw = max(d.textlength(l, font=ft) for l in lines); hgt = 84 * len(lines) + 40
     d.rounded_rectangle((44, 0, 44 + lw + 56, hgt), radius=26, fill=(15, 12, 14, 175))
-    for i, l in enumerate(lines): d.text((72, 22 + 78 * i), l, font=ft, fill='white')
+    for i, l in enumerate(lines): d.text((72, 22 + 84 * i), l, font=ft, fill=(255, 214, 120) if i == 0 else 'white')
     img.crop((0, 0, 1080, hgt + 4)).save(path)
 hook_card(os.path.join(W, 'hook.png'), hk[0])
 LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 184 - 40 - LPAD, 200 - LPAD
@@ -337,8 +343,8 @@ MUS = [m for m in ['mk-werq.mp3', 'mk-cool-vibes.mp3', 'mk-electro-cabello.mp3',
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-loop', '1', '-t', '3.2', '-i', os.path.join(W, 'hook.png'), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto[b1];[6:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1,fade=t=out:st=2.8:d=0.4:alpha=1[hk];[b1][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
-   f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto[b1];[6:v]format=rgba,fade=t=out:st=2.8:d=0.4:alpha=1[hk];[b1][hk]overlay=0:410:eof_action=pass:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
+   f'[3:a]adelay=120|120,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.05,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '14', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 log('Reel', f'{total:.1f}s')
@@ -373,7 +379,11 @@ line1 = title if (not FAB or FAB in title.lower()) else f'{title} in {FAB}'
 cap = '\n'.join([f'{line1} {OCC}', hk[0], '', *facts[:3], '', SHARE[DAY % len(SHARE)], '💬 Comment SHOP and we will send you the link', f"🛍️ Shop this look: {photo.get('url') or 'alvax.in'}", f'📲 WhatsApp: {WA}', '🤖 Shown on our AI model', '',
                  ' '.join(list(dict.fromkeys(TAGS.split()[:3] + gen[:1] + ['#alvax']))[:5]), '', credits.get(mus, ''), '', JOIN]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
-cv = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS); cv.save(os.path.join(OUT, 'cover.jpg'), quality=82)
+sys.path.insert(0, HERE); from cover import make_cover
+COVERS = {'saree': ['Drape of the day', 'Saree goals', 'Reception ready'], 'lehenga': ['Wedding guest ready', 'Sangeet night look', 'Bridesmaid approved'],
+          'anarkali': ['Mehendi ready', 'Festive glow', 'Twirl worthy'], 'gown': ['Party ready', 'Sangeet night look', 'Twirl worthy']}.get(kind.split()[0], ['Office to evening', 'Everyday elegant', 'Comfy & classy'])
+make_cover(os.path.join(OUT, 'still.jpg'), os.path.join(OUT, 'cover.jpg'), f'new in · {kind} edit', COVERS[DAY % len(COVERS)])
+if os.path.getsize(os.path.join(OUT, 'cover.jpg')) > 900_000: Image.open(os.path.join(OUT, 'cover.jpg')).save(os.path.join(OUT, 'cover.jpg'), quality=78)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
 SKIPN = ('Story:', 'Carousel:', 'GSM tip:', 'Shop guide:')
 if os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and any(not (x.get('name') or '').startswith(SKIPN) and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 100 * 60e3 for x in (adm({'action': 'socialGet'}).get('q') or [])):
