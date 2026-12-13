@@ -1,0 +1,58 @@
+# Clothing Business Challenge, Day N/365 (desmon, 13 Dec 2026): one reel a day, one new alvax.in product each day,
+# free Hindi male voice, Hinglish captions, "DAY N/365" cover. The day number counts up from CHALLENGE_START.
+# NO schedule yet: desmon approves the sample first. dry=yes renders only and pushes the preview to branch challenge-preview.
+name: Challenge reel
+on:
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "yes = make a preview only, post nothing"
+        default: "yes"
+      day:
+        description: "Day number (blank = counted from the start date)"
+        default: ""
+      product:
+        description: "Part of a product name (blank = today's pick)"
+        default: ""
+      seed:
+        description: "Change to pick a different product"
+        default: "0"
+      voice_name:
+        description: "edge-tts voice (blank = hi-IN-MadhurNeural, Hindi male)"
+        default: ""
+      prefer_video:
+        description: "yes = pick a product that has its own video (for samples)"
+        default: "no"
+permissions:
+  contents: write
+concurrency:
+  group: challengereel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      - name: Make reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
+          DAYNO: ${{ github.event.inputs.day }}
+          PRODUCT: ${{ github.event.inputs.product }}
+          SEED: ${{ github.event.inputs.seed }}
+          VOICE_NAME: ${{ github.event.inputs.voice_name }}
+          PREFER_VIDEO: ${{ github.event.inputs.prefer_video }}
+          CHALLENGE_START: "2026-12-14"
+        run: python .github/challenge/run.py
+      - name: Save preview
+        if: always() && github.event.inputs.dry == 'yes'
+        run: |
+          ls -la out || exit 0
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan challenge-preview && git rm -rfq . && cp /tmp/out/* . && git add $(ls *.jpg *.mp4 *.txt 2>/dev/null); git commit -qm preview && git push -fq origin challenge-preview
