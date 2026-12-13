@@ -319,7 +319,7 @@ def hook_card(path, text):
     text = re.sub(r'[^\w\s,.!?:\'&-]', '', text, flags=re.U).strip(); ft = ImageFont.truetype(FB, 66)
     img = Image.new('RGBA', (1080, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(img); words = text.split(); lines = ['']
     for w_ in words:
-        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > 760: lines.append(w_)
+        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > 720: lines.append(w_)
         else: lines[-1] = (lines[-1] + ' ' + w_).strip()
     lw = max(d.textlength(l, font=ft) for l in lines); hgt = 84 * len(lines) + 40
     d.rounded_rectangle((44, 0, 44 + lw + 56, hgt), radius=26, fill=(15, 12, 14, 175))
@@ -343,7 +343,7 @@ MUS = [m for m in ['mk-werq.mp3', 'mk-cool-vibes.mp3', 'mk-electro-cabello.mp3',
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-loop', '1', '-t', '3.2', '-i', os.path.join(W, 'hook.png'), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto[b1];[6:v]format=rgba,fade=t=out:st=2.8:d=0.4:alpha=1[hk];[b1][hk]overlay=0:410:eof_action=pass:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto[b1];[6:v]format=rgba,fade=t=out:st=2.8:d=0.4:alpha=1[hk];[b1][hk]overlay=0:196:eof_action=pass:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=120|120,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.05,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
    '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '14', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
