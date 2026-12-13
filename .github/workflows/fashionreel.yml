@@ -1,0 +1,53 @@
+# Studio fashion reel 3 times a day (11:30 am, 3:30 pm, 8:30 pm India: best times from the Dec audit): brand AI model wearing a real store product (women's).
+# The voice reel (voicereel.yml) runs about an hour after each slot only as a backup. Tue/Fri 3:30 pm = GSM tip, Wed/Sun 8:30 pm = shop guide.
+# dry=yes renders only and pushes the preview to the fashion-preview branch; posts nothing.
+name: Fashion reel
+on:
+  schedule:
+    - cron: "52 5 * * *"   # 11:30 am India (first try)
+    - cron: "7 6 * * *"    # 11:30 am India (backup, skipped if posted)
+    - cron: "52 9 * * *"   # 3:30 pm India (first try)
+    - cron: "7 10 * * *"   # 3:30 pm India (backup)
+    - cron: "52 14 * * *"  # 8:30 pm India (first try)
+    - cron: "7 15 * * *"   # 8:30 pm India (backup)
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "yes = make a preview only, post nothing"
+        default: "yes"
+      product:
+        description: "Part of a product name (blank = today's pick)"
+        default: ""
+      seed:
+        description: "Change to pick a different product"
+        default: "0"
+permissions:
+  contents: write
+concurrency:
+  group: fashionreel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      - name: Make reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
+          PRODUCT: ${{ github.event.inputs.product }}
+          SEED: ${{ github.event.inputs.seed }}
+        run: python .github/fashion/run.py
+      - name: Save preview
+        if: always() && github.event.inputs.dry == 'yes'
+        run: |
+          ls -la out || exit 0
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan fashion-preview && git rm -rfq . && cp /tmp/out/* . && git add $(ls *.jpg *.mp4 *.txt 2>/dev/null); git commit -qm preview && git push -fq origin fashion-preview
