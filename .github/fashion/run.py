@@ -114,6 +114,30 @@ kind = {'kurti set': 'kurti set', 'kurta set': 'kurta set', 'sari': 'saree'}.get
 env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
 subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), os.path.join(W, 'photo.jpg'), os.path.join(W, 'face.jpg'), str(7 + DAY % 5)], check=True, env=env)
 
+# HD upscaler (desmon, 13 Dec 2026: "make it HD"): Real-ESRGAN general v3 (BSD-3, free, runs on the GitHub CPU),
+# which restores real edges and fabric texture; the old FSRCNN model only stays as a fallback
+_ESR = {}
+def esr(bgr, out_w):
+    try:
+        if 'm' not in _ESR:
+            sh(sys.executable, '-m', 'pip', 'install', '-q', 'torch', 'torchvision', '--index-url', 'https://download.pytorch.org/whl/cpu')
+            sh(sys.executable, '-m', 'pip', 'install', '-q', 'setuptools', 'basicsr', 'realesrgan', 'numpy<2')
+            import setuptools, importlib.util  # noqa
+            dp = os.path.join(os.path.dirname(importlib.util.find_spec('basicsr').origin), 'data', 'degradations.py')
+            open(dp, 'w').write(open(dp).read().replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'))
+            import torch; torch.set_num_threads(os.cpu_count() or 4)
+            from realesrgan import RealESRGANer
+            from realesrgan.archs.srvgg_arch import SRVGGNetCompact
+            net = SRVGGNetCompact(num_in_ch=3, num_out_ch=3, num_feat=64, num_conv=32, upscale=4, act_type='prelu')
+            _ESR['m'] = RealESRGANer(scale=4, model_path='https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth', model=net, tile=0, half=False)
+            log('Real-ESRGAN ready')
+        out, _ = _ESR['m'].enhance(bgr, outscale=out_w / bgr.shape[1])
+        return out
+    except Exception as e:
+        if not _ESR.get('warned'): log('Real-ESRGAN unavailable, FSRCNN instead:', str(e)[:200]); _ESR['warned'] = 1
+        sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
+        up = sr.upsample(bgr); return cv2.resize(up, (out_w, round(up.shape[0] * out_w / up.shape[1])), interpolation=cv2.INTER_LANCZOS4)
+
 # 3) cut her out and stand her in the studio room: full body, centred, feet above the WhatsApp line
 im = Image.open(os.path.join(W, 'face.jpg')).convert('RGB')
 cut = remove(im, session=RS, post_process_mask=True)
@@ -122,7 +146,7 @@ al = np.array(cut.split()[-1]); nlab, lab, st, _ = cv2.connectedComponentsWithSt
 if nlab > 2:
     big = 1 + int(np.argmax(st[1:, cv2.CC_STAT_AREA])); keep = cv2.dilate((lab == big).astype(np.uint8), np.ones((9, 9), np.uint8))
     cut.putalpha(Image.fromarray((al * keep).astype(np.uint8)))
-cut = cut.crop(cut.getbbox())
+cut = cut.crop(cut.getbbox()); cutF = cut
 room = Image.open(os.path.join(HERE, 'room.png')).convert('RGB').resize((720, 1280), Image.LANCZOS)
 FEET = 1205; th = int(1280 * 0.72); s = th / cut.height; tw = int(cut.width * s)
 if tw > 640: s = 640 / cut.width; tw, th = 640, int(cut.height * s)
@@ -138,6 +162,11 @@ cast = Image.new('L', (720, 1280), 0); ImageDraw.Draw(cast).polygon([(fx0, FEET)
 mask = ImageChops.lighter(ImageChops.lighter(soft, c2.filter(ImageFilter.GaussianBlur(5))), cast.filter(ImageFilter.GaussianBlur(22)))
 room.paste((38, 30, 24), (0, 0), mask); room.paste(cut, (x0, y0), cut)
 room.save(os.path.join(OUT, 'still.jpg'), quality=95); log('Composited', tw, th)
+# the same scene at 2x (1440x2560) for the close-up and fabric shots: the room is AI-upscaled and the model is pasted
+# from the full-resolution product photo, so these shots are truly sharp
+roomH = Image.fromarray(cv2.cvtColor(esr(cv2.imread(os.path.join(HERE, 'room.png')), 1440), cv2.COLOR_BGR2RGB)).resize((1440, 2560), Image.LANCZOS)
+roomH.paste((38, 30, 24), (0, 0), mask.resize((1440, 2560), Image.LANCZOS)); cH = cutF.resize((tw * 2, th * 2), Image.LANCZOS)
+roomH.paste(cH, (x0 * 2, y0 * 2), cH); roomH.save(os.path.join(W, 'still_hd.png')); log('HD still', cutF.size)
 
 # 4) gentle showcase movement with a free image-to-video Space
 prompt = 'fashion showcase in a bright studio: the woman stands naturally, then gently moves one hand outward to present her outfit, turns her body very slightly to show the side of the garment, and ends in a graceful model pose with a soft smile; smooth elegant slow movements, hands never cover the outfit, fixed straight-on camera, the outfit stays exactly the same, sharp focus, high detail'
@@ -190,13 +219,13 @@ if not STILL_MODE:
     fr = os.path.join(W, 'fr'); os.makedirs(fr, exist_ok=True)
     sh('ffmpeg', '-y', '-v', 'error', '-i', clip, os.path.join(fr, 'f_%04d.png'))
     clean_faces(fr)
-    sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
-    for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, sr.upsample(cv2.imread(p2)))
+    for f in sorted(os.listdir(fr)): p2 = os.path.join(fr, f); cv2.imwrite(p2, esr(cv2.imread(p2), 1440))
+    log('Upscaled clip frames from', subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', clip]).decode().strip())
     fps0 = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate', '-of', 'csv=p=0', clip]).decode().strip()
     # real-camera look: natural speed (no slow-mo, no rewind), motion-interpolated to 30 fps, clips joined with soft dissolves,
     # a slow steady camera push-in over the whole reel and light film grain
     sh('ffmpeg', '-y', '-v', 'error', '-framerate', fps0, '-i', os.path.join(fr, 'f_%04d.png'), '-vf',
-       "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1080:1920:flags=lanczos,unsharp=5:5:0.5:3:3:0.2,eq=contrast=1.03:saturation=1.04,format=yuv420p",
+       "minterpolate=fps=30:mi_mode=mci:mc_mode=aobmc:me_mode=bidir:vsbmc=1,scale=1440:2560:flags=lanczos,eq=contrast=1.03:saturation=1.05,format=yuv420p",
        '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'fwd.mp4'))
     d1 = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', os.path.join(W, 'fwd.mp4')]).decode())
     # edited like a real shoot (desmon, 13 Dec 2026: "not the same position every time"): cuts between different framings,
@@ -216,17 +245,21 @@ if not STILL_MODE:
     for k in range(NCP):
         z0, z1, xa, xb, ya, yb = SHOTS[order[k % len(order)]]
         st0 = ((k * 0.41) % 1.0) * max(0.0, d1 - TL)
-        ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
+        sid = order[k % len(order)]
+        if sid in (2, 4) or (sid == 1 and k % 2):  # tilt, fabric detail and every other close-up: from the sharp HD photo
+            ins += ['-loop', '1', '-framerate', '30', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'still_hd.png')]
+        else:
+            ins += ['-ss', f'{st0:.2f}', '-t', f'{TL:.2f}', '-i', os.path.join(W, 'fwd.mp4')]
         P = f'(t/{TL:.2f})'; E = f'(0.5-0.5*cos(PI*min(1,{P})))'  # eased camera move
         Z = f'({z0}+({z1 - z0:.3f})*{E})'
-        fc += (f"[{k}:v]setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
+        fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,format=yuv420p,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
                f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1[s{k}];")
-    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,cas=0.45,noise=alls=2:allf=t,format=yuv420p[v]'
+    fc += ''.join(f'[s{k}]' for k in range(NCP)) + f'concat=n={NCP}:v=1:a=0,cas=0.5,format=yuv420p[v]'
     sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
 else:
     # free fallback: the same studio scene, upscaled, with a slow cinematic push-in (no AI video needed)
     sr = cv2.dnn_superres.DnnSuperResImpl_create(); sr.readModel(os.path.join(VR, 'assets/models/FSRCNN_x2.pb')); sr.setModel('fsrcnn', 2)
-    cv2.imwrite(os.path.join(W, 'still2x.png'), sr.upsample(cv2.imread(os.path.join(OUT, 'still.jpg'))))
+    shutil.copy(os.path.join(W, 'still_hd.png'), os.path.join(W, 'still2x.png'))
     sh('ffmpeg', '-y', '-v', 'error', '-loop', '1', '-i', os.path.join(W, 'still2x.png'), '-filter_complex',
        "[0:v]scale=2160:3840:flags=lanczos,zoompan=z='1+0.0002*on':x='iw/2-(iw/zoom/2)':y='ih*0.9-(ih/zoom*0.9)':d=600:s=1080x1920:fps=30,unsharp=5:5:0.45:3:3:0.2,format=yuv420p[v]",
        '-map', '[v]', '-t', '20', '-c:v', 'libx264', '-crf', '12', os.path.join(W, 'loop.mp4'))
@@ -247,7 +280,7 @@ HOOKS = [('Ye look aapke wardrobe mein hona chahiye 😍', f'Hello! Ye {kind} aa
 # 12 Dec 2026 growth plan: never the same hook type two reels in a row (the slot counter steps through the list in order)
 hk = HOOKS[DAY % len(HOOKS)]
 mid = 'Soft fabric, sundar design' + (', aur dupatta bhi saath mein.' if 'dupatta' in low else ', aur fitting ekdum perfect.')
-say = f'{hk[1]} {mid} Order ke liye WhatsApp kijiye. Shop with us, alvax dot in.'
+say = f'{hk[1]} {mid} Roz naye styles ke liye follow kijiye. Order ke liye WhatsApp kijiye. Shop with us, alvax dot in.'
 asyncio.run(edge_tts.Communicate(say, 'hi-IN-SwaraNeural', rate='-4%', pitch='+6Hz').save(os.path.join(W, 'voice.mp3')))
 ld, vd = dur(os.path.join(W, 'loop.mp4')), dur(os.path.join(W, 'voice.mp3'))
 END = 2.8; body = max(8.0, min(ld * 2, vd + 0.6 - END + 1.6)); total = body + END - 0.5
@@ -270,6 +303,18 @@ def logo_mark(path, size=184):
     sh_ = Image.new('L', img.size, 0); ImageDraw.Draw(sh_).ellipse((pad, pad + 6, pad + size, pad + size + 6), fill=110)
     img.paste((0, 0, 0, 255), (0, 0), sh_.filter(ImageFilter.GaussianBlur(9))); img.alpha_composite(b, (pad, pad)); img.save(path)
     return pad
+def hook_card(path, text):
+    # the hook on screen for the first 3 seconds (most viewers decide in 2-3 s): bold white words on a dark glass box, top left
+    text = re.sub(r'[^\w\s,.!?:\'&-]', '', text, flags=re.U).strip(); ft = ImageFont.truetype(FB, 60)
+    img = Image.new('RGBA', (1080, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(img); words = text.split(); lines = ['']
+    for w_ in words:
+        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > 700: lines.append(w_)
+        else: lines[-1] = (lines[-1] + ' ' + w_).strip()
+    lw = max(d.textlength(l, font=ft) for l in lines); hgt = 78 * len(lines) + 40
+    d.rounded_rectangle((44, 0, 44 + lw + 56, hgt), radius=26, fill=(15, 12, 14, 175))
+    for i, l in enumerate(lines): d.text((72, 22 + 78 * i), l, font=ft, fill='white')
+    img.crop((0, 0, 1080, hgt + 4)).save(path)
+hook_card(os.path.join(W, 'hook.png'), hk[0])
 LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 184 - 40 - LPAD, 200 - LPAD
 end = Image.open(os.path.join(OUT, 'still.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
@@ -279,16 +324,17 @@ d.text((540, 930), 'Shop with us', font=ImageFont.truetype(FS, 112), fill='white
 d.text((540, 1065), 'alvax.in', font=ImageFont.truetype(FB, 150), fill=(255, 214, 120), anchor='mm')
 d.line((380, 1175, 700, 1175), fill=(255, 214, 120), width=4)
 d.text((540, 1240), 'New styles every day', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
+d.text((540, 1340), 'Follow @alvax.in', font=ImageFont.truetype(FB, 58), fill=(255, 214, 120), anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
 # modern beats (13 Dec 2026), a new one each reel
 MUS = [m for m in ['mk-werq.mp3', 'mk-cool-vibes.mp3', 'mk-electro-cabello.mp3', 'mk-groove-grove.mp3', 'mk-disco-medusae.mp3', 'mk-chill-wave.mp3', 'mk-funky-chunk.mp3', 'mk-bossa-antigua.mp3', 'mk-hyperfun.mp3', 'mk-airport-lounge.mp3', 'summer-madness.mp3', 'eastbound.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
-   '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-filter_complex',
-   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
+   '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-loop', '1', '-t', '3.2', '-i', os.path.join(W, 'hook.png'), '-filter_complex',
+   f'[0:v]trim=0:{body:.2f},setpts=PTS-STARTPTS,fps=30,format=yuv420p,setsar=1[b0];[b0][5:v]overlay={LX}:{LY}:format=auto[b1];[6:v]format=rgba,fade=t=in:st=0.15:d=0.3:alpha=1,fade=t=out:st=2.8:d=0.4:alpha=1[hk];[b1][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[b];[1:v]fps=30,format=yuv420p,setsar=1[e];[b][e]xfade=transition=fade:duration=0.5:offset={body-0.5:.2f}[c];[c][2:v]overlay=0:1660:format=auto,format=yuv420p[v];'
    f'[3:a]adelay=400|400,volume=1.15,asplit[vo][sc];[4:a]volume=0.34,afade=t=in:d=0.4,afade=t=out:st={total-1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=30:release=500[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]',
-   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '15', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
+   '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '14', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 log('Reel', f'{total:.1f}s')
 # the store takes at most 40 upload pieces (about 20 MB): squeeze a little more if needed
