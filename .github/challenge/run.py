@@ -262,7 +262,7 @@ if nc >= 2:
     lines_hi.append(f'{nc} कलर्स में मिलता है।' if nc <= 3 else f'पूरे {nc} कलर्स में!'); lines_en.append(f'{nc} colours mein available!')
 elif nc == 1:
     lines_hi.append(f'कलर है {cnames[0]}।'); lines_en.append(f'Colour: {cnames[0].title()}.')
-lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! ऑर्डर: alvax डॉट इन। कल मिलते हैं, डे {N + 1}!')
+lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! कल मिलते हैं, डे {N + 1}!')
 lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Kal milte hain, Day {N + 1}!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
