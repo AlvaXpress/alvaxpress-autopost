@@ -175,7 +175,27 @@ def card(path, text, size=60, maxw=780, x=44):
     d.rounded_rectangle((x, 0, x + lw + 56, hgt), radius=26, fill=(15, 12, 14, 180))
     for i, l in enumerate(lines): d.text((x + 28, 20 + lh * i), l, font=ft, fill='white')
     img.crop((0, 0, 1080, hgt + 4)).save(path)
-card(os.path.join(W, 'hook.png'), hook)
+# desmon, 13 Dec 2026: the opening caption types itself out (running text) and every word has its own bright colour
+PAL = [(255, 214, 120), (255, 105, 180), (95, 225, 255), (180, 255, 120), (255, 160, 80), (200, 160, 255)]
+def typed_hook(text, size=66, maxw=800, x=44, frames=84, cps=32):
+    ft = ImageFont.truetype(FB, size); d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8))); lines = [[]]
+    for w_ in text.split():
+        if d0.textlength(' '.join(lines[-1] + [w_]), font=ft) > maxw and lines[-1]: lines.append([w_])
+        else: lines[-1].append(w_)
+    lw = max(d0.textlength(' '.join(l), font=ft) for l in lines); lh = int(size * 1.32); hgt = lh * len(lines) + 44
+    words = [(li, wi, w_) for li, l in enumerate(lines) for wi, w_ in enumerate(l)]; total_c = len(text)
+    hd = os.path.join(W, 'hook'); os.makedirs(hd, exist_ok=True)
+    for f in range(frames):
+        shown = int(f * cps / 30); img = Image.new('RGBA', (1080, hgt + 6), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+        d.rounded_rectangle((x, 0, x + lw + 60, hgt), radius=28, fill=(12, 10, 14, 190))
+        c = 0; cur = None
+        for k, (li, wi, w_) in enumerate(words):
+            px = x + 30 + d.textlength(' '.join(lines[li][:wi]) + (' ' if wi else ''), font=ft); py = 22 + lh * li
+            part = w_[:max(0, shown - c)]; c += len(w_) + 1
+            if part: d.text((px, py), part, font=ft, fill=PAL[k % len(PAL)], stroke_width=3, stroke_fill=(0, 0, 0)); cur = (px + d.textlength(part, font=ft), py)
+        if shown < total_c and cur and (f // 4) % 2 == 0: d.rectangle((cur[0] + 4, cur[1] + 8, cur[0] + 10, cur[1] + size + 4), fill='white')
+        img.save(os.path.join(hd, f'h_{f:03d}.png'))
+typed_hook(re.sub(r'[^\w\s,.!?:\'&-]', '', hook, flags=re.U).strip())
 def label(path, k, nm, hx):
     # colour chip: a round swatch in the shop's own colour + the colour name + "2/5"
     ft = ImageFont.truetype(FB, 62); fs_ = ImageFont.truetype(FM, 40); img = Image.new('RGBA', (1080, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
@@ -226,7 +246,7 @@ end.save(os.path.join(W, 'end.png'))
 # 5) timing: the first colour holds while the hook is read, then quick cuts through the colours, the grid, the end card;
 # stretched a little if the voice is longer
 GRID, END, XF = 2.6, 2.8, 0.3
-first = 2.6; each = max(1.5, min(2.4, (vd + 0.8 - first - GRID - END + XF * (N + 1)) / max(1, N - 1)))
+first = 3.0; each = max(1.5, min(2.4, (vd + 0.8 - first - GRID - END + XF * (N + 1)) / max(1, N - 1)))
 durs = [first] + [each] * (N - 1) + [GRID, END]
 total0 = sum(durs) + 1
 ins, fc = [], ''
@@ -242,12 +262,12 @@ fc += f'[{N}:v]fps=30,setsar=1,format=yuv420p[p{N}];[{N + 1}:v]fps=30,setsar=1,f
 # overlays per colour shot: label chip (pops in), corner logo; hook over the first shot
 o = N + 2; lab_in = []
 for k in range(N): ins += ['-loop', '1', '-t', f'{durs[k]:.2f}', '-i', os.path.join(W, f'lab{k}.png')]; lab_in.append(o + k)
-o += N; ins += ['-loop', '1', '-t', '2.5', '-i', os.path.join(W, 'hook.png'), '-loop', '1', '-t', f'{total0:.2f}', '-i', os.path.join(W, 'logo.png'), '-i', os.path.join(W, 'wa.png')]
+o += N; ins += ['-framerate', '30', '-i', os.path.join(W, 'hook', 'h_%03d.png'), '-loop', '1', '-t', f'{total0:.2f}', '-i', os.path.join(W, 'logo.png'), '-i', os.path.join(W, 'wa.png')]
 HKI, LGI, WAI = o, o + 1, o + 2
 fc += f'[{LGI}:v]format=rgba,split={N}' + ''.join(f'[lg{k}]' for k in range(N)) + ';'
 for k in range(N):
     fc += f'[{lab_in[k]}:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1[l{k}];[p{k}][l{k}]overlay=0:1480:format=auto[q{k}];[q{k}][lg{k}]overlay={LX}:{LY}:format=auto,format=yuv420p[r{k}];'
-fc += f'[{HKI}:v]format=rgba,fade=t=out:st=2.1:d=0.4:alpha=1[hk];[r0][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[r0h];'
+fc += f'[{HKI}:v]format=rgba,fade=t=out:st=2.4:d=0.4:alpha=1[hk];[r0][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[r0h];'
 seq = ['r0h'] + [f'r{k}' for k in range(1, N)] + [f'p{N}', f'p{N + 1}']
 TR = ['slideleft', 'smoothleft', 'slideup', 'wipeleft', 'circleopen', 'smoothup']
 cur, off = seq[0], durs[0] - XF
