@@ -253,7 +253,7 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
         ph.append(im)
     T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
-                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), min_total=vd + 3.4)
+                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0)
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
