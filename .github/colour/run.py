@@ -266,7 +266,7 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
-    AF = (f'[1:a]adelay=2700|2700,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]' if VOICE else
+    AF = (f'[1:a]adelay=100|100,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]' if VOICE else
           f'[2:a]volume=0.9,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5,alimiter=limit=0.95[a]')
     sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'edit.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex', AF,
        '-map', '0:v', '-map', '[a]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-pix_fmt', 'yuv420p',
@@ -337,7 +337,16 @@ cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()
                  f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '🤖 Shown on our AI model', '',
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
-Image.open(os.path.join(W, 'hd0.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=85)
+# cover (reels-growth thread, 13 Dec 2026): curved gold line + bold headline above her head, grid-safe
+try:
+    sys.path.insert(0, FA); sys.path.insert(0, HERE); import cover as _cv, edit as _ed
+    _p = Image.open(shots[0][2]).convert('RGB'); _bg = _ed.cover(_p, 1080, 1920).filter(ImageFilter.GaussianBlur(30))
+    _s = min(1080 / _p.width, 1440 / _p.height); _fg = _p.resize((round(_p.width * _s), round(_p.height * _s)), Image.LANCZOS)
+    _bg.paste(_fg, ((1080 - _fg.width) // 2, 1920 - _fg.height)); _bg.save(os.path.join(W, 'cover_src.jpg'), quality=95)  # her head sits below the text
+    _cv.make_cover(os.path.join(W, 'cover_src.jpg'), os.path.join(OUT, 'cover.jpg'), f'new in · {N} colours', f'{N} colours, 1 {kind}' if len(kind) < 12 else f'{N} colours')
+except Exception as e:
+    log('cover maker failed, plain cover:', str(e)[:150])
+    Image.open(os.path.join(W, 'hd0.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=85)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
 
 # 7) post through the store (same path as the other reels)

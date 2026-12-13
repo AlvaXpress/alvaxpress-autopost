@@ -101,7 +101,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
         t = f / FPS
         if t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
             fr = push(full[0], t, A); d = ImageDraw.Draw(fr); w0 = kind.split()[0].upper()
-            typed(d, (SW // 2, 860), w0, ImageFont.truetype(FSR, 230 if len(w0) < 7 else 180), int(max(0, t - 0.2) * 12), anchor='mm', stroke=3)
+            typed(d, (SW // 2, 860), w0, ImageFont.truetype(FSR, 230 if len(w0) < 7 else 180), 1 + int(t * 12), anchor='mm', stroke=3)
             if t > 1.1: typed(d, (SW // 2, 1020), f'IN {N} COLOURS', ImageFont.truetype(FB, 54), int((t - 1.1) * 30), anchor='mm', colourful=False, fill='white', stroke=3, spacing=6)
             if t > A - 0.25: fr = zoom_blur(fr, (t - (A - 0.25)) / 0.25)
         elif t < A and look == 'kinetic':  # A) reference 3/12: words land one by one, a light flash on each
@@ -120,26 +120,26 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
                     c_ = cards[j + 1].resize((max(1, int(cards[j + 1].width * 0.8 * back(tt))), max(1, int(cards[j + 1].height * 0.8 * back(tt)))), Image.BILINEAR)
                     fr.alpha_composite(c_, (60 + j * 600 if j == 0 else SW - c_.width - 60, 620))
             fr = fr.convert('RGB'); d = ImageDraw.Draw(fr)
-            typed(d, (SW // 2, 470), 'NEW IN', ImageFont.truetype(FSR, 150), int(max(0, t - 0.1) * 14), anchor='mm', stroke=3)
+            typed(d, (SW // 2, 470), 'NEW IN', ImageFont.truetype(FSR, 150), 2 + int(t * 14), anchor='mm', stroke=3)
             if t > A - 0.25: fr = cut_fx(fr, cut, (t - (A - 0.25)) / 0.25, f)
         elif t < A and look == 'collage':  # A) reference 11: tilted photo cards fly in on a light studio wall
             fr = Image.new('RGBA', (SW, SH), (236, 234, 232, 255)); spots = [(40, 260), (560, 200), (300, 640), (20, 1000), (600, 980), (320, 1180)]
             for j, (x, y) in enumerate(spots):
-                tt = (t - 0.1 - j * 0.22) / 0.35
+                tt = (t + 0.25 - j * 0.2) / 0.35
                 if tt <= 0: continue
                 s_ = back(tt); c_ = cards[j % len(cards)]; c_ = c_.resize((max(1, int(c_.width * s_)), max(1, int(c_.height * s_))), Image.BILINEAR)
                 fr.alpha_composite(c_, (x + (cards[0].width - c_.width) // 2, y + (cards[0].height - c_.height) // 2))
             fr = fr.convert('RGB'); d = ImageDraw.Draw(fr)
-            typed(d, (SW // 2, 140), 'NEW COLLECTION', ImageFont.truetype(FB, 84), int(max(0, t - 0.2) * 24), anchor='mm', stroke=4)
+            typed(d, (SW // 2, 140), 'NEW COLLECTION', ImageFont.truetype(FB, 84), 4 + int(t * 24), anchor='mm', stroke=4)
             if t > A - 0.25: fr = cut_fx(fr, cut, (t - (A - 0.25)) / 0.25, f)
         elif t < A:  # A) reference 7: tiles pop in on black around the typed line
             fr = Image.new('RGB', (SW, SH), (8, 8, 10)); slots = [(0, 0), (360, 0), (720, 0), (0, 1280), (360, 1280), (720, 1280)]
             for i, (x, y) in enumerate(slots):
-                tt = (t - 0.15 - i * 0.18) / 0.35
+                tt = (t + 0.25 - i * 0.15) / 0.35  # first tile already moving on frame 1 (no empty start)
                 if tt <= 0: continue
                 s = back(tt); tl = tiles[i % N].resize((max(1, int(352 * s)), max(1, int(632 * s))), Image.BILINEAR)
                 fr.paste(tl, (x + 4 + (352 - tl.width) // 2, y + 4 + (632 - tl.height) // 2))
-            d = ImageDraw.Draw(fr); sh_ = int(max(0, t - 0.3) * 26)
+            d = ImageDraw.Draw(fr); sh_ = 4 + int(t * 26)
             typed(d, (SW // 2, 900), 'NEW COLLECTION', fT, sh_, anchor='mm')
             if t > 1.2: typed(d, (SW // 2, 1010), f'{N} colours  |  alvax.in', fT2, int((t - 1.2) * 30), anchor='mm', colourful=False, fill=(235, 235, 235), stroke=0)
             if t > A - 0.25: fr = zoom_blur(fr, (t - (A - 0.25)) / 0.25)
