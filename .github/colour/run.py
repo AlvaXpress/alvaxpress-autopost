@@ -1,0 +1,304 @@
+# Colour reel (desmon, 13 Dec 2026): ONE alvax.in product that comes in several colours, shown colour by colour.
+# The product and its colour names come from the live shop: every product page lists its variants (colour name + hex).
+# Each colour is matched to the product photo whose outfit is closest to that colour, the model gets the AlvaX AI face
+# (a person who does not exist; the outfit is never touched), and the reel cuts through the colours on an upbeat
+# royalty-free track with a short Hindi voice over, the AlvaX corner badge, the WhatsApp number and the logo end card.
+# DRY=yes makes the video only (posts nothing). Runs on GitHub alone, free tools only.
+import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, html
+def sh(*a): subprocess.run(list(a), check=True)
+def log(*a): print(*a, flush=True)
+sh(sys.executable, '-m', 'pip', 'install', '-q', 'rembg', 'onnxruntime', 'numpy<2', 'pillow', 'edge-tts')
+subprocess.run([sys.executable, '-m', 'pip', 'uninstall', '-y', '-q', 'opencv-python-headless', 'opencv-python'])
+sh(sys.executable, '-m', 'pip', 'install', '-q', '--force-reinstall', '--no-deps', 'opencv-contrib-python-headless==4.10.0.84')
+from PIL import Image, ImageDraw, ImageFilter, ImageFont
+import edge_tts, numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, '..', '..'))
+FA = os.path.join(ROOT, '.github/fashion'); VR = os.path.join(ROOT, '.github/voicereel')
+OUT = 'out'; os.makedirs(OUT, exist_ok=True); W = 'work'; os.makedirs(W, exist_ok=True)
+DRY = (os.environ.get('DRY') or '').lower() in ('1', 'yes', 'true')
+SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = os.environ.get('ADMIN_PASSWORD') or ''
+UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
+WA = '+91 89715 92040'; SHOP = 'https://alvax.in'
+DAY = int((time.time() + 19800) // 86400)
+sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
+from rembg import remove, new_session
+RS = new_session('isnet-general-use')
+
+def get(u, binary=False):
+    r = urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read()
+    return r if binary else r.decode('utf-8', 'replace')
+def adm(body):
+    for k in range(4):
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(SITE + '/api/admin', data=json.dumps(body).encode(), headers={'content-type': 'application/json', 'x-admin-password': PW, 'x-job': 'github', **UA}), timeout=120)
+            return json.loads(r.read().decode() or '{}')
+        except Exception as e:
+            if k == 3: raise
+            log('store call retry', str(e)[:120]); time.sleep(5)
+q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
+recent = set(x.get('pid') for x in q[-60:] if x.get('pid') and (x.get('name') or '').startswith('Colours: '))
+
+# 1) a product with 3+ colours (from the shop's own variant list), not shown in a colour reel recently
+def product(slug):
+    t = get(f'{SHOP}/product/{slug}'); p = None
+    for m in re.findall(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', t, re.S):
+        try: data = json.loads(m)
+        except Exception: continue
+        for d in (data if isinstance(data, list) else [data]):
+            if isinstance(d, dict) and d.get('@type') == 'Product':
+                off = d.get('offers') or {}; off = off[0] if isinstance(off, list) and off else off
+                if 'OutOfStock' in str(off.get('availability', '')): return None
+                imgs = d.get('image') or []; imgs = [imgs] if isinstance(imgs, str) else imgs
+                p = {'id': slug, 'sku': d.get('sku') or '', 'name': html.unescape(d.get('name') or slug), 'images': imgs, 'desc': html.unescape(d.get('description') or ''), 'url': f'alvax.in/product/{slug}'}
+    if not p: return None
+    u = t.replace('\\"', '"'); cols = {}
+    for m in re.finditer(r'"productId":"([^"]+)","size":"[^"]*","color":"([^"]+)","colorHex":"(#[0-9a-fA-F]{6})"(.{0,400}?)"markedUnavailable":(true|false)', u):
+        if m.group(1) == p['sku'] and '"isActive":true' in m.group(4) and m.group(5) == 'false': cols.setdefault(m.group(2).strip(), m.group(3))
+    p['colors'] = cols; return p
+want = (os.environ.get('PRODUCT') or '').lower().replace(' ', '-')
+sm = get(SHOP + '/sitemap.xml')
+slugs = list(dict.fromkeys(re.findall(r'<loc>https://alvax\.in/product/([^<]+)</loc>', sm)))
+slugs = [x for x in slugs if (want in x if want else not re.search(r'(^|-)(men|mens|boys?|kids?|baby)(-|$)', x))]
+rnd = random.Random(DAY * 11 + int(os.environ.get('SEED') or 0)); rnd.shuffle(slugs)
+slugs.sort(key=lambda s: s in recent)
+
+def garment_lab(im, face):
+    # the outfit's main colour: model cut out, face/skin/hair dropped, biggest colour cluster (in Lab)
+    sm_ = im.resize((im.width * 360 // im.height, 360)) if im.height > 360 else im
+    k = sm_.height / im.height
+    m = np.array(remove(sm_, session=RS, only_mask=True)) > 128
+    a = np.array(sm_.convert('RGB')); fx, fy, fw, fh = [int(v * k) for v in face]
+    m[:max(0, fy + int(fh * 1.25))] = False  # everything above the chin
+    ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); skin = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
+    px = cv2.cvtColor(a, cv2.COLOR_RGB2LAB)[m & ~skin].reshape(-1, 3).astype(np.float32)
+    if len(px) < 500: return None
+    _, lab_, cen = cv2.kmeans(px, 3, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)
+    return cen[np.bincount(lab_.ravel()).argmax()]
+def hex_lab(h):
+    rgb = np.uint8([[[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]]]); return cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
+def dE(a, b):  # OpenCV 8-bit Lab -> CIE scale, then a plain distance with lightness weighted down (photo lighting varies)
+    a = np.array([a[0] * 100 / 255, a[1] - 128, a[2] - 128]); b = np.array([b[0] * 100 / 255, b[1] - 128, b[2] - 128])
+    return float(np.sqrt(0.5 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2))
+
+P = None; picks = []
+for slug in slugs[:400]:
+    try: p = product(slug)
+    except Exception as e: log('skip', slug, str(e)[:80]); continue
+    if not p or len(p['colors']) < 3 or len(p['images']) < 3: continue
+    log('Candidate:', p['name'], '|', ', '.join(p['colors']), '|', len(p['images']), 'photos')
+    cands = []
+    for i, u in enumerate([x for x in p['images'][:20] if str(x).startswith('https://')]):
+        try:
+            im = Image.open(io.BytesIO(get(u, True))).convert('RGB')
+            if min(im.size) < 700: continue
+            fn = os.path.join(W, f'src{i}.jpg'); im.save(fn, quality=97)
+            fs = faceblur.faces(cv2.imread(fn))
+            if len(fs) != 1: continue  # one model only (no collages / two-up photos)
+            face = fs[0]
+            if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height: continue  # a head-and-shoulders crop or a face too low
+            g = garment_lab(im, face)
+            if g is not None: cands.append((fn, face, g, im.size))
+        except Exception as e: log('photo skip', str(e)[:100])
+    # each colour gets the closest photo (each photo used once), only when it is a real match
+    pairs = sorted((dE(c[2], hex_lab(hx)), ci, nm) for ci, c in enumerate(cands) for nm, hx in p['colors'].items())
+    used_c, used_n, got = set(), set(), []
+    for d, ci, nm in pairs:
+        if d > 38 or ci in used_c or nm in used_n: continue
+        used_c.add(ci); used_n.add(nm); got.append((nm, p['colors'][nm], cands[ci], round(d, 1)))
+    log('Matched:', [(g[0], g[3], os.path.basename(g[2][0])) for g in got])
+    if len(got) >= 3:
+        order = list(p['colors']); got.sort(key=lambda g: order.index(g[0])); P, picks = p, got[:6]; break
+if not P: log('no product with 3+ matching colour photos - nothing posted'); sys.exit(0)
+name = P['name']; low = name.lower(); N = len(picks)
+kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
+log('Product:', name, '| colours:', [g[0] for g in picks])
+
+# 2) the AlvaX model's face on every photo (same seed, so she looks like the same woman in every colour)
+env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
+shots = []
+for k, (nm, hx, c, d) in enumerate(picks):
+    dst = os.path.join(W, f'face{k}.jpg')
+    r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), c[0], dst, '9'], env=env)
+    if r.returncode != 0 or not os.path.exists(dst): log('face repaint failed - colour dropped:', nm); continue
+    shots.append((nm, hx, dst))
+if len(shots) < 3: log('fewer than 3 colours left - nothing posted'); sys.exit(0)
+N = len(shots)
+
+# 3) HD frames: Real-ESRGAN (free, BSD-3, CPU) when the photo is small; photo fitted to the width, blurred copy behind
+_ESR = {}
+def esr(bgr, out_w):
+    try:
+        if 'm' not in _ESR:
+            sh(sys.executable, '-m', 'pip', 'install', '-q', 'torch', 'torchvision', '--index-url', 'https://download.pytorch.org/whl/cpu')
+            sh(sys.executable, '-m', 'pip', 'install', '-q', 'setuptools', 'basicsr', 'realesrgan', 'numpy<2')
+            import setuptools, importlib.util  # noqa
+            dp = os.path.join(os.path.dirname(importlib.util.find_spec('basicsr').origin), 'data', 'degradations.py')
+            s_ = open(dp).read(); open(dp, 'w').write(s_.replace('torchvision.transforms.functional_tensor', 'torchvision.transforms.functional'))
+            import torch; torch.set_num_threads(os.cpu_count() or 4)
+            from realesrgan import RealESRGANer
+            from realesrgan.archs.srvgg_arch import SRVGGNetCompact
+            net = SRVGGNetCompact(num_in_ch=3, num_out_ch=3, num_feat=64, num_conv=32, upscale=4, act_type='prelu')
+            _ESR['m'] = RealESRGANer(scale=4, model_path='https://github.com/xinntao/Real-ESRGAN/releases/download/v0.2.5.0/realesr-general-x4v3.pth', model=net, tile=0, half=False)
+        out, _ = _ESR['m'].enhance(bgr, outscale=out_w / bgr.shape[1]); return out
+    except Exception as e:
+        log('Real-ESRGAN unavailable, Lanczos instead:', str(e)[:200]); return cv2.resize(bgr, (out_w, round(bgr.shape[0] * out_w / bgr.shape[1])), interpolation=cv2.INTER_LANCZOS4)
+HW, HH = 1620, 2880  # frames are made at 1.5x and scaled down while the camera moves, so every frame stays sharp
+def frame(src, dst):
+    im = Image.open(src).convert('RGB')
+    if im.width < HW: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), HW), cv2.COLOR_BGR2RGB))
+    s = min(HW / im.width, (HH - 300) / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+    bs = max(HW / im.width, HH / im.height); bg = im.resize((round(im.width * bs) + 2, round(im.height * bs) + 2), Image.LANCZOS)
+    bg = bg.crop(((bg.width - HW) // 2, (bg.height - HH) // 2, (bg.width - HW) // 2 + HW, (bg.height - HH) // 2 + HH)).filter(ImageFilter.GaussianBlur(40))
+    bg = Image.blend(bg, Image.new('RGB', bg.size, (20, 16, 18)), 0.35)
+    y = max(150, (HH - fg.height) // 2 - 120)
+    bg.paste(fg, ((HW - fg.width) // 2, y)); bg.save(dst, quality=97)
+for k, (nm, hx, src) in enumerate(shots): frame(src, os.path.join(W, f'hd{k}.jpg'))
+log('HD frames ready')
+
+# 4) words: Hindi voice over, colour labels, hook
+FD = os.path.join(FA, 'fonts'); FB = os.path.join(FD, 'Poppins-SemiBold.ttf'); FM = os.path.join(FD, 'Poppins-Medium.ttf'); FS = os.path.join(FD, 'DMSerifDisplay-Italic.ttf')
+NUMH = ['', 'ek', 'do', 'teen', 'chaar', 'paanch', 'chhe']
+names = [s[0] for s in shots]
+say = (f'Ek {kind}, {NUMH[N]} khoobsurat colours. ' + ', '.join(names) + '. Aapka favourite kaunsa hai? Comment mein number likhiye. '
+       'Order ke liye WhatsApp kijiye. Shop with us, alvax dot in.')
+asyncio.run(edge_tts.Communicate(say, 'hi-IN-SwaraNeural', rate='+2%', pitch='+6Hz').save(os.path.join(W, 'voice.mp3')))
+def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
+vd = dur(os.path.join(W, 'voice.mp3'))
+HOOKS = [f'1 {kind}, {N} colours. Which one is yours?', f'Same {kind}, {N} different vibes', f'Pick your colour: 1 to {N}', f'{N} colours. Only 1 favourite?']
+hook = HOOKS[DAY % len(HOOKS)]
+def card(path, text, size=60, maxw=780, x=44):
+    ft = ImageFont.truetype(FB, size); img = Image.new('RGBA', (1080, 600), (0, 0, 0, 0)); d = ImageDraw.Draw(img); lines = ['']
+    for w_ in text.split():
+        if d.textlength((lines[-1] + ' ' + w_).strip(), font=ft) > maxw: lines.append(w_)
+        else: lines[-1] = (lines[-1] + ' ' + w_).strip()
+    lw = max(d.textlength(l, font=ft) for l in lines); lh = int(size * 1.3); hgt = lh * len(lines) + 40
+    d.rounded_rectangle((x, 0, x + lw + 56, hgt), radius=26, fill=(15, 12, 14, 180))
+    for i, l in enumerate(lines): d.text((x + 28, 20 + lh * i), l, font=ft, fill='white')
+    img.crop((0, 0, 1080, hgt + 4)).save(path)
+card(os.path.join(W, 'hook.png'), hook)
+def label(path, k, nm, hx):
+    # colour chip: a round swatch in the shop's own colour + the colour name + "2/5"
+    ft = ImageFont.truetype(FB, 62); fs_ = ImageFont.truetype(FM, 40); img = Image.new('RGBA', (1080, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    t = nm.title(); n_ = f'{k + 1}/{N}'; tw = d.textlength(t, font=ft) + d.textlength(n_, font=fs_) + 40
+    x1 = int((1080 - tw - 140) / 2); d.rounded_rectangle((x1, 10, x1 + int(tw) + 140, 130), radius=60, fill=(255, 255, 255, 240))
+    d.ellipse((x1 + 22, 28, x1 + 106, 112), fill=hx, outline=(30, 30, 30), width=3)
+    d.text((x1 + 126, 70), t, font=ft, fill=(20, 20, 20), anchor='lm')
+    d.text((x1 + 126 + d.textlength(t, font=ft) + 24, 74), n_, font=fs_, fill=(120, 120, 120), anchor='lm'); img.save(path)
+for k, (nm, hx, _) in enumerate(shots): label(os.path.join(W, f'lab{k}.png'), k, nm, hx)
+def wa_pill(path):
+    img = Image.new('RGBA', (1080, 130), (0, 0, 0, 0)); d = ImageDraw.Draw(img); ft = ImageFont.truetype(FB, 50)
+    t2 = d.textlength(WA, font=ft); x1 = int((1080 - t2 - 124) / 2)
+    d.rounded_rectangle((x1, 15, x1 + int(t2) + 124, 115), radius=50, fill=(255, 255, 255, 242))
+    ic = Image.open(os.path.join(FA, 'whatsapp-logo.png')).convert('RGBA').resize((74, 74), Image.LANCZOS); img.alpha_composite(ic, (x1 + 20, 28))
+    d.text((x1 + 108, 65), WA, font=ft, fill=(20, 20, 20, 255), anchor='lm'); img.save(path)
+wa_pill(os.path.join(W, 'wa.png'))
+def logo_mark(path, size=184):
+    b = Image.open(os.path.join(FA, 'alvax-logo-badge.png')).convert('RGBA').resize((size, size), Image.LANCZOS)
+    pad = 24; img = Image.new('RGBA', (size + 2 * pad, size + 2 * pad), (0, 0, 0, 0))
+    sh_ = Image.new('L', img.size, 0); ImageDraw.Draw(sh_).ellipse((pad, pad + 6, pad + size, pad + size + 6), fill=110)
+    img.paste((0, 0, 0, 255), (0, 0), sh_.filter(ImageFilter.GaussianBlur(9))); img.alpha_composite(b, (pad, pad)); img.save(path); return pad
+LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 184 - 40 - LPAD, 200 - LPAD
+# the "pick one" grid: every colour side by side with its number
+cols_ = 2 if N <= 4 else 3; rows_ = (N + cols_ - 1) // cols_; tw_, th_ = 1080 // cols_, 1400 // rows_
+grid = Image.new('RGB', (1080, 1920), (24, 18, 22)); gd = ImageDraw.Draw(grid)
+gd.text((540, 300), 'Which colour is yours?', font=ImageFont.truetype(FS, 84), fill='white', anchor='mm')
+gd.text((540, 395), f'Comment 1 to {N}', font=ImageFont.truetype(FB, 54), fill=(255, 214, 120), anchor='mm')
+for k, (nm, hx, src) in enumerate(shots):
+    im = Image.open(src).convert('RGB'); s = max(tw_ / im.width, th_ / im.height); im = im.resize((round(im.width * s) + 1, round(im.height * s) + 1), Image.LANCZOS)
+    im = im.crop(((im.width - tw_) // 2, int((im.height - th_) * 0.25), (im.width - tw_) // 2 + tw_ - 8, int((im.height - th_) * 0.25) + th_ - 8))
+    r_, c_ = divmod(k, cols_); x = c_ * tw_ + 4 + (1080 - cols_ * tw_) // 2; y = 470 + r_ * th_
+    if r_ == rows_ - 1 and N % cols_: x += (cols_ - N % cols_) * tw_ // 2  # centre a short last row
+    grid.paste(im, (x, y)); gd.ellipse((x + 14, y + 14, x + 94, y + 94), fill=(255, 255, 255)); gd.text((x + 54, y + 54), str(k + 1), font=ImageFont.truetype(FB, 50), fill=(20, 20, 20), anchor='mm')
+    gd.rounded_rectangle((x + 14, y + th_ - 70, x + 14 + gd.textlength(nm.title(), font=ImageFont.truetype(FM, 36)) + 30, y + th_ - 22), radius=22, fill=(255, 255, 255))
+    gd.text((x + 29, y + th_ - 46), nm.title(), font=ImageFont.truetype(FM, 36), fill=(20, 20, 20), anchor='lm')
+grid.save(os.path.join(W, 'grid.png'))
+end = Image.open(os.path.join(W, 'hd0.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(22))
+end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.45); d = ImageDraw.Draw(end)
+lg = Image.open(os.path.join(FA, 'alvax-logo-clean.png')).convert('RGBA'); lg = lg.resize((560, round(lg.height * 560 / lg.width)), Image.LANCZOS)
+end.paste(lg, ((1080 - lg.width) // 2, 250), lg)
+d.text((540, 930), 'Shop with us', font=ImageFont.truetype(FS, 112), fill='white', anchor='mm')
+d.text((540, 1065), 'alvax.in', font=ImageFont.truetype(FB, 150), fill=(255, 214, 120), anchor='mm')
+d.line((380, 1175, 700, 1175), fill=(255, 214, 120), width=4)
+d.text((540, 1240), f'{N} colours available', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
+d.text((540, 1340), 'Follow @alvax.in', font=ImageFont.truetype(FB, 58), fill=(255, 214, 120), anchor='mm')
+end.save(os.path.join(W, 'end.png'))
+
+# 5) timing: the first colour holds while the hook is read, then quick cuts through the colours, the grid, the end card;
+# stretched a little if the voice is longer
+GRID, END, XF = 2.6, 2.8, 0.3
+first = 2.6; each = max(1.5, min(2.4, (vd + 0.8 - first - GRID - END + XF * (N + 1)) / max(1, N - 1)))
+durs = [first] + [each] * (N - 1) + [GRID, END]
+total0 = sum(durs) + 1
+ins, fc = [], ''
+MOVES = [(1.00, 1.07, 0.5, 0.5, 0.30, 0.38), (1.08, 1.00, 0.5, 0.5, 0.45, 0.35), (1.05, 1.05, 0.40, 0.60, 0.40, 0.40), (1.04, 1.10, 0.5, 0.5, 0.55, 0.45)]
+for k in range(N):
+    T = durs[k]; ins += ['-loop', '1', '-framerate', '30', '-t', f'{T:.2f}', '-i', os.path.join(W, f'hd{k}.jpg')]
+    z0, z1, xa, xb, ya, yb = MOVES[(k + DAY) % len(MOVES)]
+    E = f'(0.5-0.5*cos(PI*min(1,t/{T:.2f})))'; Z = f'({z0}+({z1 - z0:.3f})*{E})'
+    fc += (f"[{k}:v]fps=30,setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
+           f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1,format=yuv420p[p{k}];")
+ins += ['-loop', '1', '-framerate', '30', '-t', f'{GRID:.2f}', '-i', os.path.join(W, 'grid.png'), '-loop', '1', '-framerate', '30', '-t', f'{END:.2f}', '-i', os.path.join(W, 'end.png')]
+fc += f'[{N}:v]fps=30,setsar=1,format=yuv420p[p{N}];[{N + 1}:v]fps=30,setsar=1,format=yuv420p[p{N + 1}];'
+# overlays per colour shot: label chip (pops in), corner logo; hook over the first shot
+o = N + 2; lab_in = []
+for k in range(N): ins += ['-loop', '1', '-t', f'{durs[k]:.2f}', '-i', os.path.join(W, f'lab{k}.png')]; lab_in.append(o + k)
+o += N; ins += ['-loop', '1', '-t', '2.5', '-i', os.path.join(W, 'hook.png'), '-loop', '1', '-t', f'{total0:.2f}', '-i', os.path.join(W, 'logo.png'), '-i', os.path.join(W, 'wa.png')]
+HKI, LGI, WAI = o, o + 1, o + 2
+fc += f'[{LGI}:v]format=rgba,split={N}' + ''.join(f'[lg{k}]' for k in range(N)) + ';'
+for k in range(N):
+    fc += f'[{lab_in[k]}:v]format=rgba,fade=t=in:st=0.1:d=0.25:alpha=1[l{k}];[p{k}][l{k}]overlay=0:1480:format=auto[q{k}];[q{k}][lg{k}]overlay={LX}:{LY}:format=auto,format=yuv420p[r{k}];'
+fc += f'[{HKI}:v]format=rgba,fade=t=out:st=2.1:d=0.4:alpha=1[hk];[r0][hk]overlay=0:430:eof_action=pass:format=auto,format=yuv420p[r0h];'
+seq = ['r0h'] + [f'r{k}' for k in range(1, N)] + [f'p{N}', f'p{N + 1}']
+TR = ['slideleft', 'smoothleft', 'slideup', 'wipeleft', 'circleopen', 'smoothup']
+cur, off = seq[0], durs[0] - XF
+for i in range(1, len(seq)):
+    tr = 'fade' if i == len(seq) - 1 else TR[(i + DAY) % len(TR)]
+    fc += f'[{cur}][{seq[i]}]xfade=transition={tr}:duration={XF}:offset={off:.2f}[x{i}];'; cur = f'x{i}'; off += durs[i] - XF
+total = off + XF
+fc += f'[{cur}][{WAI}:v]overlay=0:1660:format=auto,cas=0.4,format=yuv420p[v];'
+credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
+MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
+ins += ['-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus)]
+VI, MI = WAI + 1, WAI + 2
+fc += (f'[{VI}:a]adelay=500|500,volume=1.15,asplit[vo][sc];[{MI}:a]volume=0.42,afade=t=in:d=0.3,afade=t=out:st={total - 1.5:.2f}:d=1.5[m0];'
+       f'[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]')
+sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-map', '[a]', '-t', f'{total:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film',
+   '-crf', '15', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p', '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709',
+   '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
+if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
+    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
+    shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
+log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus)
+# contact sheet for review
+sheet = Image.new('RGB', (360 * (N + 2), 640), 'white')
+for i, f in enumerate([os.path.join(W, f'hd{k}.jpg') for k in range(N)] + [os.path.join(W, 'grid.png'), os.path.join(W, 'end.png')]): sheet.paste(Image.open(f).convert('RGB').resize((360, 640), Image.LANCZOS), (360 * i, 0))
+sheet.save(os.path.join(OUT, 'frames.jpg'), quality=88)
+
+# 6) caption
+TAGS = {'saree': '#saree #sareelove #partywearsaree', 'anarkali': '#anarkali #anarkalisuit #ethnicgown', 'gown': '#ethnicgown #partywear #indowestern',
+        'lehenga': '#lehenga #lehengacholi #weddingguestoutfit'}.get(kind.split()[0], '#kurtaset #kurti #ethnicwear')
+title = re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U)).strip(); title = title.title() if title.isupper() else title
+cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()}' for k, s in enumerate(shots)], '',
+                 f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '🤖 Shown on our AI model', '',
+                 ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
+open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
+Image.open(os.path.join(W, 'hd0.jpg')).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=85)
+if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
+
+# 7) post through the store (same path as the other reels)
+cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
+mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id']})
+CH = 525000; n = (len(mp4) + CH - 1) // CH
+for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
+adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')
+st = ''
+for k in range(14):
+    try: urllib.request.urlopen(urllib.request.Request(SITE + '/api/socialrun', data=b'', method='POST', headers=UA), timeout=120)
+    except Exception: pass
+    time.sleep(5 if k < 1 else 30)
+    x = next((y for y in (adm({'action': 'socialGet'}).get('q') or []) if y.get('id') == a['id']), None); st = x.get('st') if x else 'gone'; log('status', st, (x or {}).get('err', ''))
+    if st == 'posted': break
+    if st in ('failed', 'missed'): sys.exit('post failed: ' + str((x or {}).get('err')))
+log('final status', st)
