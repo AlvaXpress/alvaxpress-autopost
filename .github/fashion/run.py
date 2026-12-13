@@ -281,7 +281,8 @@ d.line((380, 1175, 700, 1175), fill=(255, 214, 120), width=4)
 d.text((540, 1240), 'New styles every day', font=ImageFont.truetype(FM, 50), fill='white', anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
-MUS = [m for m in ['mk-werq.mp3', 'mk-cool-vibes.mp3', 'mk-electro-cabello.mp3', 'mk-groove-grove.mp3', 'mk-disco-medusae.mp3', 'mk-chill-wave.mp3', 'mk-funky-chunk.mp3', 'mk-bossa-antigua.mp3', 'mk-hyperfun.mp3', 'mk-airport-lounge.mp3', 'summer-madness.mp3', 'eastbound.mp3']  # modern beats (13 Dec 2026), a new one each reel if os.path.exists(os.path.join(ROOT, 'music', m))]
+# modern beats (13 Dec 2026), a new one each reel
+MUS = [m for m in ['mk-werq.mp3', 'mk-cool-vibes.mp3', 'mk-electro-cabello.mp3', 'mk-groove-grove.mp3', 'mk-disco-medusae.mp3', 'mk-chill-wave.mp3', 'mk-funky-chunk.mp3', 'mk-bossa-antigua.mp3', 'mk-hyperfun.mp3', 'mk-airport-lounge.mp3', 'summer-madness.mp3', 'eastbound.mp3'] if os.path.exists(os.path.join(ROOT, 'music', m))]
 mus = MUS[DAY % len(MUS)]
 sh('ffmpeg', '-y', '-v', 'error', '-stream_loop', '3', '-i', os.path.join(W, 'loop.mp4'), '-loop', '1', '-t', f'{END}', '-i', os.path.join(W, 'end.png'), '-i', os.path.join(W, 'wa.png'),
    '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-i', os.path.join(W, 'logo.png'), '-filter_complex',
