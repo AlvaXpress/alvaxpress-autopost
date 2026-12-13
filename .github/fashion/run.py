@@ -84,6 +84,10 @@ def full_body(img, face):
     if not len(rows): return False
     if not (m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2): return False
     fx, fy, fw, fh = [v // 4 for v in face]
+    # the face must sit at the top of the cut-out and be a normal size for a standing person (rejects collages where the
+    # biggest shape is a hanging dupatta or a flat-lay and the model is only a small inset)
+    hh = rows[-1] - rows[0] + 1
+    if fy - rows[0] > 0.22 * hh or fh < 0.05 * hh or fh > 0.2 * hh: log('skip (face not at the top of a standing figure)'); return False
     widths = [np.ptp(np.where(m[r])[0]) for r in range(fy + fh // 4, min(h, fy + fh)) if m[r].any()]
     if widths and max(widths) > 2.3 * fw: log('skip (selfie / hand by face)'); return False
     return True
