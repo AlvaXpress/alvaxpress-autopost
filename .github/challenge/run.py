@@ -76,8 +76,8 @@ def product(slug):
     p['videos'] = list(dict.fromkeys(v for v in vids if not re.search(r'logo|banner|hero|background|/bg', v.lower())))[:3]
     for v in p['videos']: VSEEN.setdefault(v, set()).add(slug)
     if p['videos']: log('Videos on page:', p['videos'])
-    elif PREFER_VIDEO and len(VSEEN) == 0 and not _dbg:  # sample runs: show how the page mentions video, once
-        _dbg.append(1); log('video mentions:', [u[max(0, m.start() - 120):m.start() + 160] for m in re.finditer(r'(?i)video', u)][:8])
+    elif PREFER_VIDEO and len(VSEEN) == 0 and len(_dbg) < 3:  # sample runs: show how the page mentions video, once
+        _dbg.append(1); log('video mentions:', re.findall(r'"[A-Za-z_]*[Vv]ideo[A-Za-z_]*"\s*:\s*[^,}]{0,160}', u)[:6], re.findall(r'[^"\s]*(?:youtu|vimeo|\.m3u8|stream)[^"\s]{0,120}', u)[:6])
     return p
 want = (os.environ.get('PRODUCT') or '').lower().replace(' ', '-')
 sm = get(SHOP + '/sitemap.xml')
@@ -98,6 +98,19 @@ def garment_lab(im, face):
     if len(px) < 500: return None
     _, lab_, cen = cv2.kmeans(px, 3, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)
     return cen[np.bincount(lab_.ravel()).argmax()]
+def full_body(img, face):
+    # (from the fashion reel) the whole model in frame, face at the top of a standing figure: rejects collages,
+    # flat-lays with a small inset model, and mirror selfies
+    m = np.array(remove(img.resize((img.width // 4, img.height // 4)), session=RS, only_mask=True)) > 128
+    h, w = m.shape; rows = np.where(m.any(axis=1))[0]
+    if not len(rows): return False
+    if not (m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2): return False
+    fx, fy, fw, fh = [v // 4 for v in face]
+    hh = rows[-1] - rows[0] + 1
+    if fy - rows[0] > 0.22 * hh or fh < 0.05 * hh or fh > 0.2 * hh: return False
+    widths = [np.ptp(np.where(m[r])[0]) for r in range(fy + fh // 4, min(h, fy + fh)) if m[r].any()]
+    if widths and max(widths) > 2.3 * fw: return False
+    return True
 def hex_lab(h):
     rgb = np.uint8([[[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]]]); return cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
 def dE(a, b):
@@ -125,12 +138,14 @@ for slug in cands():
             if min(im.size) < 700: continue
             fn = os.path.join(W, f'src_{slug[:20]}_{i}.jpg'); im.save(fn, quality=97)
             fs = faceblur.faces(cv2.imread(fn))
-            if len(fs) > 1: continue  # collages / two-up photos
-            face = fs[0] if fs else None
-            if face is not None and (face[3] > 0.2 * im.height or face[1] > 0.35 * im.height): continue  # close-up crops
-            photos.append((fn, face, garment_lab(im, face) if face is not None else None))
+            # model photos only: flat-lays from suppliers often carry their own printed colour labels, which can
+            # contradict our colour chips, so they are never used
+            if len(fs) != 1: continue
+            face = fs[0]
+            if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height or not full_body(im, face): continue
+            photos.append((fn, face, garment_lab(im, face)))
         except Exception as e: log('photo skip', str(e)[:100])
-    if len(photos) < 2: log('not enough clean photos:', p['name']); continue
+    if len(photos) < 2: log('not enough clean model photos:', p['name']); continue
     P = p; break
 if not P: log('no usable product today - nothing posted'); sys.exit(0)
 name = P['name']; low = (name + ' ' + P['desc']).lower(); nlow = name.lower()
@@ -177,7 +192,7 @@ cols = P['colors']
 pairs = sorted((dE(ph[2], hex_lab(hx)), pi, nm) for pi, ph in enumerate(photos) if ph[2] is not None for nm, hx in cols.items())
 uc, un, cshots = set(), set(), []
 for d, pi, nm in pairs:
-    if d > 38 or pi in uc or nm in un: continue
+    if d > 26 or pi in uc or nm in un: continue
     uc.add(pi); un.add(nm); cshots.append((nm, cols[nm], pi))
 order = list(cols); cshots.sort(key=lambda g: order.index(g[0])); cshots = cshots[:4]
 if len(cshots) < 2: cshots = []  # one matched colour says nothing: show the swatches instead
@@ -210,13 +225,18 @@ def esr(bgr, out_w):
     except Exception as e:
         log('Real-ESRGAN unavailable, Lanczos instead:', str(e)[:200]); return cv2.resize(bgr, (out_w, round(bgr.shape[0] * out_w / bgr.shape[1])), interpolation=cv2.INTER_LANCZOS4)
 HW, HH = 1620, 2880
-def frame(src, dst, fill=False):
-    # fill=True: photo fills the whole screen (hook); else the full outfit fitted, blurred copy behind
+def frame(src, dst, fill=False, low=False):
+    # default: the full outfit fitted, blurred copy behind. low=True (hook): the whole outfit in the lower 60 %, so the
+    # DAY N/365 banner and the hook caption sit above her head and never cover the outfit
     im = Image.open(src).convert('RGB')
     if im.width < HW: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), HW), cv2.COLOR_BGR2RGB))
     bs = max(HW / im.width, HH / im.height); bg = im.resize((round(im.width * bs) + 2, round(im.height * bs) + 2), Image.LANCZOS)
     top = 0 if fill else (bg.height - HH) // 2
     bg = bg.crop(((bg.width - HW) // 2, top, (bg.width - HW) // 2 + HW, top + HH))
+    if low:
+        bg = Image.blend(bg.filter(ImageFilter.GaussianBlur(44)), Image.new('RGB', bg.size, (16, 12, 14)), 0.55)
+        s = min(HW / im.width, 1680 / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
+        bg.paste(fg, ((HW - fg.width) // 2, HH - fg.height)); bg.save(dst, quality=97); return dst
     if not fill:
         bg = Image.blend(bg.filter(ImageFilter.GaussianBlur(40)), Image.new('RGB', bg.size, (20, 16, 18)), 0.35)
         s = min(HW / im.width, (HH - 300) / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
@@ -227,23 +247,23 @@ def frame(src, dst, fill=False):
 fab_hi = fab[1] if fab else ''; fab_en = fab[0] if fab else ''
 nc = len(cols)
 cnames = list(cols)[:6]
-HOOKS_HI = [f'दोस्त, मैंने एक चैलेंज शुरू किया है। एक साल में एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस। आज है डे {N}!',
-            f'एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस। ये है मेरा चैलेंज, और आज है डे {N}!',
-            f'क्लोदिंग बिज़नेस चैलेंज, डे {N}। रोज़ एक नया प्रोडक्ट, एक साल तक!']
-HOOKS_EN = [f'Dost, maine ek challenge start kiya hai: 1 saal mein 1 profitable clothing business. Aaj Day {N}!',
-            f'1 saal, 1 profitable clothing business. Yeh mera challenge hai, aur aaj Day {N}!',
-            f'Clothing business challenge, Day {N}. Roz ek naya product, poore 1 saal!']
+HOOKS_HI = [f'दोस्त, मैंने चैलेंज लिया है: एक साल में प्रॉफ़िटेबल क्लोदिंग बिज़नेस! आज डे {N}।',
+            f'एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस। ये मेरा चैलेंज है, आज डे {N}!',
+            f'क्लोदिंग बिज़नेस चैलेंज, डे {N}। रोज़ एक नया प्रोडक्ट!']
+HOOKS_EN = [f'Dost, maine challenge liya hai: 1 saal mein profitable clothing business! Aaj Day {N}.',
+            f'1 saal, 1 profitable clothing business. Yeh mera challenge hai, aaj Day {N}!',
+            f'Clothing business challenge, Day {N}. Roz ek naya product!']
 hk = 0 if N <= 3 else N % len(HOOKS_HI)
 lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
-p_hi = f'आज का प्रोडक्ट है ये {kind_hi}।' + (f' फ़ैब्रिक है {fab_hi}' + (f', और इसमें है {feat[1]}।' if feat else '।') if fab else (f' इसमें है {feat[1]}।' if feat else '')) + (f' कीमत सिर्फ़ {price} रुपये।' if price else '')
-p_en = f'Aaj ka product: {kind_en}.' + (f' Fabric: {fab_en}' + (f', with {feat[0]}.' if feat else '.') if fab else (f' {feat[0]}.' if feat else '')) + (f' Price sirf ₹{price}.' if price else '')
+p_hi = f'आज का प्रोडक्ट: {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '।' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
+p_en = f'Aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '.' + (f' Sirf ₹{price}!' if price else '')
 lines_hi.append(p_hi); lines_en.append(p_en)
 if nc >= 2:
-    lines_hi.append(f'ये {nc} कलर्स में मिलता है: ' + ', '.join(cnames) + '।'); lines_en.append(f'{nc} colours mein available: ' + ', '.join(c.title() for c in cnames) + '.')
+    lines_hi.append(f'{nc} कलर्स में मिलता है।' if nc <= 3 else f'पूरे {nc} कलर्स में!'); lines_en.append(f'{nc} colours mein available!')
 elif nc == 1:
     lines_hi.append(f'कलर है {cnames[0]}।'); lines_en.append(f'Colour: {cnames[0].title()}.')
-lines_hi.append(f'आपको कौन सा कलर पसंद आया? कमेंट में बताओ। ऑर्डर के लिए व्हाट्सऐप करो, या विज़िट करो alvax डॉट इन। कल मिलते हैं डे {N + 1} में!')
-lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Order: WhatsApp ya alvax.in. Kal milte hain Day {N + 1} mein!')
+lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! ऑर्डर: alvax डॉट इन। कल मिलते हैं, डे {N + 1}!')
+lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Kal milte hain, Day {N + 1}!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
     out = []
@@ -257,7 +277,7 @@ def voices(rate):
         out.append(dur(f))
     return out
 RATE = '+8%'; vd = voices(RATE)
-if sum(vd) > 26.5: RATE = '+18%'; vd = voices(RATE)
+if sum(vd) > 24: RATE = '+15%'; vd = voices(RATE)
 log('Voice', VOICE_NAME, RATE, [round(x, 2) for x in vd])
 
 # 5) scenes. Each scene lasts as long as its line (+ a breath); the whole reel lands in 20-30 s
@@ -296,7 +316,7 @@ def typed_frames(name_, text, secs, type_secs, y_box_size=56, maxw=900):
 
 def day_banner(path, big=True):
     # the series mark: "CLOTHING BUSINESS CHALLENGE" pill + "DAY N/365"; small version stays in the corner on later scenes
-    img = Image.new('RGBA', (1080, 560 if big else 150), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    img = Image.new('RGBA', (1080, 440 if big else 150), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     if big:
         t = 'CLOTHING BUSINESS CHALLENGE'; ft = F(FB, 46); tw = d.textlength(t, font=ft)
         d.rounded_rectangle(((1080 - tw) / 2 - 34, 20, (1080 + tw) / 2 + 34, 100), radius=40, fill=(230, 30, 50, 245))
@@ -309,9 +329,8 @@ def day_banner(path, big=True):
         d.text((x0, 120), big_t, font=fb, fill=GOLD, stroke_width=6, stroke_fill=(20, 12, 10))
         d.text((x0 + bw + 10, 222), sm_t, font=fs_, fill='white', stroke_width=5, stroke_fill=(20, 12, 10))
         # progress bar: how far into the year
-        bx0, bx1, by = 190, 890, 430; d.rounded_rectangle((bx0, by, bx1, by + 26), radius=13, fill=(255, 255, 255, 120))
-        d.rounded_rectangle((bx0, by, bx0 + max(26, int((bx1 - bx0) * N / 365)), by + 26), radius=13, fill=GOLD)
-        d.text((540, by + 70), f'{N} of 365 days', font=F(FM, 38), fill='white', anchor='mm', stroke_width=3, stroke_fill=(0, 0, 0))
+        bx0, bx1, by = 240, 840, 390; d.rounded_rectangle((bx0, by, bx1, by + 24), radius=12, fill=(255, 255, 255, 110))
+        d.rounded_rectangle((bx0, by, bx0 + max(24, int((bx1 - bx0) * N / 365)), by + 24), radius=12, fill=GOLD)
     else:
         t = f'DAY {N}/365'; ft = F(FB, 50); tw = d.textlength(t, font=ft)
         d.rounded_rectangle((44, 30, 44 + tw + 56, 120), radius=45, fill=(230, 30, 50, 240)); d.text((72, 75), t, font=ft, fill='white', anchor='lm')
@@ -320,14 +339,18 @@ day_banner(os.path.join(W, 'banner.png'), True); day_banner(os.path.join(W, 'tag
 
 def info_card(path):
     # today's product facts, all from the product page
-    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Detail', feat[0])] if feat else []) + \
-           ([('Colours', f'{nc} options')] if nc >= 2 else []) + ([('Price', f'₹{price}')] if price else [])
-    ft_k, ft_v = F(FM, 44), F(FB, 56); h = 130 + 92 * len(rows); img = Image.new('RGBA', (1080, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
-    d.rounded_rectangle((60, 0, 1020, h), radius=36, fill=(255, 255, 255, 236))
-    d.text((100, 62), "AAJ KA PRODUCT", font=F(FB, 46), fill=(230, 30, 50), anchor='lm')
+    # a compact strip: "AAJ KA PRODUCT", then the facts as 2 x 2 tiles, so most of the outfit stays visible
+    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Colours', f'{nc} options')] if nc >= 2 else ([('Detail', feat[0])] if feat else [])) + ([('Price', f'₹{price}')] if price else [])
+    rows = rows[:4]; nr = (len(rows) + 1) // 2; h = 84 + 104 * nr; img = Image.new('RGBA', (1080, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    d.rounded_rectangle((50, 0, 1030, h), radius=34, fill=(255, 255, 255, 232))
+    d.rounded_rectangle((50, 0, 1030, 70), radius=34, fill=(230, 30, 50)); d.rectangle((50, 40, 1030, 70), fill=(230, 30, 50))
+    d.text((540, 36), 'AAJ KA PRODUCT', font=F(FB, 40), fill='white', anchor='mm')
     for i, (k, v) in enumerate(rows):
-        y = 140 + 92 * i; d.text((100, y), k, font=ft_k, fill=(110, 110, 110), anchor='lm'); d.text((360, y), v, font=ft_v, fill=(20, 20, 20), anchor='lm')
-        if i: d.line((100, y - 46, 980, y - 46), fill=(225, 225, 225), width=2)
+        cx = 80 + (i % 2) * 480; cy = 84 + (i // 2) * 104
+        d.text((cx, cy + 22), k.upper(), font=F(FM, 28), fill=(130, 130, 130), anchor='lm')
+        ft_v = F(FB, 50)
+        while d.textlength(v, font=ft_v) > 440 and ft_v.size > 30: ft_v = F(FB, ft_v.size - 2)
+        d.text((cx, cy + 66), v, font=ft_v, fill=(20, 20, 20), anchor='lm')
     img.save(path); return h
 def chip(path, k, nm, hx, n_):
     ft = F(FB, 62); fs_ = F(FM, 40); img = Image.new('RGBA', (1080, 140), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
@@ -361,7 +384,7 @@ def logo_mark(path, size=170):
 LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 170 - 40 - LPAD, 190 - LPAD
 
 # end card
-hd_hook = frame(shot(hook_i), os.path.join(W, 'hd_hook.jpg'), fill=True)
+hd_hook = frame(shot(hook_i), os.path.join(W, 'hd_hook.jpg'), low=True)
 end = Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(24))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.5); d = ImageDraw.Draw(end)
 lg = Image.open(os.path.join(FA, 'alvax-logo-clean.png')).convert('RGBA'); lg = lg.resize((460, round(lg.height * 460 / lg.width)), Image.LANCZOS)
@@ -414,14 +437,14 @@ def seg(out, img, T, overlays, typed=None, mv=0, still=False, video=None):
     sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-t', f'{T:.2f}', '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', out)
     return out
 segs, durs, vstart = [], [], []
-LOGO = (os.path.join(W, 'logo.png'), LX, LY, None); WAP = (os.path.join(W, 'wa.png'), 0, 1660, 0.2); TAGO = (os.path.join(W, 'tag.png'), 0, 160, None)
+LOGO = (os.path.join(W, 'logo.png'), LX, LY, None); LOGO_HOOK = (os.path.join(W, 'logo.png'), LX, 1920 - 260, None); WAP = (os.path.join(W, 'wa.png'), 0, 1660, 0.2); TAGO = (os.path.join(W, 'tag.png'), 0, 160, None)
 # hook: full-screen photo, big DAY banner, typed hook caption
-ty = typed_frames('ty0', lines_en[0], d_hook, min(d_hook - 0.6, vd[0] * 0.85), 54)
-segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 150, 0.0)], (ty[0], 1340), 0)); durs.append(d_hook)
+ty = typed_frames('ty0', lines_en[0], d_hook, min(d_hook - 0.6, vd[0] * 0.85), 50)
+segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 150, None), LOGO_HOOK], (ty[0], 600), 3)); durs.append(d_hook)
 # product facts
 hh = info_card(os.path.join(W, 'info.png'))
 hd_p = None if VID else frame(shot(prod_i), os.path.join(W, 'hd_prod.jpg'))
-segs.append(seg(os.path.join(W, 's1.mp4'), hd_p, d_prod, [TAGO, LOGO, (os.path.join(W, 'info.png'), 0, 1600 - hh, 0.8 if VID else 0.25)], None, 1 + N, video=VID)); durs.append(d_prod)
+segs.append(seg(os.path.join(W, 's1.mp4'), hd_p, d_prod, [TAGO, LOGO, (os.path.join(W, 'info.png'), 0, 1650 - hh, 0.8 if VID else 0.25)], None, 1 + N, video=VID)); durs.append(d_prod)
 # colours
 if ci is not None:
     ty2 = typed_frames('ty2', lines_en[2], d_col, min(d_col - 0.6, vd[2] * 0.85), 50)
@@ -489,13 +512,11 @@ cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
                  ' '.join(['#clothingbusiness', '#365daychallenge', '#businesschallenge', '#smallbusinessindia', '#startupindia', *TAGS.split(), '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 try:
-    sys.path.insert(0, FA); import cover as _cv
-    _p = Image.open(shot(hook_i)).convert('RGB'); _bg = _p.resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
-    _s = min(1080 / _p.width, 1440 / _p.height); _fg = _p.resize((round(_p.width * _s), round(_p.height * _s)), Image.LANCZOS)
-    _bg.paste(_fg, ((1080 - _fg.width) // 2, 1920 - _fg.height)); _bg.save(os.path.join(W, 'cover_src.jpg'), quality=95)
-    _cv.make_cover(os.path.join(W, 'cover_src.jpg'), os.path.join(OUT, 'cover.jpg'), 'clothing business challenge', f'DAY {N}/365')
+    cv_ = Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).convert('RGBA')
+    cv_.alpha_composite(Image.open(os.path.join(W, 'banner.png')).convert('RGBA'), (0, 250))  # inside the 3:4 grid crop
+    cv_.convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=90)
 except Exception as e:
-    log('cover maker failed, plain cover:', str(e)[:150]); Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=88)
+    log('cover failed, plain cover:', str(e)[:150]); Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=88)
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
 
 # 8) post through the store (same path as the other reels)
