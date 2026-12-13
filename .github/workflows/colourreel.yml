@@ -1,0 +1,65 @@
+# Colour reel: one alvax.in product shown in each of its colours, edited in the style of desmon's 12 reference reels
+# (a different look every day). Daily in the 3:30 pm India slot (desmon approved 13 Dec 2026: "auto post daily");
+# the fashion reel skips that slot. Voice over Wed + Sun, music only on other days.
+# dry=yes renders only and pushes the preview to the colour-preview branch; posts nothing.
+name: Colour reel
+on:
+  schedule:
+    - cron: "25 9 * * *"   # 3:30 pm India slot (first try; the job takes ~30 min)
+    - cron: "50 9 * * *"   # backup, skipped if posted
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "yes = make a preview only, post nothing"
+        default: "yes"
+      product:
+        description: "Part of a product name (blank = today's pick)"
+        default: ""
+      seed:
+        description: "Change to pick a different product"
+        default: "0"
+      music:
+        description: "Music file name (blank = today's track)"
+        default: ""
+      style:
+        description: "edit = CapCut-style cuts (grid pop-in, title, 1-2-3 line-up), classic = first sample style"
+        default: "edit"
+      look:
+        description: "Intro look: grid, bigword, kinetic, bw, collage (blank = today's)"
+        default: ""
+      voice:
+        description: "yes / no voice over (blank = Wed + Sun only)"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: colourreel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      - name: Make reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
+          PRODUCT: ${{ github.event.inputs.product }}
+          SEED: ${{ github.event.inputs.seed }}
+          MUSIC: ${{ github.event.inputs.music }}
+          STYLE: ${{ github.event.inputs.style || 'edit' }}
+          LOOK: ${{ github.event.inputs.look }}
+          VOICE: ${{ github.event.inputs.voice }}
+        run: python .github/colour/run.py
+      - name: Save preview
+        if: always() && github.event.inputs.dry == 'yes'
+        run: |
+          ls -la out || exit 0
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan colour-preview && git rm -rfq . && cp /tmp/out/* . && git add $(ls *.jpg *.mp4 *.txt 2>/dev/null); git commit -qm preview && git push -fq origin colour-preview
