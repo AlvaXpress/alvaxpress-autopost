@@ -281,8 +281,8 @@ for k, nm in enumerate(cnames):  # one short line per colour
     pre = (f'ये {nc} कलर्स में आता है, एक-एक करके दिखाता हूँ। ' if k == 0 and nc > 1 else '')
     lines_hi.append(pre + (f'{NUM_HI[k]} कलर: {nm}!' if nc > 1 else f'कलर: {nm}!'))
     lines_en.append(f'Colour {k + 1}: {nm.title()}')
-lines_hi.append(f'तो बताओ, आपको कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! हमें इंस्टाग्राम पर फ़ॉलो करो, और हमारी वेबसाइट विज़िट करो, alvax डॉट इन। कल मिलते हैं डे {N + 1} में, बाय!')
-lines_en.append(f'Toh batao, kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur website visit karo: alvax.in. Kal milte hain Day {N + 1} mein, bye!')
+lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! इंस्टाग्राम पर फ़ॉलो करो, और विज़िट करो alvax डॉट इन। कल मिलते हैं, डे {N + 1} में, बाय!')
+lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur visit karo alvax.in. Kal milte hain Day {N + 1} mein, bye!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
     out = []
@@ -449,31 +449,41 @@ def curved_frames(name_, text, secs, start, speak, face, top_limit, bottom_limit
     fx, fy, fw, fh = face; cx = fx + fw / 2; head_top = fy - 0.55 * fh
     room = head_top - 30 - top_limit; size = 112; lh = int(size * 1.25)
     n_up = 2 if room >= 2 * lh + 40 else (1 if room >= lh + 20 else 0)
-    lines = _split(text.upper(), 4 if len(text) > 52 else (3 if len(text) > 26 else 2)); n_up = min(n_up, len(lines) - 1) if len(lines) > 1 else n_up
-    up, down = lines[:n_up], lines[n_up:]
-    placed = []; R0 = 900 / BEND
-    for i, ln in enumerate(up):  # nearest line hugs the head; one above it is flatter
-        k = len(up) - 1 - i; y = head_top - 30 - lh * (k + 1) + (0 if k else 20)
-        placed.append((ln, y, R0 * (1.6 if k else 1.0), False))
-    waist = min(bottom_limit - lh * len(down), fy + 3.3 * fh)
-    for i, ln in enumerate(down): placed.append((ln, waist + lh * i, R0 * (1.0 if i == 0 else 1.5), True))
-    tiles, words_all = [], []
-    for li, (ln, y, R, smile) in enumerate(placed):
-        s_ = size
-        while _arc_metrics(ln, s_)[2] > 960 and s_ > 64: s_ -= 4
-        half = _arc_metrics(ln, s_)[2] / 2 + 40; ccx = min(max(cx, half + 20), 1060 - half)
-        col = ACC if li % 2 == 1 else (255, 255, 255)
-        tiles += _arc_words(ln, [col] * len(ln), ccx, y, s_, R, smile); words_all += ln
-    lens = [len(w) + 1 for w in words_all]; tot = sum(lens); t = start; times = []
-    for L in lens: times.append(t); t += speak * L / tot
+    # long hooks are shown in pages of <= 44 characters, so every line fits on screen; a page clears when the next starts
+    pages, cur = [], ''
+    for w in text.upper().split():
+        if cur and len(cur) + 1 + len(w) > 44: pages.append(cur); cur = w
+        else: cur = (cur + ' ' + w).strip()
+    if cur: pages.append(cur)
+    ptot = sum(len(pg) + 1 for pg in pages); tiles, times, ends = [], [], []; t = start
+    for pi, pg in enumerate(pages):
+        pdur = speak * (len(pg) + 1) / ptot; pend = t + pdur if pi < len(pages) - 1 else 1e9
+        lines = _split(pg, 3 if len(pg) > 26 else 2); nu = min(n_up, len(lines) - 1) if len(lines) > 1 else n_up
+        up, down = lines[:nu], lines[nu:]
+        placed = []; R0 = 900 / BEND
+        for i, ln in enumerate(up):  # nearest line hugs the head; one above it is flatter
+            k = len(up) - 1 - i; y = head_top - 30 - lh * (k + 1) + (0 if k else 20)
+            placed.append((ln, y, R0 * (1.6 if k else 1.0), False))
+        waist = min(bottom_limit - lh * len(down), fy + 3.3 * fh)
+        for i, ln in enumerate(down): placed.append((ln, waist + lh * i, R0 * (1.0 if i == 0 else 1.5), True))
+        words_all = []
+        for li, (ln, y, R, smile) in enumerate(placed):
+            s_ = size
+            while _arc_metrics(ln, s_)[2] > 960 and s_ > 64: s_ -= 4
+            half = _arc_metrics(ln, s_)[2] / 2 + 40; ccx = min(max(cx, half + 20), 1060 - half)
+            col = ACC if li % 2 == 1 else (255, 255, 255)
+            tiles += _arc_words(ln, [col] * len(ln), ccx, y, s_, R, smile); words_all += ln
+        lens = [len(w) + 1 for w in words_all]; tot = sum(lens); tw_ = t
+        for L in lens: times.append(tw_); ends.append(pend); tw_ += pdur * 0.85 * L / tot
+        t += pdur
     hd = os.path.join(W, name_); os.makedirs(hd, exist_ok=True)
     shadows = []
     for tile, x, y in tiles:
         a = tile.split()[3].filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.45)); s = Image.new('RGBA', tile.size, (0, 0, 0, 0)); s.putalpha(a); shadows.append(s)
     for f in range(int(secs * 30) + 2):
         tt = f / 30; img = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
-        for (tile, x, y), shd, t0 in zip(tiles, shadows, times):
-            if tt < t0: continue
+        for (tile, x, y), shd, t0, t1 in zip(tiles, shadows, times, ends):
+            if tt < t0 or tt >= t1: continue
             age = tt - t0; sc = min(1.0, 0.6 + 0.4 * age / 0.1) + 0.08 * max(0.0, 1 - abs(age - 0.13) / 0.07)
             if abs(sc - 1) > 0.01:
                 tl = tile.resize((max(1, int(tile.width * sc)), max(1, int(tile.height * sc))), Image.BICUBIC); sd = shd.resize(tl.size)
