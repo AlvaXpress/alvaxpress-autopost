@@ -21,7 +21,7 @@ SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = 
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 WA = '+91 89715 92040'; SHOP = 'https://alvax.in'
 VOICE_NAME = os.environ.get('VOICE_NAME') or 'hi-IN-MadhurNeural'
-VOICE_PITCH = os.environ.get('VOICE_PITCH') or '+30Hz'  # a lighter, chattier male voice (desmon's reference vlog, 14 Dec 2026)
+VOICE_PITCH = os.environ.get('VOICE_PITCH') or '-4Hz'  # strong, confident, deeper male voice (desmon 14 Dec 2026)
 TODAY = datetime.datetime.utcfromtimestamp(time.time() + 19800).date()
 START = datetime.date.fromisoformat(os.environ.get('CHALLENGE_START') or '2026-12-14')
 N = int(os.environ.get('DAYNO') or 0) or (TODAY - START).days + 1
@@ -295,7 +295,7 @@ def voices(rate):
                 log('voice retry', str(e)[:100]); time.sleep(8)
         out.append(dur(f))
     return out
-RATE = '+10%'; vd = voices(RATE)
+RATE = '+3%'; vd = voices(RATE)
 log('Voice', VOICE_NAME, RATE, [round(x, 2) for x in vd])
 
 # 5) scenes: each lasts as long as its line (+ a breath). Longer than 30 s is fine (desmon, 14 Dec 2026)
