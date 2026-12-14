@@ -319,11 +319,11 @@ def voices(rate):
     out = []
     for i, t in enumerate(VO):
         f = os.path.join(W, f'v{i}.mp3')
-        for k in range(4):
+        for k in range(9):  # the free voice service sometimes drops calls for a few minutes (14 Dec: Day 1 failed after 4 quick tries)
             try: asyncio.run(edge_tts.Communicate(t, VOICE_NAME, rate=rate, pitch=VOICE_PITCH).save(f)); break
             except Exception as e:
-                if k == 3: raise
-                log('voice retry', str(e)[:100]); time.sleep(8)
+                if k == 8: raise
+                log('voice retry', k + 1, str(e)[:100]); time.sleep(min(90, 10 * (k + 1)))
         out.append(dur(f))
     return out
 RATE = VOICE_RATE; vd = voices(RATE)
