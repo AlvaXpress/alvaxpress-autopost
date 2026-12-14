@@ -18,4 +18,4 @@ jobs:
       - run: python .github/voicetest/run.py
       - run: |
           cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git checkout --orphan voice-preview && git rm -rfq . && cp /tmp/out/* . && git add *.mp3 *.mp4 && git commit -qm preview && git push -fq origin voice-preview
+          git checkout --orphan voice-preview && git rm -rfq . && cp /tmp/out/* . && git add -A && git commit -qm preview && git push -fq origin voice-preview
