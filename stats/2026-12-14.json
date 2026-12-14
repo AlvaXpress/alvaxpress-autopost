@@ -1,27 +1,51 @@
 {
  "ok": true,
- "at": 1797229450732,
+ "at": 1797266746017,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 17,
-  "follows_count": 26,
-  "media_count": 6,
+  "followers_count": 19,
+  "follows_count": 28,
+  "media_count": 7,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-12",
-    "v": 18
+    "d": "2026-12-13",
+    "v": 102
    },
    {
-    "d": "2026-12-13",
-    "v": 42
+    "d": "2026-12-14",
+    "v": 317
    }
   ]
  },
- "insErr": "An unexpected error has occurred. Please retry your request later.",
+ "today": {
+  "views": 562,
+  "accounts_engaged": 2,
+  "profile_links_taps": 0,
+  "total_interactions": 5
+ },
  "media": [
+  {
+   "id": "18122732840009838",
+   "at": "2026-12-14T15:36:23+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg7ygGAiedW/",
+   "name": "Challenge Day 1: Crush Silk Embroidered Anarkali Gown",
+   "cap": "Clothing Business Challenge: Day 1/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek profitable clothing business ba",
+   "ins": {
+    "reach": 5,
+    "views": 4,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 16400,
+    "ig_reels_video_view_total_time": 82004
+   }
+  },
   {
    "id": "18214719904318528",
    "at": "2026-12-13T18:54:56+0000",
@@ -32,13 +56,13 @@
    "name": "",
    "cap": "",
    "ins": {
-    "reach": 6,
-    "views": 14,
+    "reach": 216,
+    "views": 295,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 6697,
-    "ig_reels_video_view_total_time": 53576
+    "ig_reels_avg_watch_time": 3604,
+    "ig_reels_video_view_total_time": 814564
    }
   },
   {
@@ -51,13 +75,13 @@
    "name": "Colours: Cotton Tissue Silk Printed Saree",
    "cap": "Cotton Tissue Silk Printed Saree in 2 colours\n1 saree, 2 colours. Which one is yours?\n\n1. Sea Green\n2. Teal Blue\n\n\ud83d\udc47 Com",
    "ins": {
-    "reach": 13,
-    "views": 22,
+    "reach": 98,
+    "views": 123,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 6290,
-    "ig_reels_video_view_total_time": 100640
+    "ig_reels_avg_watch_time": 2520,
+    "ig_reels_video_view_total_time": 282318
    }
   },
   {
@@ -70,13 +94,13 @@
    "name": "Shop guide: How to shop on AlvaX",
    "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
    "ins": {
-    "reach": 20,
-    "views": 21,
+    "reach": 96,
+    "views": 110,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 2979,
-    "ig_reels_video_view_total_time": 56617
+    "ig_reels_avg_watch_time": 4028,
+    "ig_reels_video_view_total_time": 398846
    }
   },
   {
@@ -89,13 +113,13 @@
    "name": "Fashion: Rangoli Crush Anarkali Suit",
    "cap": "Rangoli Crush Anarkali Suit for mehendi, sangeet and festive days\nHaldi, mehendi ya sangeet? Ye wala pakka \ud83c\udf3c\n\n\u25ab\ufe0f DETAIL",
    "ins": {
-    "reach": 7,
-    "views": 11,
+    "reach": 10,
+    "views": 15,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 9696,
-    "ig_reels_video_view_total_time": 116355
+    "ig_reels_avg_watch_time": 8420,
+    "ig_reels_video_view_total_time": 126313
    }
   },
   {
@@ -108,13 +132,13 @@
    "name": "Fashion: Span Cotton Anarkali Kurta Set",
    "cap": "",
    "ins": {
-    "reach": 8,
-    "views": 12,
+    "reach": 10,
+    "views": 14,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 4600,
-    "ig_reels_video_view_total_time": 46008
+    "ig_reels_avg_watch_time": 4136,
+    "ig_reels_video_view_total_time": 49632
    }
   },
   {
@@ -127,14 +151,33 @@
    "name": "Intro: AlvaX introduction",
    "cap": "",
    "ins": {
-    "reach": 28,
-    "views": 38,
+    "reach": 29,
+    "views": 39,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 4369,
-    "ig_reels_video_view_total_time": 148559
+    "ig_reels_avg_watch_time": 4282,
+    "ig_reels_video_view_total_time": 149896
    }
   }
- ]
+ ],
+ "health": {
+  "ok": true,
+  "user": "alvax.in",
+  "fbPage": "AlvaX.in",
+  "perms": [
+   "pages_show_list",
+   "business_management",
+   "instagram_basic",
+   "instagram_manage_insights",
+   "instagram_content_publish",
+   "instagram_manage_messages",
+   "pages_read_engagement",
+   "pages_manage_posts",
+   "public_profile"
+  ],
+  "fbCanPost": true,
+  "typedTokenExpires": "never",
+  "postingTokenExpires": "never"
+ }
 }
