@@ -5,10 +5,9 @@ subprocess.run([sys.executable, '-m', 'pip', 'install', '-q', 'edge-tts'], check
 import edge_tts
 HI = 'दोस्तों, आज Day 1 है! मैंने एक challenge लिया है, एक साल में अपना profitable clothing business खड़ा करना। हर दिन एक नया product, और आज का product है ये खूबसूरत लहंगा। चलो देखते हैं!'
 EN = 'Dosto, aaj Day 1 hai! Maine ek challenge liya hai, ek saal mein apna profitable clothing business khada karna. Har din ek naya product, aur aaj ka product hai yeh khoobsurat lehenga. Chalo dekhte hain!'
-# round 2: pitch-shifted variants aimed at the reference's mid pitch (~165 Hz median)
-V = [('A - female Hindi, deeper (Swara)', 'hi-IN-SwaraNeural', HI, '+8%', '-22Hz'), ('B - female Hindi, much deeper (Swara)', 'hi-IN-SwaraNeural', HI, '+8%', '-40Hz'),
-     ('C - female Indian English, deeper (Neerja Expressive)', 'en-IN-NeerjaExpressiveNeural', EN, '+5%', '-30Hz'), ('D - female Indian English (Neerja)', 'en-IN-NeerjaNeural', EN, '+5%', '-25Hz'),
-     ('E - male Hindi, lighter (Madhur)', 'hi-IN-MadhurNeural', HI, '+10%', '+30Hz'), ('F - multilingual female (Ava)', 'en-US-AvaMultilingualNeural', HI, '+5%', '-20Hz')]
+# round 3 (desmon 14 Dec): strong, confident male voice, deeper and steadier than round 2's light Madhur
+HI = 'दोस्तों, आज है डे 1! मैंने एक चैलेंज लिया है, एक साल में अपना प्रॉफ़िटेबल क्लोदिंग बिज़नेस खड़ा करना। और ये है मेरी जर्नी! तो आज का प्रोडक्ट है ये खूबसूरत लहंगा। कौन सा कलर पसंद आया? कमेंट करो! इंस्टाग्राम पर फ़ॉलो करो, और विज़िट करो alvax डॉट इन।'
+V = [('A - strong confident male (Madhur)', 'hi-IN-MadhurNeural', HI, '+3%', '-4Hz'), ('B - deeper and slower male (Madhur)', 'hi-IN-MadhurNeural', HI, '+0%', '-12Hz')]
 os.makedirs('out', exist_ok=True); F = '.github/fashion/fonts/Poppins-SemiBold.ttf'; parts = []
 for i, (label, v, t, r, pt) in enumerate(V, 1):
     mp3 = f'out/voice{i}.mp3'
