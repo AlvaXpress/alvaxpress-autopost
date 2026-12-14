@@ -23,7 +23,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin growth-data && git worktree add -q /tmp/gd FETCH_HEAD
-          python3 .github/growth/stats.py /tmp/gd /tmp/gd/suggested-tuning.json  # desmon 14 Dec: @alvax.in locked, so tuning is only suggested, never applied | tee /tmp/report.txt
+          python3 .github/growth/stats.py /tmp/gd /tmp/gd/suggested-tuning.json  # suggested only, never applied (desmon locked @alvax.in 14 Dec)
           cd /tmp/gd && git add -A && (git commit -qm "stats $(date -u +%F)" || true)
           for i in 1 2 3; do git push -q origin HEAD:growth-data && break; git fetch -q origin growth-data && git rebase -q FETCH_HEAD; done
           cd "$GITHUB_WORKSPACE"
