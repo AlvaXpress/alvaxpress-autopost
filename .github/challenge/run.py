@@ -264,6 +264,12 @@ HOOKS_EN = [f'Dost, maine challenge liya hai: 1 saal mein profitable clothing bu
             f'1 saal, 1 profitable clothing business. Yeh mera challenge hai, aaj Day {N}!',
             f'Clothing business challenge, Day {N}. Roz ek naya product!']
 hk = 0 if N <= 3 else N % len(HOOKS_HI)
+# Daily growth job (growth-stats.yml) may write .github/challenge/tuning.json from @alvax.in's numbers: hook weights,
+# which caption looks stay in the rotation, music to skip. Missing or broken file = the default rotation above.
+try: TUNE = json.load(open(os.path.join(ROOT, '.github/challenge/tuning.json')))
+except Exception: TUNE = {}
+_hw = TUNE.get('hook_weights') or []
+if N > 3 and len(_hw) == len(HOOKS_HI) and sum(_hw) > 0: hk = random.Random(N * 7919).choices(range(len(HOOKS_HI)), weights=_hw)[0]
 lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
 p_hi = f'आज का प्रोडक्ट: {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '।' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
 p_en = f'Aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '.' + (f' Sirf ₹{price}!' if price else '')
@@ -390,6 +396,8 @@ LOOKS = [('LuckiestGuy-Regular.ttf', (255, 222, 0)), ('LilitaOne-Regular.ttf', (
          ('Chewy-Regular.ttf', (170, 255, 90)), ('LuckiestGuy-Regular.ttf', (255, 150, 50)), ('LilitaOne-Regular.ttf', (255, 222, 0)),
          ('TitanOne-Regular.ttf', (255, 92, 170)), ('Chewy-Regular.ttf', (90, 225, 255))]
 _li = (N - 1 + int(os.environ.get('SEED') or 0)) % len(LOOKS)
+_lk = [i for i in (TUNE.get('looks') or []) if isinstance(i, int) and 0 <= i < len(LOOKS)]
+if _lk: _li = _lk[(N - 1 + int(os.environ.get('SEED') or 0)) % len(_lk)]
 CAP_FONT, ACC = os.path.join(CF, LOOKS[_li][0]), LOOKS[_li][1]
 BEND = [0.9, 1.15, 0.75, 1.0][(N - 1) % 4]  # how strongly the lines curve
 log('Caption look:', LOOKS[_li][0], ACC, 'bend', BEND)
@@ -624,6 +632,7 @@ nv = len(segs); VI0 = len(segs)
 for i in range(nv): ins += ['-i', os.path.join(W, f'v{vlines[i]}.mp3')]
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
 MUS = [m for m in json.load(open(os.path.join(CO, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+MUS = [m for m in MUS if m not in (TUNE.get('music_avoid') or [])] or MUS
 mus = os.environ.get('MUSIC') or MUS[(N * 3) % len(MUS)]
 ins += ['-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus)]; MI = VI0 + nv
 for i in range(nv): fc += f'[{VI0 + i}:a]adelay={int(vstarts[i] * 1000)}|{int(vstarts[i] * 1000)},aformat=channel_layouts=stereo[va{i}];'
@@ -658,6 +667,7 @@ try:
     cv_.convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=90)
 except Exception as e:
     log('cover failed, plain cover:', str(e)[:150]); Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=88)
+json.dump({'day': N, 'date': str(TODAY), 'name': TAG + name[:80], 'hook': hk, 'look': _li, 'font': LOOKS[_li][0], 'music': mus, 'secs': round(total, 1), 'colours': nc}, open(os.path.join(OUT, 'meta.json'), 'w'))
 if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.exit(0)
 
 # 8) post through the store (same path as the other reels)

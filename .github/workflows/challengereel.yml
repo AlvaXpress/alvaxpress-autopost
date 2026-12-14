@@ -64,3 +64,10 @@ jobs:
           ls -la out || exit 0
           cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git checkout --orphan challenge-preview && git rm -rfq . && cp /tmp/out/* . && git add $(ls *.jpg *.mp4 *.txt 2>/dev/null); git commit -qm preview && git push -fq origin challenge-preview
+      - name: Log what was posted (read by the daily growth job)
+        if: success() && github.event_name != 'push' && (github.event_name == 'schedule' || github.event.inputs.dry == 'no') && hashFiles('out/meta.json') != ''
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git fetch -q origin growth-data && git worktree add -q /tmp/gd FETCH_HEAD
+          cd /tmp/gd && cat "$GITHUB_WORKSPACE/out/meta.json" >> posts.jsonl && echo >> posts.jsonl && git add posts.jsonl && git commit -qm "posted $(date -u +%F)"
+          for i in 1 2 3; do git push -q origin HEAD:growth-data && break; git fetch -q origin growth-data && git rebase -q FETCH_HEAD; done
