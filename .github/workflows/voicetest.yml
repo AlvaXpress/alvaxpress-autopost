@@ -1,0 +1,21 @@
+# Voice test for the challenge reel: runs on a push to branch voice-test only, posts nothing, result -> branch voice-preview
+name: Voice test
+on:
+  push:
+    branches: [voice-test]
+permissions:
+  contents: write
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+      - run: python .github/voicetest/run.py
+      - run: |
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan voice-preview && git rm -rfq . && cp /tmp/out/* . && git add *.mp3 *.mp4 && git commit -qm preview && git push -fq origin voice-preview
