@@ -21,6 +21,7 @@ SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = 
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 WA = '+91 89715 92040'; SHOP = 'https://alvax.in'
 VOICE_NAME = os.environ.get('VOICE_NAME') or 'hi-IN-MadhurNeural'
+VOICE_PITCH = os.environ.get('VOICE_PITCH') or '+30Hz'  # a lighter, chattier male voice (desmon's reference vlog, 14 Dec 2026)
 TODAY = datetime.datetime.utcfromtimestamp(time.time() + 19800).date()
 START = datetime.date.fromisoformat(os.environ.get('CHALLENGE_START') or '2026-12-14')
 N = int(os.environ.get('DAYNO') or 0) or (TODAY - START).days + 1
@@ -257,12 +258,13 @@ def frame(src, dst, face=None):
 fab_hi = fab[1] if fab else ''; fab_en = fab[0] if fab else ''
 nc = len(cols)
 cnames = list(cols)
-HOOKS_HI = [f'दोस्त, मैंने चैलेंज लिया है: एक साल में प्रॉफ़िटेबल क्लोदिंग बिज़नेस! आज डे {N}।',
-            f'एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस। ये मेरा चैलेंज है, आज डे {N}!',
-            f'क्लोदिंग बिज़नेस चैलेंज, डे {N}। रोज़ एक नया प्रोडक्ट!']
-HOOKS_EN = [f'Dost, maine challenge liya hai: 1 saal mein profitable clothing business! Aaj Day {N}.',
-            f'1 saal, 1 profitable clothing business. Yeh mera challenge hai, aaj Day {N}!',
-            f'Clothing business challenge, Day {N}. Roz ek naya product!']
+# desmon, 14 Dec 2026: chatty first-person diary voice like his reference vlog (male voice), 40-50 s is fine
+HOOKS_HI = [f'दोस्तों, आज है डे {N}! मैंने एक चैलेंज लिया है, एक साल में अपना प्रॉफ़िटेबल क्लोदिंग बिज़नेस खड़ा करना। और ये है मेरी जर्नी!',
+            f'डे {N}! एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस, यही मेरा चैलेंज है। तो चलो, आज का प्रोडक्ट देखते हैं!',
+            f'क्लोदिंग बिज़नेस चैलेंज का डे {N}! रोज़ एक नया प्रोडक्ट, पूरे एक साल तक। आज क्या लाया हूँ, देखो!']
+HOOKS_EN = [f'Dosto, aaj hai Day {N}! Maine challenge liya hai: 1 saal mein apna profitable clothing business khada karna. Yeh meri journey hai!',
+            f'Day {N}! 1 saal, 1 profitable clothing business, yahi mera challenge hai. Chalo, aaj ka product dekhte hain!',
+            f'Clothing business challenge ka Day {N}! Roz ek naya product, poore 1 saal tak. Aaj kya laaya hoon, dekho!']
 hk = 0 if N <= 3 else N % len(HOOKS_HI)
 # Daily growth job (growth-stats.yml) may write .github/challenge/tuning.json from @alvax.in's numbers: hook weights,
 # which caption looks stay in the rotation, music to skip. Missing or broken file = the default rotation above.
@@ -271,29 +273,29 @@ except Exception: TUNE = {}
 _hw = TUNE.get('hook_weights') or []
 if N > 3 and len(_hw) == len(HOOKS_HI) and sum(_hw) > 0: hk = random.Random(N * 7919).choices(range(len(HOOKS_HI)), weights=_hw)[0]
 lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
-p_hi = f'आज का प्रोडक्ट: {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '।' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
-p_en = f'Aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '.' + (f' Sirf ₹{price}!' if price else '')
+p_hi = f'तो आज का प्रोडक्ट है ये {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '। देखो, कितना सुंदर लग रहा है!' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
+p_en = f'Toh aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '. Dekho, kitna sundar lag raha hai!' + (f' Sirf ₹{price}!' if price else '')
 lines_hi.append(p_hi); lines_en.append(p_en)
 NUM_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ', 'छठा', 'सातवाँ', 'आठवाँ']
 for k, nm in enumerate(cnames):  # one short line per colour
-    pre = (f'{nc} कलर्स हैं, एक-एक करके देखो। ' if k == 0 and nc > 1 else '')
+    pre = (f'ये {nc} कलर्स में आता है, एक-एक करके दिखाता हूँ। ' if k == 0 and nc > 1 else '')
     lines_hi.append(pre + (f'{NUM_HI[k]} कलर: {nm}!' if nc > 1 else f'कलर: {nm}!'))
     lines_en.append(f'Colour {k + 1}: {nm.title()}')
-lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! हमें इंस्टाग्राम पर फ़ॉलो करो, और हमारी वेबसाइट विज़िट करो, alvax डॉट इन। कल मिलते हैं, डे {N + 1}!')
-lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur website visit karo: alvax.in. Kal milte hain, Day {N + 1}!')
+lines_hi.append(f'तो बताओ, आपको कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! हमें इंस्टाग्राम पर फ़ॉलो करो, और हमारी वेबसाइट विज़िट करो, alvax डॉट इन। कल मिलते हैं डे {N + 1} में, बाय!')
+lines_en.append(f'Toh batao, kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur website visit karo: alvax.in. Kal milte hain Day {N + 1} mein, bye!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
     out = []
     for i, t in enumerate(lines_hi):
         f = os.path.join(W, f'v{i}.mp3')
         for k in range(4):
-            try: asyncio.run(edge_tts.Communicate(t, VOICE_NAME, rate=rate).save(f)); break
+            try: asyncio.run(edge_tts.Communicate(t, VOICE_NAME, rate=rate, pitch=VOICE_PITCH).save(f)); break
             except Exception as e:
                 if k == 3: raise
                 log('voice retry', str(e)[:100]); time.sleep(8)
         out.append(dur(f))
     return out
-RATE = '+12%'; vd = voices(RATE)
+RATE = '+10%'; vd = voices(RATE)
 log('Voice', VOICE_NAME, RATE, [round(x, 2) for x in vd])
 
 # 5) scenes: each lasts as long as its line (+ a breath). Longer than 30 s is fine (desmon, 14 Dec 2026)
