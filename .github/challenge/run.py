@@ -20,8 +20,10 @@ DRY = (os.environ.get('DRY') or '').lower() in ('1', 'yes', 'true')
 SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = os.environ.get('ADMIN_PASSWORD') or ''
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 WA = '+91 89715 92040'; SHOP = 'https://alvax.in'
-VOICE_NAME = os.environ.get('VOICE_NAME') or 'hi-IN-MadhurNeural'
-VOICE_PITCH = os.environ.get('VOICE_PITCH') or '-4Hz'  # strong, confident, deeper male voice (desmon 14 Dec 2026)
+# desmon, 14 Dec 2026: Prabhat (Indian English male), fast and confident. An en-* voice reads the Roman Hinglish script
+VOICE_NAME = os.environ.get('VOICE_NAME') or 'en-IN-PrabhatNeural'
+VOICE_PITCH = os.environ.get('VOICE_PITCH') or '+0Hz'
+VOICE_RATE = os.environ.get('VOICE_RATE') or '+18%'
 TODAY = datetime.datetime.utcfromtimestamp(time.time() + 19800).date()
 START = datetime.date.fromisoformat(os.environ.get('CHALLENGE_START') or '2026-12-14')
 N = int(os.environ.get('DAYNO') or 0) or (TODAY - START).days + 1
@@ -283,10 +285,17 @@ for k, nm in enumerate(cnames):  # one short line per colour
     lines_en.append(f'Colour {k + 1}: {nm.title()}')
 lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! इंस्टाग्राम पर फ़ॉलो करो, और विज़िट करो alvax डॉट इन। कल मिलते हैं, डे {N + 1} में, बाय!')
 lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur visit karo alvax.in. Kal milte hain Day {N + 1} mein, bye!')
+NUM_EN = ['Pehla', 'Doosra', 'Teesra', 'Chautha', 'Paanchva', 'Chhatha', 'Saatva', 'Aathva']
+lines_vo = [HOOKS_EN[hk], p_en]
+for k, nm in enumerate(cnames):
+    pre = (f'Yeh {nc} colours mein aata hai, ek-ek karke dikhata hoon. ' if k == 0 and nc > 1 else '')
+    lines_vo.append(pre + (f'{NUM_EN[k]} colour: {nm}!' if nc > 1 and k < len(NUM_EN) else f'Colour {k + 1}: {nm}!'))
+lines_vo.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo, aur visit karo alvax dot in. Kal milte hain, Day {N + 1} mein, bye!')
+VO = lines_vo if VOICE_NAME.startswith('en-') else lines_hi
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
     out = []
-    for i, t in enumerate(lines_hi):
+    for i, t in enumerate(VO):
         f = os.path.join(W, f'v{i}.mp3')
         for k in range(4):
             try: asyncio.run(edge_tts.Communicate(t, VOICE_NAME, rate=rate, pitch=VOICE_PITCH).save(f)); break
@@ -295,7 +304,7 @@ def voices(rate):
                 log('voice retry', str(e)[:100]); time.sleep(8)
         out.append(dur(f))
     return out
-RATE = '+3%'; vd = voices(RATE)
+RATE = VOICE_RATE; vd = voices(RATE)
 log('Voice', VOICE_NAME, RATE, [round(x, 2) for x in vd])
 
 # 5) scenes: each lasts as long as its line (+ a breath). Longer than 30 s is fine (desmon, 14 Dec 2026)
