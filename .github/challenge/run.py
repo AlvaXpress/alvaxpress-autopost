@@ -119,7 +119,7 @@ def dE(a, b):
 
 # Product pick: every colour gets its own shot (desmon, 14 Dec 2026: "all colour product one by one"), so among the next
 # few products in today's order, take the first whose model photos cover most of its colours
-MATCH_MAX = 34
+MATCH_MAX = 24
 def model_photos(p, slug):
     photos = []  # (file, face, garment colour) - full-body single-model photos only (supplier flat-lays carry printed labels)
     for i, u in enumerate([x for x in p['images'][:20] if str(x).startswith('https://')]):
@@ -130,15 +130,25 @@ def model_photos(p, slug):
             fs = faceblur.faces(cv2.imread(fn))
             if len(fs) != 1: continue
             face = fs[0]
-            if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height or not full_body(im, face): continue
+            if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height: continue
+            fx, fy, fw, fh = face; crop = cv2.cvtColor(np.array(im.crop((fx, fy, fx + fw, fy + fh)).convert('RGB')), cv2.COLOR_RGB2YCrCb)
+            skin = ((crop[..., 1] > 135) & (crop[..., 1] < 175) & (crop[..., 2] > 85) & (crop[..., 2] < 130)).mean()
+            if skin < 0.3: continue  # a "face" found in flowers or prints on a flat-lay
+            if not full_body(im, face): continue
             photos.append((fn, face, garment_lab(im, face)))
         except Exception as e: log('photo skip', str(e)[:100])
     return photos
 def match(cols, photos):
-    pairs = sorted((dE(ph[2], hex_lab(hx)), pi, nm) for pi, ph in enumerate(photos) if ph[2] is not None for nm, hx in cols.items())
+    # a photo is labelled with a colour only when it is clearly that colour: close to it AND clearly closer to it than to
+    # any other colour of this product (first sample labelled a rust photo "Maroon"). Otherwise that colour gets a colour card.
+    pairs = []
+    for pi, ph in enumerate(photos):
+        if ph[2] is None: continue
+        ds = sorted((dE(ph[2], hex_lab(hx)), nm) for nm, hx in cols.items())
+        if ds[0][0] <= MATCH_MAX and (len(ds) == 1 or ds[1][0] - ds[0][0] >= 8): pairs.append((ds[0][0], pi, ds[0][1]))
     uc, un, got = set(), set(), {}
-    for d, pi, nm in pairs:
-        if d > MATCH_MAX or pi in uc or nm in un: continue
+    for d, pi, nm in sorted(pairs):
+        if pi in uc or nm in un: continue
         uc.add(pi); un.add(nm); got[nm] = pi
     return got
 P = None
@@ -426,9 +436,9 @@ def curved_frames(name_, text, secs, start, speak, face, top_limit, bottom_limit
     # face = (x, y, w, h) of her face on screen. Lines above her head bend like a rainbow, lines below her waist like a
     # smile, wrapping around her. Words pop in one by one as the voice says them; every other line in the accent colour.
     fx, fy, fw, fh = face; cx = fx + fw / 2; head_top = fy - 0.55 * fh
-    room = head_top - 30 - top_limit; size = 92; lh = int(size * 1.3)
+    room = head_top - 30 - top_limit; size = 112; lh = int(size * 1.25)
     n_up = 2 if room >= 2 * lh + 40 else (1 if room >= lh + 20 else 0)
-    lines = _split(text.upper(), 3 if len(text) > 30 else 2); n_up = min(n_up, len(lines) - 1) if len(lines) > 1 else n_up
+    lines = _split(text.upper(), 4 if len(text) > 52 else (3 if len(text) > 26 else 2)); n_up = min(n_up, len(lines) - 1) if len(lines) > 1 else n_up
     up, down = lines[:n_up], lines[n_up:]
     placed = []; R0 = 900 / BEND
     for i, ln in enumerate(up):  # nearest line hugs the head; one above it is flatter
@@ -439,7 +449,7 @@ def curved_frames(name_, text, secs, start, speak, face, top_limit, bottom_limit
     tiles, words_all = [], []
     for li, (ln, y, R, smile) in enumerate(placed):
         s_ = size
-        while _arc_metrics(ln, s_)[2] > 900 and s_ > 50: s_ -= 4
+        while _arc_metrics(ln, s_)[2] > 960 and s_ > 64: s_ -= 4
         half = _arc_metrics(ln, s_)[2] / 2 + 40; ccx = min(max(cx, half + 20), 1060 - half)
         col = ACC if li % 2 == 1 else (255, 255, 255)
         tiles += _arc_words(ln, [col] * len(ln), ccx, y, s_, R, smile); words_all += ln
