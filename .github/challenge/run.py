@@ -5,7 +5,7 @@
 #  end     "Kaunsa colour pasand aaya? Comment karo", WhatsApp, alvax.in, "Kal Day N+1"
 # Free male voice (Microsoft Madhur, Hindi, via edge-tts), Hinglish typed captions, AlvaX badge, cover "DAY N/365".
 # The day number counts up by itself from CHALLENGE_START (India date). DRY=yes makes the video only (posts nothing).
-import os, sys, json, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, html, datetime
+import os, sys, json, math, random, subprocess, urllib.request, io, shutil, asyncio, base64, time, re, html, datetime
 def sh(*a): subprocess.run(list(a), check=True)
 def log(*a): print(*a, flush=True)
 sh(sys.executable, '-m', 'pip', 'install', '-q', 'rembg', 'onnxruntime', 'numpy<2', 'pillow', 'edge-tts')
@@ -333,7 +333,7 @@ def karaoke_frames(name_, text, secs, start, speak):
         cur.append(i)
         if w[-1] in '.,!?:': groups.append(cur); cur = []
     if cur: groups.append(cur)
-    ft = MB(84); d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
+    ft = CFT(92); d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
     hd = os.path.join(W, name_); os.makedirs(hd, exist_ok=True); frames = int(secs * 30) + 2; H_ = 260
     for f in range(frames):
         tt = f / 30; img = Image.new('RGBA', (1080, H_), (0, 0, 0, 0))
@@ -342,11 +342,11 @@ def karaoke_frames(name_, text, secs, start, speak):
             g = groups[gi]; ws = [words[j].upper() for j in g]
             spw = d0.textlength(' ', font=ft); widths = [d0.textlength(w, font=ft) for w in ws]; total = sum(widths) + spw * (len(ws) - 1)
             ft_ = ft
-            if total > 1000: ft_ = MB(int(84 * 1000 / total)); widths = [d0.textlength(w, font=ft_) for w in ws]; spw = d0.textlength(' ', font=ft_); total = sum(widths) + spw * (len(ws) - 1)
+            if total > 1000: ft_ = CFT(int(92 * 1000 / total)); widths = [d0.textlength(w, font=ft_) for w in ws]; spw = d0.textlength(' ', font=ft_); total = sum(widths) + spw * (len(ws) - 1)
             lay = Image.new('RGBA', (1080, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x = (1080 - total) / 2
             for j, w in zip(g, ws):
                 active = times[j] <= tt < (times[j + 1] if j + 1 < len(times) else 99)
-                d.text((x, H_ / 2), w, font=ft_, fill=YEL if active else 'white', anchor='lm', stroke_width=9, stroke_fill=(0, 0, 0))
+                d.text((x, H_ / 2), w, font=ft_, fill=ACC if active else 'white', anchor='lm', stroke_width=9, stroke_fill=(0, 0, 0))
                 x += d0.textlength(w, font=ft_) + spw
             age = tt - times[g[0]]; sc = 0.78 + 0.22 * min(1, age / 0.12) + 0.04 * max(0, 1 - abs(age - 0.14) / 0.08)  # pop with a tiny overshoot
             sh_ = lay.filter(ImageFilter.GaussianBlur(10)); sh_ = Image.composite(Image.new('RGBA', lay.size, (0, 0, 0, 140)), Image.new('RGBA', lay.size, (0, 0, 0, 0)), sh_.split()[3])
@@ -377,6 +377,95 @@ def colour_card(path, nm, hx, bg_src):
     d.ellipse((290, 560, 790, 1060), fill=hx, outline='white', width=10)
     d.text((540, 1140), 'Is colour mein bhi available', font=MB(50, b'Bold'), fill='white', anchor='mm')
     bg.save(path, quality=96); return path
+# desmon, 14 Dec 2026: curved captions that wrap around the model (his reference: "How To Add Curved Text"), chunky
+# rounded fonts, white + one accent colour, soft shadow, and a different look every reel. The look of the day rotates
+# through font x accent colour x curve strength; the same look is used by every caption in that reel.
+LOOKS = [('LuckiestGuy-Regular.ttf', (255, 222, 0)), ('LilitaOne-Regular.ttf', (255, 92, 170)), ('TitanOne-Regular.ttf', (90, 225, 255)),
+         ('Chewy-Regular.ttf', (170, 255, 90)), ('LuckiestGuy-Regular.ttf', (255, 150, 50)), ('LilitaOne-Regular.ttf', (255, 222, 0)),
+         ('TitanOne-Regular.ttf', (255, 92, 170)), ('Chewy-Regular.ttf', (90, 225, 255))]
+_li = (N - 1 + int(os.environ.get('SEED') or 0)) % len(LOOKS)
+CAP_FONT, ACC = os.path.join(CF, LOOKS[_li][0]), LOOKS[_li][1]
+BEND = [0.9, 1.15, 0.75, 1.0][(N - 1) % 4]  # how strongly the lines curve
+log('Caption look:', LOOKS[_li][0], ACC, 'bend', BEND)
+def CFT(s): return ImageFont.truetype(CAP_FONT, s)
+def _word_layer(word, ft, fill):
+    # one glyph on a tile whose centre is the middle of the text line (baseline-aligned, so ',' and ':' sit low)
+    d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8))); asc, desc = ft.getmetrics(); cap = d0.textbbox((0, 0), 'H', font=ft, anchor='ls')
+    w = int(d0.textlength(word, font=ft)) + 44; h = int((asc + desc) * 1.5) + 30; base = h / 2 - (cap[1]) / 2  # cap[1] is negative (cap height)
+    t = Image.new('RGBA', (w, h), (0, 0, 0, 0))
+    ImageDraw.Draw(t).text((w / 2, base), word, font=ft, fill=fill, stroke_width=7, stroke_fill=(25, 18, 10), anchor='ms')
+    return t
+def _arc_metrics(words, size):
+    ft = CFT(size); d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8))); sp = d0.textlength(' ', font=ft) * 1.3 + size * 0.3
+    widths = [[d0.textlength(c, font=ft) + 4 for c in w] for w in words]
+    return widths, sp, sum(sum(ws) for ws in widths) + sp * (len(words) - 1)
+def _arc_words(words, colours, cx, y, size, R, smile):
+    # lays words along an arc: smile=False is a rainbow (top point at y), True a smile (lowest point at y).
+    # Returns one tile per word: (image, x, y) - each letter rotated to follow the curve
+    widths, sp, total = _arc_metrics(words, size); ang = -total / R / 2; ft = CFT(size)
+    cy = y + R if not smile else y - R; out = []
+    for w, ws, col in zip(words, widths, colours):
+        pieces = []
+        for c, cw in zip(w, ws):
+            a = ang + cw / 2 / R
+            px, py = (cx + R * math.sin(a), cy - R * math.cos(a)) if not smile else (cx + R * math.sin(a), cy + R * math.cos(a))
+            g = _word_layer(c, ft, col).rotate(-math.degrees(a) if not smile else math.degrees(a), resample=Image.BICUBIC, expand=True)
+            pieces.append((g, px - g.width / 2, py - g.height / 2)); ang += cw / R
+        ang += sp / R
+        x0 = min(p[1] for p in pieces); y0 = min(p[2] for p in pieces); x1 = max(p[1] + p[0].width for p in pieces); y1 = max(p[2] + p[0].height for p in pieces)
+        tile = Image.new('RGBA', (int(x1 - x0) + 2, int(y1 - y0) + 2), (0, 0, 0, 0))
+        for g, px, py in pieces: tile.alpha_composite(g, (int(px - x0), int(py - y0)))
+        out.append((tile, int(x0), int(y0)))
+    return out
+def _split(text, n):
+    words = text.split(); tot = sum(len(w) + 1 for w in words); lines, cur, acc = [], [], 0
+    for w in words:
+        if cur and acc >= tot * (len(lines) + 1) / n and len(lines) < n - 1: lines.append(cur); cur = []
+        cur.append(w); acc += len(w) + 1
+    lines.append(cur); return lines
+def _paste(img, tile, x, y):  # alpha paste that also works when the tile pokes out past an edge
+    x, y = int(x), int(y); cx0, cy0 = max(0, -x), max(0, -y)
+    cx1, cy1 = min(tile.width, img.width - x), min(tile.height, img.height - y)
+    if cx1 > cx0 and cy1 > cy0: img.alpha_composite(tile.crop((cx0, cy0, cx1, cy1)), (x + cx0, y + cy0))
+def curved_frames(name_, text, secs, start, speak, face, top_limit, bottom_limit=1640):
+    # face = (x, y, w, h) of her face on screen. Lines above her head bend like a rainbow, lines below her waist like a
+    # smile, wrapping around her. Words pop in one by one as the voice says them; every other line in the accent colour.
+    fx, fy, fw, fh = face; cx = fx + fw / 2; head_top = fy - 0.55 * fh
+    room = head_top - 30 - top_limit; size = 92; lh = int(size * 1.3)
+    n_up = 2 if room >= 2 * lh + 40 else (1 if room >= lh + 20 else 0)
+    lines = _split(text.upper(), 3 if len(text) > 30 else 2); n_up = min(n_up, len(lines) - 1) if len(lines) > 1 else n_up
+    up, down = lines[:n_up], lines[n_up:]
+    placed = []; R0 = 900 / BEND
+    for i, ln in enumerate(up):  # nearest line hugs the head; one above it is flatter
+        k = len(up) - 1 - i; y = head_top - 30 - lh * (k + 1) + (0 if k else 20)
+        placed.append((ln, y, R0 * (1.6 if k else 1.0), False))
+    waist = min(bottom_limit - lh * len(down), fy + 3.3 * fh)
+    for i, ln in enumerate(down): placed.append((ln, waist + lh * i, R0 * (1.0 if i == 0 else 1.5), True))
+    tiles, words_all = [], []
+    for li, (ln, y, R, smile) in enumerate(placed):
+        s_ = size
+        while _arc_metrics(ln, s_)[2] > 900 and s_ > 50: s_ -= 4
+        half = _arc_metrics(ln, s_)[2] / 2 + 40; ccx = min(max(cx, half + 20), 1060 - half)
+        col = ACC if li % 2 == 1 else (255, 255, 255)
+        tiles += _arc_words(ln, [col] * len(ln), ccx, y, s_, R, smile); words_all += ln
+    lens = [len(w) + 1 for w in words_all]; tot = sum(lens); t = start; times = []
+    for L in lens: times.append(t); t += speak * L / tot
+    hd = os.path.join(W, name_); os.makedirs(hd, exist_ok=True)
+    shadows = []
+    for tile, x, y in tiles:
+        a = tile.split()[3].filter(ImageFilter.GaussianBlur(9)).point(lambda v: int(v * 0.45)); s = Image.new('RGBA', tile.size, (0, 0, 0, 0)); s.putalpha(a); shadows.append(s)
+    for f in range(int(secs * 30) + 2):
+        tt = f / 30; img = Image.new('RGBA', (1080, 1920), (0, 0, 0, 0))
+        for (tile, x, y), shd, t0 in zip(tiles, shadows, times):
+            if tt < t0: continue
+            age = tt - t0; sc = min(1.0, 0.6 + 0.4 * age / 0.1) + 0.08 * max(0.0, 1 - abs(age - 0.13) / 0.07)
+            if abs(sc - 1) > 0.01:
+                tl = tile.resize((max(1, int(tile.width * sc)), max(1, int(tile.height * sc))), Image.BICUBIC); sd = shd.resize(tl.size)
+                ox, oy = x + (tile.width - tl.width) // 2, y + (tile.height - tl.height) // 2
+            else: tl, sd, ox, oy = tile, shd, x, y
+            _paste(img, sd, ox + 4, oy + 10); _paste(img, tl, ox, oy)
+        img.save(os.path.join(hd, f'h_{f:03d}.png'))
+    return hd
 def day_banner(path, big=True):
     # the series mark: "CLOTHING BUSINESS CHALLENGE" pill + "DAY N/365"; small version stays in the corner on later scenes
     img = Image.new('RGBA', (1080, 450 if big else 150), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
@@ -466,6 +555,7 @@ VID = None  # alvax.in product videos are YouTube links, which GitHub servers ca
 
 # 6) render each scene, then join with quick transitions
 MOVES = [(1.00, 1.08, 0.5, 0.5, 0.30, 0.40), (1.08, 1.00, 0.5, 0.5, 0.45, 0.35), (1.05, 1.05, 0.40, 0.60, 0.40, 0.40), (1.03, 1.10, 0.5, 0.5, 0.55, 0.45)]
+HOOK_MOVE = (1.00, 1.025, 0.5, 0.5, 0.5, 0.5)  # hook: almost still, so the curved words stay wrapped around her
 def seg(out, img, T, overlays, typed=None, mv=0, still=False, video=None):
     ins = ['-loop', '1', '-framerate', '30', '-t', f'{T:.2f}', '-i', img] if not video else ['-ss', f'{max(0.0, min(0.5, video[3] - T)):.2f}', '-stream_loop', '-1', '-i', video[0]]
     if video:  # fills the screen (no bars); a portrait video stays whole, a landscape one sits on its own blurred copy
@@ -476,7 +566,7 @@ def seg(out, img, T, overlays, typed=None, mv=0, still=False, video=None):
                   '[a2]scale=1080:-2:flags=lanczos[fg];[bg][fg]overlay=0:(H-h)/2-120,setsar=1,format=yuv420p[b];')
     elif still: fc = '[0:v]fps=30,scale=1080:1920:flags=lanczos,setsar=1,format=yuv420p[b];'
     else:
-        z0, z1, xa, xb, ya, yb = MOVES[mv % len(MOVES)]; E = f'(0.5-0.5*cos(PI*min(1,t/{T:.2f})))'; Z = f'({z0}+({z1 - z0:.3f})*{E})'
+        z0, z1, xa, xb, ya, yb = HOOK_MOVE if mv == 'hook' else MOVES[mv % len(MOVES)]; E = f'(0.5-0.5*cos(PI*min(1,t/{T:.2f})))'; Z = f'({z0}+({z1 - z0:.3f})*{E})'
         fc = (f"[0:v]fps=30,setpts=PTS-STARTPTS,scale=w='2*trunc(540*{Z})':h='2*trunc(960*{Z})':eval=frame:flags=lanczos,"
               f"crop=1080:1920:x='(iw-1080)*({xa}+({xb - xa:.3f})*{E})':y='(ih-1920)*({ya}+({yb - ya:.3f})*{E})',setsar=1,format=yuv420p[b];")
     cur = 'b'
@@ -492,8 +582,11 @@ def seg(out, img, T, overlays, typed=None, mv=0, still=False, video=None):
 segs, durs, kinds, vlines = [], [], [], []  # vlines: which voice line plays in each scene
 LOGO = (os.path.join(W, 'logo.png'), LX, LY, None); LOGO_HOOK = (os.path.join(W, 'logo.png'), LX, 1920 - 260, None); WAP = (os.path.join(W, 'wa.png'), 0, 1660, 0.2); TAGO = (os.path.join(W, 'tag.png'), 0, 160, None)
 # hook: DAY banner above the whole outfit, bold word-by-word caption
-ty = karaoke_frames('ty0', lines_en[0], d_hook, 0.15, vd[0])
-segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 150, None), LOGO_HOOK], (ty[0], 600), 3)); durs.append(d_hook); kinds.append('hook'); vlines.append(0)
+# where her face lands on screen in the hook layout (frame(low=True): photo fitted into the lower 1680/2880, centred)
+_w0, _h0 = Image.open(photos[hook_i][0]).size; _s = min(HW / _w0, 1680 / _h0); _ox, _oy = (HW - _w0 * _s) / 2, HH - _h0 * _s
+_fx, _fy, _fw, _fh = photos[hook_i][1]; FACE = ((_ox + _fx * _s) / 1.5, (_oy + _fy * _s) / 1.5, _fw * _s / 1.5, _fh * _s / 1.5)
+ty = curved_frames('ty0', re.sub(r'(?i)[,.]?\s*aaj Day \d+[.!]?$', '', lines_en[0]), d_hook, 0.15, vd[0] * 0.85, FACE, 90 + 450)
+segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 90, None), LOGO_HOOK], (ty, 0), 'hook')); durs.append(d_hook); kinds.append('hook'); vlines.append(0)
 # product facts
 hh = info_card(os.path.join(W, 'info.png'))
 ty1 = karaoke_frames('ty1', lines_en[1], d_prod, 0.2, vd[1])
