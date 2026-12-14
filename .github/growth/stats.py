@@ -25,6 +25,19 @@ alerts = []
 if s.get('error'):
     alerts.append('Store could not read Instagram stats: ' + s['error'])
     s = {}
+# account health (desmon, 14 Dec 2026: "ensure account is healthy, keep monitoring"): connection, token, permissions
+h = adm({'action': 'socialCheck'})
+if h.get('error'): alerts.append('Instagram connection problem: ' + str(h['error'])[:150])
+else:
+    if h.get('user') != 'alvax.in': alerts.append(f"Store is connected to @{h.get('user')}, not @alvax.in")
+    for k in ('typedTokenExpires', 'postingTokenExpires'):
+        if h.get(k) and h[k] != 'never': alerts.append(f'{k}: {h[k]}')
+    miss = [p for p in ('instagram_content_publish', 'instagram_manage_insights') if p not in (h.get('perms') or [])]
+    if miss: alerts.append('Token is missing: ' + ', '.join(miss))
+    if s: s['health'] = h
+q = adm({'action': 'socialGet'}).get('q') or []
+fails = [x for x in q if x.get('st') == 'failed' and (x.get('done') or x.get('at') or 0) / 1000 > (datetime.datetime.utcnow() - datetime.timedelta(days=2)).timestamp()]
+for x in fails[-3:]: alerts.append(f"Post failed: {x.get('name', '')[:60]} ({str(x.get('err', ''))[:100]})")
 os.makedirs(os.path.join(GD, 'stats'), exist_ok=True)
 if s: json.dump(s, open(os.path.join(GD, 'stats', today + '.json'), 'w'), indent=1)
 
@@ -70,6 +83,9 @@ if posts and last < yday: alerts.append(f'No Challenge reel logged since {last}.
 for d, sn in snaps[-1:]:
     if sn.get('insErr'): alerts.append('Account-level insights call failed (reel numbers may still be fine): ' + sn['insErr'][:120])
 
+# follower drop
+fc = [(d, (sn.get('account') or {}).get('followers_count')) for d, sn in snaps if (sn.get('account') or {}).get('followers_count') is not None]
+if len(fc) >= 2 and fc[-1][1] < fc[-2][1] - 3: alerts.append(f'Followers fell {fc[-2][1]} -> {fc[-1][1]} since {fc[-2][0]}')
 # ---- tuning ----
 try: old = json.load(open(TUNING))
 except Exception: old = {}
