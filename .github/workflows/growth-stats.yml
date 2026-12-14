@@ -1,6 +1,6 @@
 # Daily @alvax.in growth check (desmon, 14 Dec 2026). Reads the account's and reels' numbers through the store (read only),
-# keeps a dated copy + REPORT.md on branch growth-data, and nudges .github/challenge/tuning.json (hooks, caption looks,
-# music) toward what gets watched. Posts nothing on Instagram.
+# keeps a dated copy + REPORT.md on branch growth-data, and writes suggested-tuning.json there (never applied to the
+# reels: desmon locked @alvax.in on 14 Dec 2026). Posts nothing on Instagram.
 name: Growth stats
 on:
   schedule:
@@ -23,12 +23,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git fetch -q origin growth-data && git worktree add -q /tmp/gd FETCH_HEAD
-          python3 .github/growth/stats.py /tmp/gd .github/challenge/tuning.json | tee /tmp/report.txt
+          python3 .github/growth/stats.py /tmp/gd /tmp/gd/suggested-tuning.json  # desmon 14 Dec: @alvax.in locked, so tuning is only suggested, never applied | tee /tmp/report.txt
           cd /tmp/gd && git add -A && (git commit -qm "stats $(date -u +%F)" || true)
           for i in 1 2 3; do git push -q origin HEAD:growth-data && break; git fetch -q origin growth-data && git rebase -q FETCH_HEAD; done
           cd "$GITHUB_WORKSPACE"
-          git add .github/challenge/tuning.json 2>/dev/null || true
-          if ! git diff --cached --quiet; then
-            git commit -qm "Growth tuning: $(tail -1 /tmp/gd/changes.md | cut -c3-160)"
-            for i in 1 2 3; do git push -q origin HEAD:main && break; git pull -q --rebase origin main; done
-          fi

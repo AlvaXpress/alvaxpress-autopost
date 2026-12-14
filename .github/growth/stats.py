@@ -68,7 +68,7 @@ last = max((p.get('date', '') for p in posts), default='')
 yday = (now.date() - datetime.timedelta(days=1)).isoformat()
 if posts and last < yday: alerts.append(f'No Challenge reel logged since {last}.')
 for d, sn in snaps[-1:]:
-    if sn.get('insErr'): alerts.append('Reach/views not readable yet (token needs instagram_manage_insights): ' + sn['insErr'][:120])
+    if sn.get('insErr'): alerts.append('Account-level insights call failed (reel numbers may still be fine): ' + sn['insErr'][:120])
 
 # ---- tuning ----
 try: old = json.load(open(TUNING))
