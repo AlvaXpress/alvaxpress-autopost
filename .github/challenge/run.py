@@ -194,7 +194,8 @@ FEATS = [('mirror work', 'Mirror Work', 'मिरर वर्क'), ('sequin',
 feat = next(((e, h) for k, e, h in FEATS if k in low), None)
 try: price = int(float(str(P['price']).replace(',', ''))) if P['price'] else 0
 except Exception: price = 0
-log('Facts:', kind_en, fab, feat, price)
+price = 0  # desmon, 14 Dec 2026: never mention the price (voice, screen, caption)
+log('Facts:', kind_en, fab, feat)
 
 # 3) photos: AlvaX AI face on model photos (same person every day), colours matched to photos by garment colour
 men = bool(re.search(r'(^|[^a-z])(men|mens|man|boys?)([^a-z]|$)', nlow))
@@ -272,8 +273,8 @@ for k, nm in enumerate(cnames):  # one short line per colour
     pre = (f'{nc} कलर्स हैं, एक-एक करके देखो। ' if k == 0 and nc > 1 else '')
     lines_hi.append(pre + (f'{NUM_HI[k]} कलर: {nm}!' if nc > 1 else f'कलर: {nm}!'))
     lines_en.append(f'Colour {k + 1}: {nm.title()}')
-lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! कल मिलते हैं, डे {N + 1}!')
-lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Kal milte hain, Day {N + 1}!')
+lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! हमें इंस्टाग्राम पर फ़ॉलो करो, और हमारी वेबसाइट विज़िट करो, alvax डॉट इन। कल मिलते हैं, डे {N + 1}!')
+lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo aur website visit karo: alvax.in. Kal milte hain, Day {N + 1}!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
     out = []
@@ -497,7 +498,7 @@ day_banner(os.path.join(W, 'banner.png'), True); day_banner(os.path.join(W, 'tag
 def info_card(path):
     # today's product facts, all from the product page
     # a compact strip: "AAJ KA PRODUCT", then the facts as 2 x 2 tiles, so most of the outfit stays visible
-    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Colours', f'{nc} options')] if nc >= 2 else ([('Detail', feat[0])] if feat else [])) + ([('Price', f'₹{price}')] if price else [])
+    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Colours', f'{nc} options')] if nc >= 2 else []) + ([('Detail', feat[0])] if feat else [])
     rows = rows[:4]; nr = (len(rows) + 1) // 2; h = 84 + 104 * nr; img = Image.new('RGBA', (1080, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     d.rounded_rectangle((50, 0, 1030, h), radius=34, fill=(255, 255, 255, 232))
     d.rounded_rectangle((50, 0, 1030, 70), radius=34, fill=(230, 30, 50)); d.rectangle((50, 40, 1030, 70), fill=(230, 30, 50))
@@ -549,11 +550,13 @@ end.paste(lg, ((1080 - lg.width) // 2, 200), lg)
 y0 = 200 + lg.height + 70
 d.text((540, y0), 'KAUNSA COLOUR PASAND AAYA?', font=ImageFont.truetype(FA_T, 92), fill='white', anchor='mm')
 d.text((540, y0 + 110), 'Comment mein number likho', font=MB(52, b'ExtraBold'), fill=YEL, anchor='mm')
-d.text((540, y0 + 250), 'alvax.in', font=MB(140, b'Black'), fill=YEL, anchor='mm')
+d.text((540, y0 + 200), 'Visit our website', font=MB(44, b'Bold'), fill='white', anchor='mm')
+d.text((540, y0 + 275), 'alvax.in', font=MB(126, b'Black'), fill=YEL, anchor='mm')
 d.line((380, y0 + 345, 700, y0 + 345), fill=YEL, width=4)
 d.rounded_rectangle((250, y0 + 395, 830, y0 + 490), radius=46, fill=(230, 30, 50))
 d.text((540, y0 + 442), f'Kal: Day {N + 1}/365', font=MB(50, b'ExtraBold'), fill='white', anchor='mm')
-d.text((540, y0 + 560), 'Follow @alvax.in', font=MB(54, b'ExtraBold'), fill='white', anchor='mm')
+d.text((540, y0 + 560), 'Follow us on Instagram', font=MB(44, b'Bold'), fill='white', anchor='mm')
+d.text((540, y0 + 630), '@alvax.in', font=MB(70, b'Black'), fill=YEL, anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 
 VID = None  # alvax.in product videos are YouTube links, which GitHub servers cannot download
@@ -645,7 +648,7 @@ cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
                  'Dost, maine challenge liya hai: 1 saal mein ek profitable clothing business banana. Roz ek naya product, roz ek update.' if N <= 7 else 'Roz ek naya product, 1 saal tak. Saath chalo! 🙌', '',
                  f'Aaj ka product: {title}', *([f'🧵 Fabric: {fab_en}'] if fab else []), *([f'✨ {feat[0]}'] if feat else []),
                  *([f'🎨 Colours: ' + ', '.join(c.title() for c in cnames)] if nc else []), *([f'💰 Price: ₹{price}'] if price else []), '',
-                 '👇 Comment karo kaunsa colour pasand aaya', f'🔔 Follow karo, kal Day {N + 1}', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
+                 '👇 Comment karo kaunsa colour pasand aaya', f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
                  *(['🤖 Shown on our AI model'] if AI_USED else []), '',
                  ' '.join(['#clothingbusiness', '#365daychallenge', '#businesschallenge', '#smallbusinessindia', '#startupindia', *TAGS.split(), '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
