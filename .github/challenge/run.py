@@ -264,9 +264,25 @@ cnames = list(cols)
 HOOKS_HI = [f'दोस्तों, आज है डे {N}! मैंने एक चैलेंज लिया है, एक साल में अपना प्रॉफ़िटेबल क्लोदिंग बिज़नेस खड़ा करना। और ये है मेरी जर्नी!',
             f'डे {N}! एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस, यही मेरा चैलेंज है। तो चलो, आज का प्रोडक्ट देखते हैं!',
             f'क्लोदिंग बिज़नेस चैलेंज का डे {N}! रोज़ एक नया प्रोडक्ट, पूरे एक साल तक। आज क्या लाया हूँ, देखो!']
-HOOKS_EN = [f'Dosto, aaj hai Day {N}! Maine challenge liya hai: 1 saal mein apna profitable clothing business khada karna. Yeh meri journey hai!',
-            f'Day {N}! 1 saal, 1 profitable clothing business, yahi mera challenge hai. Chalo, aaj ka product dekhte hain!',
-            f'Clothing business challenge ka Day {N}! Roz ek naya product, poore 1 saal tak. Aaj kya laaya hoon, dekho!']
+# desmon, 14 Dec 2026: "daily change dialogue, caption and special keywords". Each of the 3 hook styles (the growth job
+# weights them, keep 3) has several phrasings; every line of the voice, the caption and the hashtags rotate by day, so no
+# two days in a row read the same. Day 1 = the approved version (index 0 everywhere).
+def pick(pool, salt=0): return pool[(N - 1) % len(pool)]  # day 1 = index 0 (approved); next day always differs
+HOOK_POOLS = [
+    [f'Dosto, aaj hai Day {N}! Maine challenge liya hai: 1 saal mein apna profitable clothing business khada karna. Yeh meri journey hai!',
+     f'Dosto, Day {N} aa gaya! 1 saal mein profitable clothing business banana hai, aur main roz update de raha hoon. Chalo shuru karte hain!',
+     f'Welcome back dosto, yeh hai Day {N}! Mera mission: 365 din, ek profitable clothing brand. Aaj ka update dekho!',
+     f'Day {N} of my clothing business challenge! Zero se ek brand bana raha hoon, roz ek naya product. Aaj kya hai? Dekho!',
+     f'Dosto, challenge ka Day {N}! Har din ek step, 1 saal mein ek profitable clothing business. Aaj ka step yeh hai!'],
+    [f'Day {N}! 1 saal, 1 profitable clothing business, yahi mera challenge hai. Chalo, aaj ka product dekhte hain!',
+     f'Day {N} hai, aur challenge abhi bhi on hai! Aaj ka product aapko pakka pasand aayega.',
+     f'Day {N}! Roz ek naya design, roz ek naya lesson. Aaj ka product dekho!',
+     f'Day {N} reporting! Clothing business ka safar jaari hai. Aaj kya laaya hoon, batata hoon!'],
+    [f'Clothing business challenge ka Day {N}! Roz ek naya product, poore 1 saal tak. Aaj kya laaya hoon, dekho!',
+     f'Clothing business challenge, Day {N}! Aaj ka pick special hai, end tak dekhna!',
+     f'Day {N} of 365! Aaj ka product dekh ke batana, kaisa laga!',
+     f'Business challenge Day {N}! Aaj ek naya outfit laaya hoon, ek-ek detail dekho!']]
+HOOKS_EN = [pick(pl, i) for i, pl in enumerate(HOOK_POOLS)]
 hk = 0 if N <= 3 else N % len(HOOKS_HI)
 # Daily growth job (growth-stats.yml) may write .github/challenge/tuning.json from @alvax.in's numbers: hook weights,
 # which caption looks stay in the rotation, music to skip. Missing or broken file = the default rotation above.
@@ -276,7 +292,10 @@ _hw = TUNE.get('hook_weights') or []
 if N > 3 and len(_hw) == len(HOOKS_HI) and sum(_hw) > 0: hk = random.Random(N * 7919).choices(range(len(HOOKS_HI)), weights=_hw)[0]
 lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
 p_hi = f'तो आज का प्रोडक्ट है ये {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '। देखो, कितना सुंदर लग रहा है!' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
-p_en = f'Toh aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '. Dekho, kitna sundar lag raha hai!' + (f' Sirf ₹{price}!' if price else '')
+_pn = f'{fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '')
+p_en = pick([f'Toh aaj ka product: {_pn}. Dekho, kitna sundar lag raha hai!', f'Aaj ka pick hai {_pn}. Look dekho, ekdum classy!',
+             f'Yeh hai aaj ka star: {_pn}. Dekh ke batao, kaisa laga?', f'Aaj main dikha raha hoon {_pn}. Details pe dhyan do!',
+             f'Toh aaj ka product hai {_pn}. Simple, stylish, aur ekdum alag!'], 1)
 lines_hi.append(p_hi); lines_en.append(p_en)
 NUM_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ', 'छठा', 'सातवाँ', 'आठवाँ']
 for k, nm in enumerate(cnames):  # one short line per colour
@@ -288,9 +307,12 @@ lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow k
 NUM_EN = ['Pehla', 'Doosra', 'Teesra', 'Chautha', 'Paanchva', 'Chhatha', 'Saatva', 'Aathva']
 lines_vo = [HOOKS_EN[hk], p_en]
 for k, nm in enumerate(cnames):
-    pre = (f'Yeh {nc} colours mein aata hai, ek-ek karke dikhata hoon. ' if k == 0 and nc > 1 else '')
+    pre = (pick([f'Yeh {nc} colours mein aata hai, ek-ek karke dikhata hoon. ', f'Isme {nc} colours hain, sab dekho. ', f'{nc} colours available hain, chalo ek-ek karke dekhte hain. ', f'Colours ki baat karein toh, {nc} options hain. '], 2) if k == 0 and nc > 1 else '')
     lines_vo.append(pre + (f'{NUM_EN[k]} colour: {nm}!' if nc > 1 and k < len(NUM_EN) else f'Colour {k + 1}: {nm}!'))
-lines_vo.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo, aur visit karo alvax dot in. Kal milte hain, Day {N + 1} mein, bye!')
+lines_vo.append(pick([f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo, aur visit karo alvax dot in. Kal milte hain, Day {N + 1} mein, bye!',
+                      f'Aapka favourite colour kaunsa hai? Comment mein batao! Instagram pe follow karo, aur visit karo alvax dot in. Day {N + 1} mein milte hain!',
+                      f'Kaunsa colour lena chahoge? Comment karo! Instagram pe alvax dot in ko follow karo, aur website visit karo, alvax dot in. Kal phir milte hain!',
+                      f'Batao kaunsa colour best hai? Comment karo! Instagram pe follow karo, aur shop karo alvax dot in pe. Kal Day {N + 1}, bye!'], 3))
 VO = lines_vo if VOICE_NAME.startswith('en-') else lines_hi
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
@@ -674,13 +696,25 @@ log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')
 title = re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U)).strip(); title = title.title() if title.isupper() else title
 TAGS = {'Saree': '#saree #sareelove', 'Anarkali': '#anarkali #anarkalisuit', 'Gown': '#ethnicgown #partywear', 'Lehenga': '#lehenga #lehengacholi',
         'Hoodie': '#hoodie #streetwear', 'Oversized T-shirt': '#oversizedtshirt #streetwear', 'T-shirt': '#tshirt #casualwear'}.get(kind_en, '#kurtaset #ethnicwear')
+# special keywords (Instagram search reads captions) + hashtags: product, fabric and colour words, plus a daily rotation
+_k = kind_en.lower(); _f = fab_en.lower() if fab else ''
+KEYWORDS = [x for x in [f'{_f} {_k}'.strip(), *[f'{c.lower()} {_k}' for c in cnames[:3]], f'{_k} online India', pick(['new collection', 'ethnic wear online', 'trending outfit', 'festive wear', 'Indian fashion'], 6), 'alvax.in'] if x]
+_tag = lambda t: '#' + re.sub(r'[^a-z0-9]', '', t.lower())
+_pool = ['#businesschallenge', '#smallbusinessindia', '#startupindia', '#indianfashion', '#fashionreels', '#onlineshopping', '#shoponline', '#madeinindia',
+         '#newcollection', '#ootd', '#fashionbusiness', '#entrepreneurlife', '#clothingbrand', '#reelsindia', '#trendingreels', '#indianwear', '#explorepage',
+         '#dailychallenge', '#brandbuilding', '#smallbusiness', '#fashionstartup', '#ethnicfashion', '#styleinspo', '#shopindia']
+HASHTAGS = list(dict.fromkeys(['#clothingbusiness', '#365daychallenge', f'#day{N}', *TAGS.split(), *([_tag(fab_en + kind_en)] if fab else []),
+                               *[_tag(c + kind_en) for c in cnames[:2]], *random.Random(N * 31).sample(_pool, 6), '#alvax', '#alvaxin']))
 cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
-                 'Dost, maine challenge liya hai: 1 saal mein ek profitable clothing business banana. Roz ek naya product, roz ek update.' if N <= 7 else 'Roz ek naya product, 1 saal tak. Saath chalo! 🙌', '',
+                 pick(['Dost, maine challenge liya hai: 1 saal mein ek profitable clothing business banana. Roz ek naya product, roz ek update.',
+                       'Roz ek naya product, 1 saal tak. Saath chalo! 🙌', 'Har din ek step closer to a profitable brand. 💪',
+                       'Zero se brand banane ka safar, live! 🔥', 'Ek saal, 365 products, ek sapna. ✨', 'Challenge on hai, aur aap is journey ka hissa ho! 🙏'], 4), '',
                  f'Aaj ka product: {title}', *([f'🧵 Fabric: {fab_en}'] if fab else []), *([f'✨ {feat[0]}'] if feat else []),
                  *([f'🎨 Colours: ' + ', '.join(c.title() for c in cnames)] if nc else []), *([f'💰 Price: ₹{price}'] if price else []), '',
-                 '👇 Comment karo kaunsa colour pasand aaya', f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
+                 pick(['👇 Comment karo kaunsa colour pasand aaya', '👇 Apna favourite colour comment mein likho', '👇 Kaunsa colour lena chahoge? Comment karo',
+                       '👇 Colour number comment karo (1, 2, 3...)'], 5), f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
                  *(['🤖 Shown on our AI model'] if AI_USED else []), '',
-                 ' '.join(['#clothingbusiness', '#365daychallenge', '#businesschallenge', '#smallbusinessindia', '#startupindia', *TAGS.split(), '#alvax']), '', credits.get(mus, '')]).strip()
+                 '🔎 ' + ', '.join(KEYWORDS), '', ' '.join(HASHTAGS), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 try:
     cv_ = Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).convert('RGBA')
