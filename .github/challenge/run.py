@@ -229,23 +229,18 @@ def esr(bgr, out_w):
     except Exception as e:
         log('Real-ESRGAN unavailable, Lanczos instead:', str(e)[:200]); return cv2.resize(bgr, (out_w, round(bgr.shape[0] * out_w / bgr.shape[1])), interpolation=cv2.INTER_LANCZOS4)
 HW, HH = 1620, 2880
-def frame(src, dst, fill=False, low=False):
-    # default: the full outfit fitted, blurred copy behind. low=True (hook): the whole outfit in the lower 60 %, so the
-    # DAY N/365 banner and the hook caption sit above her head and never cover the outfit
-    im = Image.open(src).convert('RGB')
-    if im.width < HW: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), HW), cv2.COLOR_BGR2RGB))
-    bs = max(HW / im.width, HH / im.height); bg = im.resize((round(im.width * bs) + 2, round(im.height * bs) + 2), Image.LANCZOS)
-    top = 0 if fill else (bg.height - HH) // 2
-    bg = bg.crop(((bg.width - HW) // 2, top, (bg.width - HW) // 2 + HW, top + HH))
-    if low:
-        bg = Image.blend(bg.filter(ImageFilter.GaussianBlur(44)), Image.new('RGB', bg.size, (16, 12, 14)), 0.55)
-        s = min(HW / im.width, 1680 / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        bg.paste(fg, ((HW - fg.width) // 2, HH - fg.height)); bg.save(dst, quality=97); return dst
-    if not fill:
-        bg = Image.blend(bg.filter(ImageFilter.GaussianBlur(40)), Image.new('RGB', bg.size, (20, 16, 18)), 0.35)
-        s = min(HW / im.width, (HH - 300) / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
-        bg.paste(fg, ((HW - fg.width) // 2, max(150, (HH - fg.height) // 2 - 60)))
-    bg.save(dst, quality=97); return dst
+def fill_box(w0, h0, face=None):
+    # desmon, 14 Dec 2026: "product full frame, no box". The photo fills the whole 9:16 screen: scaled to cover it, cut
+    # only at the sides (centred on her face), never at the top or bottom, so she stays head to toe
+    sc = max(HW / w0, HH / h0); cx = (face[0] + face[2] / 2) * sc if face is not None else w0 * sc / 2
+    x0 = int(min(max(0, cx - HW / 2), w0 * sc - HW)); y0 = int(max(0, min((h0 * sc - HH) * 0.3, h0 * sc - HH)))
+    return sc, x0, y0
+def frame(src, dst, face=None):
+    im = Image.open(src).convert('RGB'); w0, h0 = im.size; sc, x0, y0 = fill_box(w0, h0, face)
+    tw = round(w0 * sc)
+    if im.width < tw: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), tw), cv2.COLOR_BGR2RGB))
+    im = im.resize((tw, round(h0 * sc)), Image.LANCZOS).crop((x0, y0, x0 + HW, y0 + HH))
+    im.save(dst, quality=97); return dst
 
 # 4) words. Voice: Devanagari so the Hindi voice pronounces it right; captions on screen: Hinglish (Roman)
 fab_hi = fab[1] if fab else ''; fab_en = fab[0] if fab else ''
@@ -536,7 +531,7 @@ def logo_mark(path, size=170):
 LPAD = logo_mark(os.path.join(W, 'logo.png')); LX, LY = 1080 - 170 - 40 - LPAD, 190 - LPAD
 
 # end card
-hd_hook = frame(shot(hook_i), os.path.join(W, 'hd_hook.jpg'), low=True)
+hd_hook = frame(shot(hook_i), os.path.join(W, 'hd_hook.jpg'), photos[hook_i][1])
 end = Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(24))
 end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.5); d = ImageDraw.Draw(end)
 lg = Image.open(os.path.join(FA, 'alvax-logo-clean.png')).convert('RGBA'); lg = lg.resize((460, round(lg.height * 460 / lg.width)), Image.LANCZOS)
@@ -583,19 +578,20 @@ segs, durs, kinds, vlines = [], [], [], []  # vlines: which voice line plays in 
 LOGO = (os.path.join(W, 'logo.png'), LX, LY, None); LOGO_HOOK = (os.path.join(W, 'logo.png'), LX, 1920 - 260, None); WAP = (os.path.join(W, 'wa.png'), 0, 1660, 0.2); TAGO = (os.path.join(W, 'tag.png'), 0, 160, None)
 # hook: DAY banner above the whole outfit, bold word-by-word caption
 # where her face lands on screen in the hook layout (frame(low=True): photo fitted into the lower 1680/2880, centred)
-_w0, _h0 = Image.open(photos[hook_i][0]).size; _s = min(HW / _w0, 1680 / _h0); _ox, _oy = (HW - _w0 * _s) / 2, HH - _h0 * _s
-_fx, _fy, _fw, _fh = photos[hook_i][1]; FACE = ((_ox + _fx * _s) / 1.5, (_oy + _fy * _s) / 1.5, _fw * _s / 1.5, _fh * _s / 1.5)
-ty = curved_frames('ty0', re.sub(r'(?i)[,.]?\s*aaj Day \d+[.!]?$', '', lines_en[0]), d_hook, 0.15, vd[0] * 0.85, FACE, 90 + 450)
-segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 90, None), LOGO_HOOK], (ty, 0), 'hook')); durs.append(d_hook); kinds.append('hook'); vlines.append(0)
+_w0, _h0 = Image.open(photos[hook_i][0]).size; _s, _ox, _oy = fill_box(_w0, _h0, photos[hook_i][1])
+_fx, _fy, _fw, _fh = photos[hook_i][1]; FACE = ((_fx * _s - _ox) / 1.5, (_fy * _s - _oy) / 1.5, _fw * _s / 1.5, _fh * _s / 1.5)
+BANNER_Y = 1920 - 450 - 140  # the DAY N/365 banner sits low, over the hem, so her face stays clear
+ty = curved_frames('ty0', re.sub(r'(?i)[,.]?\s*aaj Day \d+[.!]?$', '', lines_en[0]), d_hook, 0.15, vd[0] * 0.85, FACE, 60, BANNER_Y)
+segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, BANNER_Y, None), LOGO], (ty, 0), 'hook')); durs.append(d_hook); kinds.append('hook'); vlines.append(0)
 # product facts
 hh = info_card(os.path.join(W, 'info.png'))
 ty1 = karaoke_frames('ty1', lines_en[1], d_prod, 0.2, vd[1])
-hd_p = frame(shot(prod_i), os.path.join(W, 'hd_prod.jpg'))
+hd_p = frame(shot(prod_i), os.path.join(W, 'hd_prod.jpg'), photos[prod_i][1])
 segs.append(seg(os.path.join(W, 's1.mp4'), hd_p, d_prod, [TAGO, LOGO, (os.path.join(W, 'info.png'), 0, 1650 - hh, 0.25)], (ty1[0], 1650 - hh - 270), 1 + N)); durs.append(d_prod); kinds.append('prod'); vlines.append(1)
 # every colour, one by one
 for k, (nm, hx, pi) in enumerate(cseq):
     colour_title(os.path.join(W, f'ct{k}.png'), k, nm, hx, nc)
-    src = frame(shot(pi), os.path.join(W, f'hd_c{k}.jpg')) if pi is not None else colour_card(os.path.join(W, f'cc{k}.jpg'), nm, hx, hd_hook)
+    src = frame(shot(pi), os.path.join(W, f'hd_c{k}.jpg'), photos[pi][1]) if pi is not None else colour_card(os.path.join(W, f'cc{k}.jpg'), nm, hx, hd_hook)
     ov = [TAGO, LOGO, (os.path.join(W, f'ct{k}.png'), 0, 1330 if pi is not None else 1240, 0.05)]
     segs.append(seg(os.path.join(W, f's2_{k}.mp4'), src, d_cols[k], ov, None, 2 + k + N, still=pi is None)); durs.append(d_cols[k]); kinds.append('col'); vlines.append(2 + k)
 # end card
@@ -645,7 +641,7 @@ cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 try:
     cv_ = Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).convert('RGBA')
-    cv_.alpha_composite(Image.open(os.path.join(W, 'banner.png')).convert('RGBA'), (0, 250))  # inside the 3:4 grid crop
+    cv_.alpha_composite(Image.open(os.path.join(W, 'banner.png')).convert('RGBA'), (0, 1680 - 450))  # low, inside the 3:4 grid crop, face clear
     cv_.convert('RGB').save(os.path.join(OUT, 'cover.jpg'), quality=90)
 except Exception as e:
     log('cover failed, plain cover:', str(e)[:150]); Image.open(hd_hook).convert('RGB').resize((1080, 1920), Image.LANCZOS).save(os.path.join(OUT, 'cover.jpg'), quality=88)
