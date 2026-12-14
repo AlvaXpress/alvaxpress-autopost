@@ -179,7 +179,7 @@ KINDS = [('anarkali', 'Anarkali', 'अनारकली'), ('gown', 'Gown', '�
          ('t-shirt', 'T-shirt', 'टी-शर्ट'), ('tshirt', 'T-shirt', 'टी-शर्ट'), ('shirt', 'Shirt', 'शर्ट'), ('jacket', 'Jacket', 'जैकेट'),
          ('dress', 'Dress', 'ड्रेस'), ('top', 'Top', 'टॉप')]
 kind_en, kind_hi = next(((e, h) for k, e, h in KINDS if k in nlow), next(((e, h) for k, e, h in KINDS if k in low), ('Outfit', 'आउटफ़िट')))
-FABRICS = [('pure cotton', 'Pure Cotton', 'प्योर कॉटन'), ('cotton blend', 'Cotton Blend', 'कॉटन ब्लेंड'), ('muslin', 'Muslin', 'मलमल'),
+FABRICS = [('chinon', 'Chinon', 'चिनॉन'), ('pure cotton', 'Pure Cotton', 'प्योर कॉटन'), ('cotton blend', 'Cotton Blend', 'कॉटन ब्लेंड'), ('muslin', 'Muslin', 'मलमल'),
            ('chanderi', 'Chanderi', 'चंदेरी'), ('georgette', 'Georgette', 'जॉर्जेट'), ('chiffon', 'Chiffon', 'शिफ़ॉन'), ('organza', 'Organza', 'ऑर्गेंज़ा'),
            ('crepe', 'Crepe', 'क्रेप'), ('rayon', 'Rayon', 'रेयॉन'), ('viscose', 'Viscose', 'विस्कोस'), ('satin', 'Satin', 'सैटिन'),
            ('velvet', 'Velvet', 'वेलवेट'), ('linen', 'Linen', 'लिनन'), ('art silk', 'Art Silk', 'आर्ट सिल्क'), ('silk', 'Silk', 'सिल्क'),
