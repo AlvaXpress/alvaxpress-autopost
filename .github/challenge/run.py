@@ -117,37 +117,46 @@ def dE(a, b):
     a = np.array([a[0] * 100 / 255, a[1] - 128, a[2] - 128]); b = np.array([b[0] * 100 / 255, b[1] - 128, b[2] - 128])
     return float(np.sqrt(0.5 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2))
 
-P = None
-PREFER_VIDEO = (os.environ.get('PREFER_VIDEO') or '').lower() == 'yes'
-_seen = {}
-def cands():
-    if PREFER_VIDEO:  # sample runs: look for a product that has its own video first
-        for s_ in slugs[:60]:
-            try: _seen[s_] = product(s_)
-            except Exception as e: log('skip', s_, str(e)[:80]); _seen[s_] = None
-            if _seen[s_] and _seen[s_].get('videos'): yield s_
-    yield from slugs[:300]
-for slug in cands():
-    try: p = _seen[slug] if slug in _seen else product(slug)
-    except Exception as e: log('skip', slug, str(e)[:80]); continue
-    if not p or len(p['images']) < 2: continue
-    photos = []  # (file, face or None, garment colour or None)
-    for i, u in enumerate([x for x in p['images'][:12] if str(x).startswith('https://')]):
+# Product pick: every colour gets its own shot (desmon, 14 Dec 2026: "all colour product one by one"), so among the next
+# few products in today's order, take the first whose model photos cover most of its colours
+MATCH_MAX = 34
+def model_photos(p, slug):
+    photos = []  # (file, face, garment colour) - full-body single-model photos only (supplier flat-lays carry printed labels)
+    for i, u in enumerate([x for x in p['images'][:20] if str(x).startswith('https://')]):
         try:
             im = Image.open(io.BytesIO(get(u, True))).convert('RGB')
             if min(im.size) < 700: continue
             fn = os.path.join(W, f'src_{slug[:20]}_{i}.jpg'); im.save(fn, quality=97)
             fs = faceblur.faces(cv2.imread(fn))
-            # model photos only: flat-lays from suppliers often carry their own printed colour labels, which can
-            # contradict our colour chips, so they are never used
             if len(fs) != 1: continue
             face = fs[0]
             if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height or not full_body(im, face): continue
             photos.append((fn, face, garment_lab(im, face)))
         except Exception as e: log('photo skip', str(e)[:100])
-    if len(photos) < 2: log('not enough clean model photos:', p['name']); continue
-    P = p; break
-if not P: log('no usable product today - nothing posted'); sys.exit(0)
+    return photos
+def match(cols, photos):
+    pairs = sorted((dE(ph[2], hex_lab(hx)), pi, nm) for pi, ph in enumerate(photos) if ph[2] is not None for nm, hx in cols.items())
+    uc, un, got = set(), set(), {}
+    for d, pi, nm in pairs:
+        if d > MATCH_MAX or pi in uc or nm in un: continue
+        uc.add(pi); un.add(nm); got[nm] = pi
+    return got
+P = None
+PREFER_VIDEO = (os.environ.get('PREFER_VIDEO') or '').lower() == 'yes'
+best, tried = None, 0
+for slug in slugs[:300]:
+    try: p = product(slug)
+    except Exception as e: log('skip', slug, str(e)[:80]); continue
+    if not p or len(p['images']) < 2: continue
+    ph = model_photos(p, slug)
+    if len(ph) < 2: log('not enough clean model photos:', p['name'][:60]); continue
+    cl = dict(list(p['colors'].items())[:8]); m = match(cl, ph); tried += 1
+    log(f'Candidate {p["name"][:60]} | {len(cl)} colours, {len(m)} with their own photo')
+    sc = (len(m) >= 2, len(m) / max(1, len(cl)), len(m))
+    if best is None or sc > best[0]: best = (sc, p, ph, m)
+    if (len(cl) >= 2 and len(m) >= max(2, -(-len(cl) * 6 // 10))) or tried >= 8: break
+if not best: log('no usable product today - nothing posted'); sys.exit(0)
+_, P, photos, cmatch = best
 name = P['name']; low = (name + ' ' + P['desc']).lower(); nlow = name.lower()
 log('Product:', name, '| colours:', list(P['colors']), '| photos', len(photos), '| price', P['price'])
 log('Description:', P['desc'][:400])
@@ -188,18 +197,13 @@ def ai(fn, face):
     r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), fn, dst, '9'], env=env)
     _done[fn] = dst if r.returncode == 0 and os.path.exists(dst) else None
     return _done[fn]
-cols = P['colors']
-pairs = sorted((dE(ph[2], hex_lab(hx)), pi, nm) for pi, ph in enumerate(photos) if ph[2] is not None for nm, hx in cols.items())
-uc, un, cshots = set(), set(), []
-for d, pi, nm in pairs:
-    if d > 26 or pi in uc or nm in un: continue
-    uc.add(pi); un.add(nm); cshots.append((nm, cols[nm], pi))
-order = list(cols); cshots.sort(key=lambda g: order.index(g[0])); cshots = cshots[:4]
-if len(cshots) < 2: cshots = []  # one matched colour says nothing: show the swatches instead
-rest = [i for i in range(len(photos)) if i not in {c[2] for c in cshots}] + [c[2] for c in cshots]
-hook_i, prod_i = rest[0], rest[1]
-sw_i = rest[2] if len(rest) > 2 else rest[0]
-log('Colour shots:', [(c[0], os.path.basename(photos[c[2]][0])) for c in cshots])
+cols = dict(list(P['colors'].items())[:8])
+# every colour in the shop's order: its own model photo when one matches, else a colour card (never a wrong photo)
+cseq = [(nm, hx, cmatch.get(nm)) for nm, hx in cols.items()]
+used_c = set(cmatch.values())
+rest = [i for i in range(len(photos)) if i not in used_c] + list(used_c)
+hook_i = rest[0]; prod_i = rest[1] if len(rest) > 1 else rest[0]
+log('Colours one by one:', [(c[0], os.path.basename(photos[c[2]][0]) if c[2] is not None else 'colour card') for c in cseq])
 AI_USED = False
 def shot(i):
     global AI_USED
@@ -246,7 +250,7 @@ def frame(src, dst, fill=False, low=False):
 # 4) words. Voice: Devanagari so the Hindi voice pronounces it right; captions on screen: Hinglish (Roman)
 fab_hi = fab[1] if fab else ''; fab_en = fab[0] if fab else ''
 nc = len(cols)
-cnames = list(cols)[:6]
+cnames = list(cols)
 HOOKS_HI = [f'दोस्त, मैंने चैलेंज लिया है: एक साल में प्रॉफ़िटेबल क्लोदिंग बिज़नेस! आज डे {N}।',
             f'एक साल, एक प्रॉफ़िटेबल क्लोदिंग बिज़नेस। ये मेरा चैलेंज है, आज डे {N}!',
             f'क्लोदिंग बिज़नेस चैलेंज, डे {N}। रोज़ एक नया प्रोडक्ट!']
@@ -258,11 +262,12 @@ lines_hi, lines_en = [HOOKS_HI[hk]], [HOOKS_EN[hk]]
 p_hi = f'आज का प्रोडक्ट: {fab_hi + " " if fab else ""}{kind_hi}' + (f', {feat[1]} के साथ' if feat else '') + '।' + (f' कीमत सिर्फ़ {price} रुपये!' if price else '')
 p_en = f'Aaj ka product: {fab_en + " " if fab else ""}{kind_en}' + (f', {feat[0]} ke saath' if feat else '') + '.' + (f' Sirf ₹{price}!' if price else '')
 lines_hi.append(p_hi); lines_en.append(p_en)
-if nc >= 2:
-    lines_hi.append(f'{nc} कलर्स में मिलता है।' if nc <= 3 else f'पूरे {nc} कलर्स में!'); lines_en.append(f'{nc} colours mein available!')
-elif nc == 1:
-    lines_hi.append(f'कलर है {cnames[0]}।'); lines_en.append(f'Colour: {cnames[0].title()}.')
-lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! कल मिलते हैं, डे {N + 1}!')
+NUM_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ', 'छठा', 'सातवाँ', 'आठवाँ']
+for k, nm in enumerate(cnames):  # one short line per colour
+    pre = (f'{nc} कलर्स हैं, एक-एक करके देखो। ' if k == 0 and nc > 1 else '')
+    lines_hi.append(pre + (f'{NUM_HI[k]} कलर: {nm}!' if nc > 1 else f'कलर: {nm}!'))
+    lines_en.append(f'Colour {k + 1}: {nm.title()}')
+lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट में नंबर लिखो! कल मिलते हैं, डे {N + 1}!')
 lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Kal milte hain, Day {N + 1}!')
 def dur(f): return float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', f]).decode())
 def voices(rate):
@@ -276,19 +281,14 @@ def voices(rate):
                 log('voice retry', str(e)[:100]); time.sleep(8)
         out.append(dur(f))
     return out
-RATE = '+8%'; vd = voices(RATE)
-if sum(vd) > 24: RATE = '+15%'; vd = voices(RATE)
+RATE = '+12%'; vd = voices(RATE)
 log('Voice', VOICE_NAME, RATE, [round(x, 2) for x in vd])
 
-# 5) scenes. Each scene lasts as long as its line (+ a breath); the whole reel lands in 20-30 s
+# 5) scenes: each lasts as long as its line (+ a breath). Longer than 30 s is fine (desmon, 14 Dec 2026)
 XF = 0.3
-sc = []  # (kind, durations)
 d_hook = max(3.6, vd[0] + 0.45); d_prod = max(4.0, vd[1] + 0.5)
-ci = 2 if nc >= 1 else None
-d_col = (max(vd[2] + 0.5, 1.6 * max(1, len(cshots))) if ci is not None else 0)
+d_cols = [max(2.3, v + 0.55) for v in vd[2:2 + nc]]
 d_end = max(3.2, vd[-1] + 0.7)
-total = d_hook + d_prod + d_col + d_end
-if total < 20.5: d_prod += (20.5 - total) * 0.5; d_col += (20.5 - total) * 0.5 if ci is not None else 0; d_end += (20.5 - total) * (0.5 if ci is None else 0)
 FD = os.path.join(FA, 'fonts'); FB = os.path.join(FD, 'Poppins-SemiBold.ttf'); FM = os.path.join(FD, 'Poppins-Medium.ttf'); FS = os.path.join(FD, 'DMSerifDisplay-Italic.ttf')
 GOLD = (255, 214, 120); PAL = [(255, 214, 120), (255, 105, 180), (95, 225, 255), (180, 255, 120), (255, 160, 80), (200, 160, 255)]
 def F(p, s): return ImageFont.truetype(p, s)
@@ -314,25 +314,88 @@ def typed_frames(name_, text, secs, type_secs, y_box_size=56, maxw=900):
         img.save(os.path.join(hd, f'h_{f:03d}.png'))
     return hd, hgt
 
+# fonts: Anton (big titles) + Montserrat Black (captions), both OFL, kept in .github/challenge/fonts
+CF = os.path.join(HERE, 'fonts'); FA_T = os.path.join(CF, 'Anton-Regular.ttf'); FMV = os.path.join(CF, 'Montserrat-VF.ttf')
+def MB(s, weight=b'Black'):
+    f = ImageFont.truetype(FMV, s)
+    try: f.set_variation_by_name(weight)
+    except Exception: pass
+    return f
+YEL = (255, 222, 0)
+def karaoke_frames(name_, text, secs, start, speak):
+    # desmon, 14 Dec 2026: new caption style. Big bold captions, 1-3 words at a time, the word being spoken lights up
+    # yellow, each new group pops in. Timing follows the voice line (words spread by their length).
+    words = text.split(); lens = [len(w) + 1 for w in words]; tot = sum(lens); t = start; times = []
+    for L in lens: times.append(t); t += speak * L / tot
+    groups, cur = [], []
+    for i, w in enumerate(words):
+        if cur and (len(cur) >= 3 or sum(len(words[j]) for j in cur) + len(w) > 15): groups.append(cur); cur = []
+        cur.append(i)
+        if w[-1] in '.,!?:': groups.append(cur); cur = []
+    if cur: groups.append(cur)
+    ft = MB(84); d0 = ImageDraw.Draw(Image.new('RGBA', (8, 8)))
+    hd = os.path.join(W, name_); os.makedirs(hd, exist_ok=True); frames = int(secs * 30) + 2; H_ = 260
+    for f in range(frames):
+        tt = f / 30; img = Image.new('RGBA', (1080, H_), (0, 0, 0, 0))
+        gi = max([k for k, g in enumerate(groups) if times[g[0]] <= tt] or [-1])
+        if gi >= 0:
+            g = groups[gi]; ws = [words[j].upper() for j in g]
+            spw = d0.textlength(' ', font=ft); widths = [d0.textlength(w, font=ft) for w in ws]; total = sum(widths) + spw * (len(ws) - 1)
+            ft_ = ft
+            if total > 1000: ft_ = MB(int(84 * 1000 / total)); widths = [d0.textlength(w, font=ft_) for w in ws]; spw = d0.textlength(' ', font=ft_); total = sum(widths) + spw * (len(ws) - 1)
+            lay = Image.new('RGBA', (1080, H_), (0, 0, 0, 0)); d = ImageDraw.Draw(lay); x = (1080 - total) / 2
+            for j, w in zip(g, ws):
+                active = times[j] <= tt < (times[j + 1] if j + 1 < len(times) else 99)
+                d.text((x, H_ / 2), w, font=ft_, fill=YEL if active else 'white', anchor='lm', stroke_width=9, stroke_fill=(0, 0, 0))
+                x += d0.textlength(w, font=ft_) + spw
+            age = tt - times[g[0]]; sc = 0.78 + 0.22 * min(1, age / 0.12) + 0.04 * max(0, 1 - abs(age - 0.14) / 0.08)  # pop with a tiny overshoot
+            sh_ = lay.filter(ImageFilter.GaussianBlur(10)); sh_ = Image.composite(Image.new('RGBA', lay.size, (0, 0, 0, 140)), Image.new('RGBA', lay.size, (0, 0, 0, 0)), sh_.split()[3])
+            img.alpha_composite(sh_, (0, 6)); img.alpha_composite(lay)
+            if abs(sc - 1) > 0.01:
+                big = img.resize((round(1080 * sc), round(H_ * sc)), Image.LANCZOS); img = Image.new('RGBA', (1080, H_), (0, 0, 0, 0))
+                img.alpha_composite(big.crop((max(0, (big.width - 1080) // 2), max(0, (big.height - H_) // 2), max(0, (big.width - 1080) // 2) + min(1080, big.width), max(0, (big.height - H_) // 2) + min(H_, big.height))),
+                                    (max(0, (1080 - big.width) // 2), max(0, (H_ - big.height) // 2)))
+        img.save(os.path.join(hd, f'h_{f:03d}.png'))
+    return hd, H_
+def colour_title(path, k, nm, hx, n_):
+    # one colour at a time: "COLOUR 2/5" pill, a swatch dot and the colour name big in Anton
+    img = Image.new('RGBA', (1080, 300), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    pill = f'COLOUR {k + 1}/{n_}'; fp = MB(40); pw = d.textlength(pill, font=fp)
+    d.rounded_rectangle(((1080 - pw) / 2 - 30, 0, (1080 + pw) / 2 + 30, 64), radius=32, fill=(230, 30, 50)); d.text((540, 32), pill, font=fp, fill='white', anchor='mm')
+    t = nm.upper(); ft = ImageFont.truetype(FA_T, 150)
+    while d.textlength(t, font=ft) > 860 and ft.size > 70: ft = ImageFont.truetype(FA_T, ft.size - 6)
+    tw = d.textlength(t, font=ft); x0 = (1080 - tw - 110) / 2
+    d.ellipse((x0, 120, x0 + 90, 210), fill=hx, outline='white', width=6)
+    lay = Image.new('RGBA', img.size, (0, 0, 0, 0)); ImageDraw.Draw(lay).text((x0 + 112, 170 + 6), t, font=ft, fill=(0, 0, 0, 170), anchor='lm')
+    img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(8)))
+    d.text((x0 + 110, 170), t, font=ft, fill='white', anchor='lm', stroke_width=5, stroke_fill=(0, 0, 0))
+    img.save(path)
+def colour_card(path, nm, hx, bg_src):
+    # a colour without its own photo: a clean card in the shop's colour (we never show a photo of a different colour)
+    bg = Image.open(bg_src).convert('RGB').resize((1080, 1920), Image.LANCZOS).filter(ImageFilter.GaussianBlur(30))
+    bg = Image.blend(bg, Image.new('RGB', bg.size, (20, 16, 18)), 0.55); d = ImageDraw.Draw(bg)
+    d.ellipse((290, 560, 790, 1060), fill=hx, outline='white', width=10)
+    d.text((540, 1140), 'Is colour mein bhi available', font=MB(50, b'Bold'), fill='white', anchor='mm')
+    bg.save(path, quality=96); return path
 def day_banner(path, big=True):
     # the series mark: "CLOTHING BUSINESS CHALLENGE" pill + "DAY N/365"; small version stays in the corner on later scenes
-    img = Image.new('RGBA', (1080, 440 if big else 150), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
+    img = Image.new('RGBA', (1080, 450 if big else 150), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     if big:
-        t = 'CLOTHING BUSINESS CHALLENGE'; ft = F(FB, 46); tw = d.textlength(t, font=ft)
+        t = 'CLOTHING BUSINESS CHALLENGE'; ft = MB(42); tw = d.textlength(t, font=ft)
         d.rounded_rectangle(((1080 - tw) / 2 - 34, 20, (1080 + tw) / 2 + 34, 100), radius=40, fill=(230, 30, 50, 245))
         d.text((540, 60), t, font=ft, fill='white', anchor='mm')
         lay = Image.new('RGBA', img.size, (0, 0, 0, 0)); ld = ImageDraw.Draw(lay)
-        big_t = f'DAY {N}'; fb = F(FB, 220); sm_t = '/365'; fs_ = F(FB, 100)
-        bw = ld.textlength(big_t, font=fb); sw_ = ld.textlength(sm_t, font=fs_); x0 = (1080 - bw - sw_ - 10) / 2
-        for dd in ((0, 8),): ld.text((x0 + dd[0], 120 + dd[1]), big_t, font=fb, fill=(0, 0, 0, 200)); ld.text((x0 + bw + 10, 222 + dd[1]), sm_t, font=fs_, fill=(0, 0, 0, 200))
+        big_t = f'DAY {N}'; fb = ImageFont.truetype(FA_T, 230); sm_t = '/365'; fs_ = ImageFont.truetype(FA_T, 110)
+        bw = ld.textlength(big_t, font=fb); sw_ = ld.textlength(sm_t, font=fs_); x0 = (1080 - bw - sw_ - 14) / 2; BL = 370  # common baseline
+        ld.text((x0, BL + 8), big_t, font=fb, fill=(0, 0, 0, 200), anchor='ls'); ld.text((x0 + bw + 14, BL + 8), sm_t, font=fs_, fill=(0, 0, 0, 200), anchor='ls')
         img.alpha_composite(lay.filter(ImageFilter.GaussianBlur(10)))
-        d.text((x0, 120), big_t, font=fb, fill=GOLD, stroke_width=6, stroke_fill=(20, 12, 10))
-        d.text((x0 + bw + 10, 222), sm_t, font=fs_, fill='white', stroke_width=5, stroke_fill=(20, 12, 10))
+        d.text((x0, BL), big_t, font=fb, fill=YEL, stroke_width=7, stroke_fill=(15, 10, 8), anchor='ls')
+        d.text((x0 + bw + 14, BL), sm_t, font=fs_, fill='white', stroke_width=5, stroke_fill=(15, 10, 8), anchor='ls')
         # progress bar: how far into the year
-        bx0, bx1, by = 240, 840, 390; d.rounded_rectangle((bx0, by, bx1, by + 24), radius=12, fill=(255, 255, 255, 110))
-        d.rounded_rectangle((bx0, by, bx0 + max(24, int((bx1 - bx0) * N / 365)), by + 24), radius=12, fill=GOLD)
+        bx0, bx1, by = 240, 840, 410; d.rounded_rectangle((bx0, by, bx1, by + 22), radius=11, fill=(255, 255, 255, 110))
+        d.rounded_rectangle((bx0, by, bx0 + max(22, int((bx1 - bx0) * N / 365)), by + 22), radius=11, fill=YEL)
     else:
-        t = f'DAY {N}/365'; ft = F(FB, 50); tw = d.textlength(t, font=ft)
+        t = f'DAY {N}/365'; ft = MB(46); tw = d.textlength(t, font=ft)
         d.rounded_rectangle((44, 30, 44 + tw + 56, 120), radius=45, fill=(230, 30, 50, 240)); d.text((72, 75), t, font=ft, fill='white', anchor='lm')
     img.save(path)
 day_banner(os.path.join(W, 'banner.png'), True); day_banner(os.path.join(W, 'tag.png'), False)
@@ -344,12 +407,12 @@ def info_card(path):
     rows = rows[:4]; nr = (len(rows) + 1) // 2; h = 84 + 104 * nr; img = Image.new('RGBA', (1080, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     d.rounded_rectangle((50, 0, 1030, h), radius=34, fill=(255, 255, 255, 232))
     d.rounded_rectangle((50, 0, 1030, 70), radius=34, fill=(230, 30, 50)); d.rectangle((50, 40, 1030, 70), fill=(230, 30, 50))
-    d.text((540, 36), 'AAJ KA PRODUCT', font=F(FB, 40), fill='white', anchor='mm')
+    d.text((540, 36), 'AAJ KA PRODUCT', font=MB(38), fill='white', anchor='mm')
     for i, (k, v) in enumerate(rows):
         cx = 80 + (i % 2) * 480; cy = 84 + (i // 2) * 104
-        d.text((cx, cy + 22), k.upper(), font=F(FM, 28), fill=(130, 130, 130), anchor='lm')
-        ft_v = F(FB, 50)
-        while d.textlength(v, font=ft_v) > 440 and ft_v.size > 30: ft_v = F(FB, ft_v.size - 2)
+        d.text((cx, cy + 22), k.upper(), font=MB(26, b'Bold'), fill=(130, 130, 130), anchor='lm')
+        ft_v = MB(50, b'ExtraBold')
+        while d.textlength(v, font=ft_v) > 440 and ft_v.size > 30: ft_v = MB(ft_v.size - 2, b'ExtraBold')
         d.text((cx, cy + 66), v, font=ft_v, fill=(20, 20, 20), anchor='lm')
     img.save(path); return h
 def chip(path, k, nm, hx, n_):
@@ -390,26 +453,16 @@ end = Image.blend(end, Image.new('RGB', end.size, (25, 18, 22)), 0.5); d = Image
 lg = Image.open(os.path.join(FA, 'alvax-logo-clean.png')).convert('RGBA'); lg = lg.resize((460, round(lg.height * 460 / lg.width)), Image.LANCZOS)
 end.paste(lg, ((1080 - lg.width) // 2, 200), lg)
 y0 = 200 + lg.height + 70
-d.text((540, y0), 'Kaunsa colour pasand aaya?', font=F(FS, 84), fill='white', anchor='mm')
-d.text((540, y0 + 105), 'Comment karo 👇'.replace(' 👇', ''), font=F(FB, 64), fill=GOLD, anchor='mm')
-d.text((540, y0 + 250), 'alvax.in', font=F(FB, 140), fill=GOLD, anchor='mm')
-d.line((380, y0 + 345, 700, y0 + 345), fill=GOLD, width=4)
+d.text((540, y0), 'KAUNSA COLOUR PASAND AAYA?', font=ImageFont.truetype(FA_T, 92), fill='white', anchor='mm')
+d.text((540, y0 + 110), 'Comment mein number likho', font=MB(52, b'ExtraBold'), fill=YEL, anchor='mm')
+d.text((540, y0 + 250), 'alvax.in', font=MB(140, b'Black'), fill=YEL, anchor='mm')
+d.line((380, y0 + 345, 700, y0 + 345), fill=YEL, width=4)
 d.rounded_rectangle((250, y0 + 395, 830, y0 + 490), radius=46, fill=(230, 30, 50))
-d.text((540, y0 + 442), f'Kal: Day {N + 1}/365', font=F(FB, 52), fill='white', anchor='mm')
-d.text((540, y0 + 560), 'Follow @alvax.in', font=F(FB, 56), fill='white', anchor='mm')
+d.text((540, y0 + 442), f'Kal: Day {N + 1}/365', font=MB(50, b'ExtraBold'), fill='white', anchor='mm')
+d.text((540, y0 + 560), 'Follow @alvax.in', font=MB(54, b'ExtraBold'), fill='white', anchor='mm')
 end.save(os.path.join(W, 'end.png'))
 
-# product video: first usable clip (HD enough), used under the product facts
-VID = None
-for vu in P.get('videos') or []:
-    if len(VSEEN.get(vu, ())) > 1: log('site-wide video skipped', vu); continue
-    try:
-        vf = os.path.join(W, 'pv' + os.path.splitext(vu.split('?')[0])[1]); open(vf, 'wb').write(get(vu, True))
-        wh = subprocess.check_output(['ffprobe', '-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0', vf]).decode().strip().split(',')
-        vw, vh = int(wh[0]), int(wh[1]); vl = dur(vf); log('Video', vu, vw, vh, round(vl, 1))
-        if min(vw, vh) >= 700 and vl >= 2.5: VID = (vf, vw, vh, vl); break
-    except Exception as e: log('video skip', str(e)[:120])
-if VID: d_prod = max(d_prod, min(7.0, VID[3] - 0.3))
+VID = None  # alvax.in product videos are YouTube links, which GitHub servers cannot download
 
 # 6) render each scene, then join with quick transitions
 MOVES = [(1.00, 1.08, 0.5, 0.5, 0.30, 0.40), (1.08, 1.00, 0.5, 0.5, 0.45, 0.35), (1.05, 1.05, 0.40, 0.60, 0.40, 0.40), (1.03, 1.10, 0.5, 0.5, 0.55, 0.45)]
@@ -436,49 +489,37 @@ def seg(out, img, T, overlays, typed=None, mv=0, still=False, video=None):
     fc += f'[{cur}]cas=0.35,format=yuv420p[v]'
     sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', '[v]', '-t', f'{T:.2f}', '-r', '30', '-c:v', 'libx264', '-preset', 'medium', '-crf', '12', '-pix_fmt', 'yuv420p', out)
     return out
-segs, durs, vstart = [], [], []
+segs, durs, kinds, vlines = [], [], [], []  # vlines: which voice line plays in each scene
 LOGO = (os.path.join(W, 'logo.png'), LX, LY, None); LOGO_HOOK = (os.path.join(W, 'logo.png'), LX, 1920 - 260, None); WAP = (os.path.join(W, 'wa.png'), 0, 1660, 0.2); TAGO = (os.path.join(W, 'tag.png'), 0, 160, None)
-# hook: full-screen photo, big DAY banner, typed hook caption
-ty = typed_frames('ty0', lines_en[0], d_hook, min(d_hook - 0.6, vd[0] * 0.85), 50)
-segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 150, None), LOGO_HOOK], (ty[0], 600), 3)); durs.append(d_hook)
+# hook: DAY banner above the whole outfit, bold word-by-word caption
+ty = karaoke_frames('ty0', lines_en[0], d_hook, 0.15, vd[0])
+segs.append(seg(os.path.join(W, 's0.mp4'), hd_hook, d_hook, [(os.path.join(W, 'banner.png'), 0, 150, None), LOGO_HOOK], (ty[0], 600), 3)); durs.append(d_hook); kinds.append('hook'); vlines.append(0)
 # product facts
 hh = info_card(os.path.join(W, 'info.png'))
-hd_p = None if VID else frame(shot(prod_i), os.path.join(W, 'hd_prod.jpg'))
-segs.append(seg(os.path.join(W, 's1.mp4'), hd_p, d_prod, [TAGO, LOGO, (os.path.join(W, 'info.png'), 0, 1650 - hh, 0.8 if VID else 0.25)], None, 1 + N, video=VID)); durs.append(d_prod)
-# colours
-if ci is not None:
-    ty2 = typed_frames('ty2', lines_en[2], d_col, min(d_col - 0.6, vd[2] * 0.85), 50)
-    if cshots:
-        each = d_col / len(cshots)
-        for k, (nm, hx, pi) in enumerate(cshots):
-            chip(os.path.join(W, f'chip{k}.png'), k, nm, hx, len(cshots)); hd_c = frame(shot(pi), os.path.join(W, f'hd_c{k}.jpg'))
-            # the typed line runs across all colour shots: each shot shows the frames from its own start time
-            tdir = os.path.join(W, f'ty2_{k}'); os.makedirs(tdir, exist_ok=True); off = int(k * each * 30)
-            fl = sorted(os.listdir(ty2[0]))
-            for j in range(int(each * 30) + 2): shutil.copy(os.path.join(ty2[0], fl[min(len(fl) - 1, off + j)]), os.path.join(tdir, f'h_{j:03d}.png'))
-            segs.append(seg(os.path.join(W, f's2_{k}.mp4'), hd_c, each + (XF if k < len(cshots) - 1 else 0), [TAGO, LOGO, (os.path.join(W, f'chip{k}.png'), 0, 330, 0.1)], (tdir, 1360), 2 + k + N))
-            durs.append(each + (XF if k < len(cshots) - 1 else 0))
-    else:
-        swatches(os.path.join(W, 'sw.png')); hd_s = frame(shot(sw_i), os.path.join(W, 'hd_sw.jpg'))
-        segs.append(seg(os.path.join(W, 's2.mp4'), hd_s, d_col, [TAGO, LOGO, (os.path.join(W, 'sw.png'), 0, 1300, 0.2)], (ty2[0], 330), 2 + N)); durs.append(d_col)
+ty1 = karaoke_frames('ty1', lines_en[1], d_prod, 0.2, vd[1])
+hd_p = frame(shot(prod_i), os.path.join(W, 'hd_prod.jpg'))
+segs.append(seg(os.path.join(W, 's1.mp4'), hd_p, d_prod, [TAGO, LOGO, (os.path.join(W, 'info.png'), 0, 1650 - hh, 0.25)], (ty1[0], 1650 - hh - 270), 1 + N)); durs.append(d_prod); kinds.append('prod'); vlines.append(1)
+# every colour, one by one
+for k, (nm, hx, pi) in enumerate(cseq):
+    colour_title(os.path.join(W, f'ct{k}.png'), k, nm, hx, nc)
+    src = frame(shot(pi), os.path.join(W, f'hd_c{k}.jpg')) if pi is not None else colour_card(os.path.join(W, f'cc{k}.jpg'), nm, hx, hd_hook)
+    ov = [TAGO, LOGO, (os.path.join(W, f'ct{k}.png'), 0, 1330 if pi is not None else 1240, 0.05)]
+    segs.append(seg(os.path.join(W, f's2_{k}.mp4'), src, d_cols[k], ov, None, 2 + k + N, still=pi is None)); durs.append(d_cols[k]); kinds.append('col'); vlines.append(2 + k)
 # end card
-segs.append(seg(os.path.join(W, 's9.mp4'), os.path.join(W, 'end.png'), d_end, [WAP], None, still=True)); durs.append(d_end)
+segs.append(seg(os.path.join(W, 's9.mp4'), os.path.join(W, 'end.png'), d_end, [WAP], None, still=True)); durs.append(d_end); kinds.append('end'); vlines.append(len(lines_hi) - 1)
 
-# join: xfade between scenes (colour shots cut hard into each other, flash-cut style)
+# join: slides between sections, quick white flash cuts between the colours
 ins = sum([['-i', s] for s in segs], []); fc = ''; cur = '0:v'; off = durs[0]; starts = [0.0]
-kinds = ['hook', 'prod'] + (['col'] * (len(cshots) if cshots else 1) if ci is not None else []) + ['end']
 TR = ['slideleft', 'smoothup', 'wipeleft', 'circleopen', 'slideup', 'smoothleft']
 for i in range(1, len(segs)):
     hard = kinds[i] == 'col' and kinds[i - 1] == 'col'
-    x_ = 0.08 if hard else XF; tr = 'fadewhite' if hard else ('fade' if kinds[i] == 'end' else TR[(i + N) % len(TR)])
+    x_ = 0.12 if hard else XF; tr = 'fadewhite' if hard else ('fade' if kinds[i] == 'end' else TR[(i + N) % len(TR)])
     fc += f'[{cur}][{i}:v]xfade=transition={tr}:duration={x_}:offset={off - x_:.2f}[x{i}];'; cur = f'x{i}'
     starts.append(off - x_); off = off - x_ + durs[i]
 total = off
-# voice lines start with their scenes
-col_start = starts[2] if ci is not None else None
-vstarts = [0.15, starts[1] + 0.2] + ([col_start + 0.15] if ci is not None else []) + [starts[-1] + 0.25]
-nv = len(lines_hi); VI0 = len(segs)
-for i in range(nv): ins += ['-i', os.path.join(W, f'v{i}.mp3')]
+vstarts = [0.15 if i == 0 else starts[i] + 0.2 for i in range(len(segs))]
+nv = len(segs); VI0 = len(segs)
+for i in range(nv): ins += ['-i', os.path.join(W, f'v{vlines[i]}.mp3')]
 credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
 MUS = [m for m in json.load(open(os.path.join(CO, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
 mus = os.environ.get('MUSIC') or MUS[(N * 3) % len(MUS)]
@@ -488,15 +529,13 @@ fc += ''.join(f'[va{i}]' for i in range(nv)) + f'amix=inputs={nv}:duration=longe
 fc += 'highpass=f=70,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=0.12:ratio=3:attack=5:release=120,asplit[vo][sc];'  # crisp, clear voice
 fc += f'[{MI}:a]volume=0.32,afade=t=in:d=0.2,afade=t=out:st={total - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=350[m];'
 fc += '[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]'
-sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', f'[{cur}]' if cur != '0:v' else '0:v', '-map', '[a]', '-t', f'{total:.2f}',
+sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', f'[{cur}]', '-map', '[a]', '-t', f'{total:.2f}',
    '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
 if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
     sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
     shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
-sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-vf', 'fps=1,scale=360:640,tile=6x5', '-frames:v', '1', os.path.join(OUT, 'frames.jpg'))
-for t_ in (1.0, starts[1] + 1.5, (starts[2] + 1.0) if ci is not None else 5, total - 1.0):
-    sh('ffmpeg', '-y', '-v', 'error', '-ss', f'{t_:.2f}', '-i', os.path.join(OUT, 'reel.mp4'), '-frames:v', '1', '-q:v', '2', os.path.join(OUT, f'still_{t_:05.1f}.jpg'))
+sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-vf', 'fps=1,scale=270:480,tile=10x5', '-frames:v', '1', os.path.join(OUT, 'frames.jpg'))
 log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus, '| scenes', [round(x, 2) for x in durs])
 
 # 7) caption + cover (same cover look every day, so the grid reads as a series)
