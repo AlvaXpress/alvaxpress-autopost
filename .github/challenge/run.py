@@ -249,8 +249,58 @@ def fill_box(w0, h0, face=None):
     sc = max(HW / w0, HH / h0); cx = (face[0] + face[2] / 2) * sc if face is not None else w0 * sc / 2
     x0 = int(min(max(0, cx - HW / 2), w0 * sc - HW)); y0 = int(max(0, min((h0 * sc - HH) * 0.3, h0 * sc - HH)))
     return sc, x0, y0
+# desmon, 15 Dec 2026: the model wears a fabric face mask in the dress's own colour (his reference photo). MASK=yes or
+# tuning.json "mask": true turns it on; drawn in the photo's own pixels before upscaling, so it moves with every shot.
+MASK_ON = (os.environ.get('MASK') or '').lower() in ('yes', '1', 'true')
+def add_mask(im, face):
+    fx, fy, fw, fh = [float(v) for v in face]
+    a = np.array(im).astype(np.float32); H_, W_ = a.shape[:2]
+    # colour: the dress just below her chin (median of the torso band), a touch darker like dyed cloth
+    tb = a[int(min(H_ - 2, fy + fh * 1.6)):int(min(H_ - 1, fy + fh * 2.6)), int(max(0, fx + fw * 0.1)):int(min(W_, fx + fw * 0.9))].reshape(-1, 3)
+    col = np.median(tb, axis=0) * 0.9 if tb.size else np.array([110, 40, 120], np.float32)
+    cx = fx + fw / 2
+    # smooth outline (YuNet box = brows to chin): over the nose bridge, out to the cheeks, round under the chin
+    ctrl = [(cx, fy + fh * 0.50), (fx + fw * 0.80, fy + fh * 0.545), (fx + fw * 1.00, fy + fh * 0.60), (fx + fw * 1.01, fy + fh * 0.76),
+            (fx + fw * 0.90, fy + fh * 0.95), (fx + fw * 0.70, fy + fh * 1.07), (cx, fy + fh * 1.12), (fx + fw * 0.30, fy + fh * 1.07),
+            (fx + fw * 0.10, fy + fh * 0.95), (fx - fw * 0.01, fy + fh * 0.76), (fx + fw * 0.00, fy + fh * 0.60), (fx + fw * 0.20, fy + fh * 0.545)]
+    pts = []
+    for k in range(len(ctrl)):  # Catmull-Rom spline through the points
+        p0, p1, p2, p3 = (np.array(ctrl[(k + o) % len(ctrl)]) for o in (-1, 0, 1, 2))
+        for t in np.linspace(0, 1, 12, endpoint=False):
+            pts.append(tuple(0.5 * (2 * p1 + (p2 - p0) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (3 * p1 - p0 - 3 * p2 + p3) * t ** 3)))
+    x0_, y0_ = int(max(0, fx - fw * 0.25)), int(max(0, fy + fh * 0.3)); x1_, y1_ = int(min(W_, fx + fw * 1.25)), int(min(H_, fy + fh * 1.35))
+    bw, bh = x1_ - x0_, y1_ - y0_
+    if bw < 10 or bh < 10: return im
+    S = 4; mk = Image.new('L', (bw * S, bh * S), 0); ImageDraw.Draw(mk).polygon([((x - x0_) * S, (y - y0_) * S) for x, y in pts], fill=255)
+    mk = mk.resize((bw, bh), Image.LANCZOS).filter(ImageFilter.GaussianBlur(max(0.5, fw / 260)))
+    m = np.array(mk).astype(np.float32)[..., None] / 255
+    yy, xx = np.mgrid[0:bh, 0:bw].astype(np.float32)
+    u = (xx + x0_ - cx) / (fw * 0.52); v = (yy + y0_ - (fy + fh * 0.80)) / (fh * 0.32)
+    # rounded cloth over nose and chin: darker toward the cheeks and under the chin, soft highlight on the nose
+    shade = 1.06 - 0.42 * np.clip(u * u, 0, 1) ** 1.3 - 0.16 * np.clip(v, 0, 1.2) ** 2 + 0.10 * np.exp(-((u + 0.12) ** 2 * 6 + (v + 0.55) ** 2 * 4))
+    shade -= 0.03 * np.exp(-((v + 0.05) / 0.08) ** 2) * (np.abs(u) < 0.85)  # a faint fold across the middle
+    seam = 0.10 * np.exp(-((xx + x0_ - cx) / max(1.0, fw * 0.010)) ** 2) * (v > -0.95)
+    crop = a[y0_:y1_, x0_:x1_]
+    lum = cv2.GaussianBlur(cv2.cvtColor(crop.astype(np.uint8), cv2.COLOR_RGB2GRAY).astype(np.float32), (0, 0), fw / 5)  # only the broad light, no features
+    light = np.clip(lum / max(1.0, float(np.median(lum))), 0.85, 1.12)
+    tex = 1 + np.random.default_rng(7).normal(0, 0.02, (bh, bw)).astype(np.float32)  # fine cloth grain
+    cloth = np.clip(col * ((shade * light * tex) * (1 - seam))[..., None], 0, 255)
+    sh_ = np.array(Image.fromarray((m[..., 0] * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(fw / 25))).astype(np.float32)[..., None] / 255
+    sh_ = np.roll(sh_, int(fh * 0.04), axis=0) * (1 - m) * 0.30  # soft shadow on the skin under the edge
+    a[y0_:y1_, x0_:x1_] = crop * (1 - sh_) * (1 - m) + cloth * m
+    im2 = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)); d2 = ImageDraw.Draw(im2)
+    lw = max(1, int(fw / 90)); lc = tuple(int(min(255, c * 1.05)) for c in col)
+    for sx, ex in ((fx + fw * 0.02, fx - fw * 0.05), (fx + fw * 0.98, fx + fw * 1.05)):  # thin elastic loop back to each ear
+        d2.line([(sx, fy + fh * 0.64), ((sx + ex) / 2, fy + fh * 0.57), (ex, fy + fh * 0.55)], fill=lc, width=lw, joint='curve')
+    return im2
 def frame(src, dst, face=None):
     im = Image.open(src).convert('RGB'); w0, h0 = im.size; sc, x0, y0 = fill_box(w0, h0, face)
+    if face is not None and (MASK_ON or TUNE.get('mask')):
+        try:
+            ff = faceblur.faces(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR))  # the face in THIS image (an AI-cleaned shot may differ)
+            fb = max(ff, key=lambda b: b[2] * b[3]) if ff else face
+            im = add_mask(im, fb)
+        except Exception as e: log('mask skipped:', str(e)[:120])
     tw = round(w0 * sc)
     if im.width < tw: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), tw), cv2.COLOR_BGR2RGB))
     im = im.resize((tw, round(h0 * sc)), Image.LANCZOS).crop((x0, y0, x0 + HW, y0 + HH))
