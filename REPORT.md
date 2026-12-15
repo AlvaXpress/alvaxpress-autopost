@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-14, 22:15 India)
+# @alvax.in daily growth report (2026-12-15, 10:53 India)
 
 ## Alerts
 - Post failed: Colours: Premium PartyWear Kurti Set With Dupatta (Error validating access token: The session has been invalidated because the user changed their passw)
@@ -7,19 +7,21 @@
 | Date | Followers | Following | Posts |
 |---|---|---|---|
 | 2026-12-14 | 19 | 28 | 7 |
+| 2026-12-15 | 20 | 30 | 8 |
 
-Account reach by day: 2026-12-13: 102, 2026-12-14: 317
+Account reach by day: 2026-12-13: 102, 2026-12-14: 360
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-14T15:36 | [Challenge Day 1: Crush Silk Embroidered Anarkali G](https://www.instagram.com/reel/Dg7ygGAiedW/) | 1 | 0 | 4 | 5 | 0 | 0 | 16.4 |
-| 2026-12-13T18:54 | [](https://www.instagram.com/reel/Dg5kY5MgCtV/) | 2 | 0 | 295 | 216 | 0 | 0 | 3.6 |
-| 2026-12-13T16:46 | [Colours: Cotton Tissue Silk Printed Saree](https://www.instagram.com/reel/Dg5VvbwhNc_/) | 2 | 0 | 123 | 98 | 0 | 0 | 2.5 |
+| 2026-12-14T17:02 | [Dm us for order](https://www.instagram.com/reel/Dg78M57AN9o/) | 2 | 1 | 19 | 13 | 0 | 0 | 3.9 |
+| 2026-12-14T15:36 | [Challenge Day 1: Crush Silk Embroidered Anarkali G](https://www.instagram.com/reel/Dg7ygGAiedW/) | 2 | 0 | 16 | 11 | 0 | 0 | 17.7 |
+| 2026-12-13T18:54 | [](https://www.instagram.com/reel/Dg5kY5MgCtV/) | 4 | 0 | 337 | 244 | 0 | 0 | 3.7 |
+| 2026-12-13T16:46 | [Colours: Cotton Tissue Silk Printed Saree](https://www.instagram.com/reel/Dg5VvbwhNc_/) | 2 | 0 | 124 | 99 | 0 | 0 | 2.5 |
 | 2026-12-13T16:30 | [Shop guide: How to shop on AlvaX](https://www.instagram.com/reel/Dg5T1yDpJpD/) | 0 | 0 | 110 | 96 | 0 | 0 | 4.0 |
-| 2026-12-13T11:10 | [Fashion: Rangoli Crush Anarkali Suit](https://www.instagram.com/reel/Dg4vNFOMSCS/) | 1 | 0 | 15 | 10 | 0 | 0 | 8.4 |
+| 2026-12-13T11:10 | [Fashion: Rangoli Crush Anarkali Suit](https://www.instagram.com/reel/Dg4vNFOMSCS/) | 1 | 0 | 16 | 10 | 0 | 0 | 8.4 |
 | 2026-12-13T06:14 | [Fashion: Span Cotton Anarkali Kurta Set](https://www.instagram.com/reel/Dg4NafBPiqe/) | 0 | 0 | 14 | 10 | 0 | 0 | 4.1 |
-| 2026-12-12T17:57 | [Intro: AlvaX introduction](https://www.instagram.com/reel/Dg25GDBh4zV/) | 5 | 0 | 39 | 29 | 0 | 0 | 4.3 |
+| 2026-12-12T17:57 | [Intro: AlvaX introduction](https://www.instagram.com/reel/Dg25GDBh4zV/) | 5 | 0 | 39 | 29 | 0 | 0 | 4.2 |
 
 ## Tuning now
 ```
