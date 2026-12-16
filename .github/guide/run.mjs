@@ -30,13 +30,18 @@ if (S.search) { const b = S.search.box; sc.push({ type: 'browse', step: '1', lab
   say: L('Scroll through the styles and tap the one you love.', 'Styles देखो, और जो पसंद आए उस पर tap करो।'), min_duration: 3.4 }); }
 { const p = S.product, anchor = p.sizeBox || p.colorBox || p.addBox; sc.push({ type: 'browse', step: '3', label: p.sizeBox ? 'Choose your size' : 'Check the details', shot: p.shot, y0: 0, y1: fit((anchor ? anchor.top : 900) - 520, p.shot), scroll_from: 0.1, scroll_to: 0.7,
   taps: [...tap(p.colorBox, 0.74), ...tap(p.sizeBox, 0.88)],
-  say: p.sizeBox ? L('See the photos, price and details, then pick your size.', 'Photos, price और details देखो, फिर अपना size चुनो।') : L('See the photos, price and all the details.', 'Photos, price और सारी details देखो।'), min_duration: 3.6 }); }
+  say: p.sizeBox ? L('See the photos and details, then pick your size.', 'Photos और details देखो, फिर अपना size चुनो।') : L('See the photos and all the details.', 'Photos और सारी details देखो।'), min_duration: 3.6 }); }
 { const k = S.picked, y = fit((k.addBox ? k.addBox.top : 900) - 560, k.shot); sc.push({ type: 'browse', step: '4', label: 'Add to cart', shot: k.shot, y0: y, y1: y, taps: tap(k.addBox, 0.4),
   say: S.cart.empty ? L('Tap add to cart, then check out and pay securely online.', 'Add to cart पर tap करो, फिर checkout करके safe तरीके से online pay करो।') : L('Tap add to cart.', 'Add to cart पर tap करो।'), min_duration: 2.4 }); }
 if (!S.cart.empty) sc.push({ type: 'browse', step: '5', label: 'Checkout', shot: S.cart.shot, y0: 0, y1: fit((S.cart.goBox ? S.cart.goBox.y : 0) - 560, S.cart.shot), scroll_from: 0.1, scroll_to: 0.5, taps: tap(S.cart.goBox, 0.65),
   say: L('Open your cart, add your delivery details, and pay securely online.', 'Cart खोलो, delivery details भरो, और safe तरीके से online pay करो।'), min_duration: 3.4 });
+let stepN = S.cart.empty ? 5 : 6;
+if (S.checkout && S.checkout.shot && /checkout/i.test(S.checkout.url || '')) { const k = S.checkout; sc.push({ type: 'browse', step: String(stepN++), label: k.login ? 'Login with OTP' : 'Checkout', shot: k.shot, y0: 0, y1: 0, taps: tap(k.otpBox, 0.3),
+  say: k.login ? L('Tap proceed to checkout, and log in with your mobile number. You get a one time code.', 'Proceed to checkout पर tap करो, और अपने mobile number से login करो। OTP आएगा।') : L('Tap proceed to checkout.', 'Proceed to checkout पर tap करो।'), min_duration: 3.4 }); }
+if (S.cart.secBox) { const y = fit(S.cart.secBox.top - 560, S.cart.shot); sc.push({ type: 'browse', step: String(stepN++), label: 'Pay securely', shot: S.cart.shot, y0: y, y1: y, taps: tap(S.cart.secBox, 0.5),
+  say: L('Add your address and pay securely online, with UPI, card or net banking.', 'Address भरो, और UPI, card या net banking से safe तरीके से online pay करो।'), min_duration: 3.6 }); }
 sc.push({ type: 'clean', bg: 'light', end: true, big: 'Shop Now', sub: '', image: S.picked.shot.page,
-  say: L('First order? Use code WELCOME10 for ten percent off. Shop now at alvax dot in.', 'पहला order? WELCOME10 code से दस percent off पाओ। अभी alvax dot in पर shop करो।'), min_duration: 4 });
+  say: L('Delivery all over India. Shop now at alvax dot in, and follow us on Instagram!', 'पूरे India में delivery। अभी alvax dot in पर shop करो, और Instagram पर follow करो!'), min_duration: 4 });
 
 const script = { topic: 'How to shop on AlvaX', tag: 'SHOP GUIDE', captions: true, cover_scene: 0,
   voice: lang === 'hi' ? (female ? 'hi-IN-SwaraNeural' : 'hi-IN-MadhurNeural') : (female ? 'en-IN-NeerjaNeural' : 'en-IN-PrabhatNeural'),
@@ -49,9 +54,10 @@ const cap = [
   '2️⃣ Search what you love',
   '3️⃣ Pick a style and your size',
   '4️⃣ Add to cart',
-  '5️⃣ Add delivery details and pay securely online',
+  '5️⃣ Add delivery details and pay securely online (UPI / card)',
   '',
-  '🎁 First order? Use code WELCOME10 for 10% OFF',
+  '🚚 Delivery all over India',
+  '📸 Follow @alvax.in for a new product every day',
   '💬 Comment SHOP and we will send you the link',
   '',
   '#alvax #onlineshopping #shoponline #howtoshop #sarees #kurtis #ethnicwear #indianfashion #shoppingtips #udupi #india',
