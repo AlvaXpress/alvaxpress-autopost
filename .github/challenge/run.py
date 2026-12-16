@@ -200,12 +200,14 @@ except Exception: price = 0
 price = 0  # desmon, 14 Dec 2026: never mention the price (voice, screen, caption)
 log('Facts:', kind_en, fab, feat)
 
-# 3) photos: AlvaX AI face on model photos (same person every day), colours matched to photos by garment colour
+# 3) photos: the shop's own model photos, face untouched; colours matched to photos by garment colour
 men = bool(re.search(r'(^|[^a-z])(men|mens|man|boys?)([^a-z]|$)', nlow))
 env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces', 'man.jpg' if men else 'woman.jpg'))
 _done = {}
 def ai(fn, face):
-    if face is None: return fn
+    # desmon, 16 Dec 2026: "no need to change face, keep as it is product" - the shop's photo is used exactly as it is,
+    # no AI face, no mask, no face edit. Never turn this back on without desmon's own words.
+    return fn
     if fn in _done: return _done[fn]
     dst = fn.replace('.jpg', '_ai.jpg')
     r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), fn, dst, '9'], env=env)
@@ -295,7 +297,7 @@ def add_mask(im, face):
     return im2
 def frame(src, dst, face=None):
     im = Image.open(src).convert('RGB'); w0, h0 = im.size; sc, x0, y0 = fill_box(w0, h0, face)
-    if face is not None and (MASK_ON or TUNE.get('mask')):
+    if False and face is not None and (MASK_ON or TUNE.get('mask')):  # desmon 15+16 Dec: never change the face
         try:
             ff = faceblur.faces(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR))  # the face in THIS image (an AI-cleaned shot may differ)
             fb = max(ff, key=lambda b: b[2] * b[3]) if ff else face
