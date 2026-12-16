@@ -96,6 +96,7 @@ def garment_lab(im, face):
     m = np.array(remove(sm_, session=RS, only_mask=True)) > 128
     a = np.array(sm_.convert('RGB')); fx, fy, fw, fh = [int(v * k) for v in face]
     m[:max(0, fy + int(fh * 1.25))] = False
+    m[fy + int(fh * 4.5):] = False  # torso only: a white palazzo/dupatta below must not decide the colour (16 Dec: wine top read as Lavender)
     ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); skin = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
     px = cv2.cvtColor(a, cv2.COLOR_RGB2LAB)[m & ~skin].reshape(-1, 3).astype(np.float32)
     if len(px) < 500: return None
