@@ -1,32 +1,51 @@
 {
  "ok": true,
- "at": 1797398627793,
+ "at": 1797435396404,
  "account": {
   "id": "17841438606065314",
   "followers_count": 22,
   "follows_count": 30,
-  "media_count": 10,
+  "media_count": 11,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-14",
-    "v": 372
+    "d": "2026-12-15",
+    "v": 50
    },
    {
-    "d": "2026-12-15",
-    "v": 47
+    "d": "2026-12-16",
+    "v": 14
    }
   ]
  },
  "today": {
-  "views": 551,
-  "accounts_engaged": 8,
+  "views": 114,
+  "accounts_engaged": 4,
   "profile_links_taps": 0,
-  "total_interactions": 11
+  "total_interactions": 4
  },
  "media": [
+  {
+   "id": "18062863922662945",
+   "at": "2026-12-16T07:43:38+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhAF-2_zhOu/",
+   "name": "Challenge Day 3: Moss Butti Saree",
+   "cap": "Clothing Business Challenge: Day 3/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. \ud83d\udcaa\n\nAaj ka product: Moss Butti S",
+   "ins": {
+    "reach": 8,
+    "views": 18,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 6819,
+    "ig_reels_video_view_total_time": 109113
+   }
+  },
   {
    "id": "17871324708678412",
    "at": "2026-12-15T16:01:29+0000",
@@ -56,13 +75,13 @@
    "name": "Challenge Day 2: Rangoli Crush Anarkali Suit",
    "cap": "Clothing Business Challenge: Day 2/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath chalo! \ud83d\ude4c\n\nAaj ka product: Rangoli Crus",
    "ins": {
-    "reach": 9,
-    "views": 11,
+    "reach": 10,
+    "views": 12,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 7498,
-    "ig_reels_video_view_total_time": 89985
+    "ig_reels_avg_watch_time": 7009,
+    "ig_reels_video_view_total_time": 91122
    }
   },
   {
@@ -75,13 +94,13 @@
    "name": "",
    "cap": "Dm us for order",
    "ins": {
-    "reach": 30,
-    "views": 37,
+    "reach": 31,
+    "views": 38,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 4581,
-    "ig_reels_video_view_total_time": 155758
+    "ig_reels_avg_watch_time": 4476,
+    "ig_reels_video_view_total_time": 156679
    }
   },
   {
@@ -94,13 +113,13 @@
    "name": "Challenge Day 1: Crush Silk Embroidered Anarkali Gown",
    "cap": "Clothing Business Challenge: Day 1/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek profitable clothing business ba",
    "ins": {
-    "reach": 13,
-    "views": 20,
+    "reach": 14,
+    "views": 21,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 16450,
-    "ig_reels_video_view_total_time": 296100
+    "ig_reels_avg_watch_time": 15641,
+    "ig_reels_video_view_total_time": 297189
    }
   },
   {
@@ -113,13 +132,13 @@
    "name": "",
    "cap": "",
    "ins": {
-    "reach": 284,
-    "views": 393,
+    "reach": 290,
+    "views": 402,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 3776,
-    "ig_reels_video_view_total_time": 1117887
+    "ig_reels_avg_watch_time": 3778,
+    "ig_reels_video_view_total_time": 1152357
    }
   },
   {
