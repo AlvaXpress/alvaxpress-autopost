@@ -30,7 +30,7 @@ if (S.search) { const b = S.search.box; sc.push({ type: 'browse', step: '1', lab
   say: L('Scroll through the styles and tap the one you love.', 'Styles देखो, और जो पसंद आए उस पर tap करो।'), min_duration: 3.4 }); }
 { const p = S.product, anchor = p.sizeBox || p.colorBox || p.addBox; sc.push({ type: 'browse', step: '3', label: p.sizeBox ? 'Choose your size' : 'Check the details', shot: p.shot, y0: 0, y1: fit((anchor ? anchor.top : 900) - 520, p.shot), scroll_from: 0.1, scroll_to: 0.7,
   taps: [...tap(p.colorBox, 0.74), ...tap(p.sizeBox, 0.88)],
-  say: p.sizeBox ? L('See the photos, price and details, then pick your size.', 'Photos, price और details देखो, फिर अपना size चुनो।') : L('See the photos, price and all the details.', 'Photos, price और सारी details देखो।'), min_duration: 3.6 }); }
+  say: p.sizeBox ? L('See the photos and details, then pick your size.', 'Photos और details देखो, फिर अपना size चुनो।') : L('See the photos and all the details.', 'Photos और सारी details देखो।'), min_duration: 3.6 }); }
 { const k = S.picked, y = fit((k.addBox ? k.addBox.top : 900) - 560, k.shot); sc.push({ type: 'browse', step: '4', label: 'Add to cart', shot: k.shot, y0: y, y1: y, taps: tap(k.addBox, 0.4),
   say: S.cart.empty ? L('Tap add to cart, then check out and pay securely online.', 'Add to cart पर tap करो, फिर checkout करके safe तरीके से online pay करो।') : L('Tap add to cart.', 'Add to cart पर tap करो।'), min_duration: 2.4 }); }
 if (!S.cart.empty) sc.push({ type: 'browse', step: '5', label: 'Checkout', shot: S.cart.shot, y0: 0, y1: fit((S.cart.goBox ? S.cart.goBox.y : 0) - 560, S.cart.shot), scroll_from: 0.1, scroll_to: 0.5, taps: tap(S.cart.goBox, 0.65),
