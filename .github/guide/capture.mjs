@@ -97,7 +97,8 @@ export async function capture({ url, terms, chrome, debugDir }) {
     const empty = await page.getByText(/bag is empty|cart is empty/i).count().catch(() => 0); console.log('DEBUG cart empty:', !!empty);
     const go = empty ? null : await firstVis(byText(/check ?out|proceed|place order|continue/i, 'button, a'));
     const gb = go ? await go.boundingBox() : null;
-    out.steps.cart = { shot: await shoot({ maxH: 2400 }), goBox: null, empty: !!empty };
+    const sec = await firstVis(page.getByText(/100% Secure Checkout/i)); const secBox = sec ? await box(sec) : null;  // footer: UPI / VISA / Mastercard / RuPay / PayU badges
+    out.steps.cart = { shot: await shoot({ maxH: secBox ? Math.max(2400, Math.ceil(secBox.top + 400)) : 2400 }), goBox: null, empty: !!empty, secBox };
     if (gb) { const sy = 0; out.steps.cart.goBox = { x: gb.x + gb.width / 2, y: gb.y + sy + gb.height / 2, top: gb.y }; }
     // desmon, 16 Dec 2026: the shop now takes online payment. Open checkout (never submit anything: no order, no details typed)
     // and capture the delivery + payment page, so the reel can show the real checkout and payment step.
@@ -106,9 +107,8 @@ export async function capture({ url, terms, chrome, debugDir }) {
       if (!/checkout/i.test(page.url())) { await page.goto(new URL('/checkout', url).href).catch(() => {}); await settle(3000); }
       await dismiss(); await info('checkout');
       console.log('DEBUG checkout text:', JSON.stringify((await page.evaluate(() => document.body.innerText)).slice(0, 1500)));
-      const pay = await firstVis(page.locator('button, a, label, [role=radio], h2, h3, div').filter({ hasText: /pay(ment)?|razorpay|upi|cashfree|phonepe|card/i }));
-      const pb2 = pay ? await box(pay) : null;
-      out.steps.checkout = { url: page.url(), shot: await shoot({ maxH: 3200 }), payBox: pb2 };
+      const otp = await firstVis(page.locator('input[type=tel], input[placeholder*="mobile" i]'));
+      out.steps.checkout = { url: page.url(), shot: await shoot({ full: false }), otpBox: otp ? await box(otp) : null, login: /log ?in/i.test(await page.evaluate(() => document.body.innerText)) };
     } catch (e) { console.log('DEBUG checkout failed:', String(e.message).slice(0, 200)); }
   } catch (e) {
     try { console.log('DEBUG url:', page.url(), '| title:', await page.title()); console.log('DEBUG info:', JSON.stringify(await page.evaluate(() => ({ pc: document.querySelectorAll('article.pc').length, q: !!document.querySelector('#q'), inputs: [...document.querySelectorAll('input')].map((i) => [i.id, i.type, i.placeholder, i.className].join('|')).slice(0, 8), links: [...new Set([...document.querySelectorAll('a[href]')].map((a) => a.getAttribute('href')))].slice(0, 40), classes: [...new Set([...document.querySelectorAll('main *, #app *, body > div *')].map((e) => e.tagName.toLowerCase() + '.' + String(e.className).split(' ')[0]))].slice(0, 80), text: document.body.innerText.slice(0, 1200) })))); } catch {}

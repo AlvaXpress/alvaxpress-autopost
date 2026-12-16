@@ -35,8 +35,11 @@ if (S.search) { const b = S.search.box; sc.push({ type: 'browse', step: '1', lab
   say: S.cart.empty ? L('Tap add to cart, then check out and pay securely online.', 'Add to cart पर tap करो, फिर checkout करके safe तरीके से online pay करो।') : L('Tap add to cart.', 'Add to cart पर tap करो।'), min_duration: 2.4 }); }
 if (!S.cart.empty) sc.push({ type: 'browse', step: '5', label: 'Checkout', shot: S.cart.shot, y0: 0, y1: fit((S.cart.goBox ? S.cart.goBox.y : 0) - 560, S.cart.shot), scroll_from: 0.1, scroll_to: 0.5, taps: tap(S.cart.goBox, 0.65),
   say: L('Open your cart, add your delivery details, and pay securely online.', 'Cart खोलो, delivery details भरो, और safe तरीके से online pay करो।'), min_duration: 3.4 });
-if (S.checkout && S.checkout.shot && /checkout|pay/i.test(S.checkout.url || '')) { const k = S.checkout, y = fit((k.payBox ? k.payBox.top : 600) - 420, k.shot); sc.push({ type: 'browse', step: S.cart.empty ? '5' : '6', label: 'Pay securely', shot: k.shot, y0: 0, y1: y, scroll_from: 0.1, scroll_to: 0.75, taps: tap(k.payBox, 0.85),
-  say: L('Fill in your delivery address and pay securely online with UPI or card.', 'Delivery address भरो, और UPI या card से safe तरीके से online pay करो।'), min_duration: 3.8 }); }
+let stepN = S.cart.empty ? 5 : 6;
+if (S.checkout && S.checkout.shot && /checkout/i.test(S.checkout.url || '')) { const k = S.checkout; sc.push({ type: 'browse', step: String(stepN++), label: k.login ? 'Login with OTP' : 'Checkout', shot: k.shot, y0: 0, y1: 0, taps: tap(k.otpBox, 0.3),
+  say: k.login ? L('Tap proceed to checkout, and log in with your mobile number. You get a one time code.', 'Proceed to checkout पर tap करो, और अपने mobile number से login करो। OTP आएगा।') : L('Tap proceed to checkout.', 'Proceed to checkout पर tap करो।'), min_duration: 3.4 }); }
+if (S.cart.secBox) { const y = fit(S.cart.secBox.top - 560, S.cart.shot); sc.push({ type: 'browse', step: String(stepN++), label: 'Pay securely', shot: S.cart.shot, y0: y, y1: y, taps: tap(S.cart.secBox, 0.5),
+  say: L('Add your address and pay securely online, with UPI, card or net banking.', 'Address भरो, और UPI, card या net banking से safe तरीके से online pay करो।'), min_duration: 3.6 }); }
 sc.push({ type: 'clean', bg: 'light', end: true, big: 'Shop Now', sub: '', image: S.picked.shot.page,
   say: L('Delivery all over India. Shop now at alvax dot in, and follow us on Instagram!', 'पूरे India में delivery। अभी alvax dot in पर shop करो, और Instagram पर follow करो!'), min_duration: 4 });
 
