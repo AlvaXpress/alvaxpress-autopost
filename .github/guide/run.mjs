@@ -6,6 +6,9 @@ const HERE = path.dirname(new URL(import.meta.url).pathname);
 const PREFIX = 'Shop guide: ';
 const SHOP = (process.env.SHOP_URL || 'https://alvax.in/').replace(/\/?$/, '/');
 
+// GitHub timers fire hours late: a live guide only starts between 6:30 pm and 11:59 pm India (FORCE=yes overrides).
+{ const t = new Date(Date.now() + 19800000), m = t.getUTCHours() * 60 + t.getUTCMinutes();
+  if (!DRY && (process.env.FORCE || '').toLowerCase() !== 'yes' && m < 18 * 60 + 30) { console.log('Outside the evening window - not posting now.'); process.exit(0); } }
 if (await alreadyPosted(PREFIX, 600)) process.exit(0);
 
 const day = Math.floor((Date.now() + 19800000) / 864e5);

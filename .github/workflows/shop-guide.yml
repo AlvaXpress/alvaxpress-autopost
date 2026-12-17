@@ -16,6 +16,9 @@ on:
       dry:
         description: "Type yes to only make the video (download it from the run page) without posting"
         default: ""
+      force:
+        description: "yes = post even outside the 6:30-11:59 pm India window"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -52,6 +55,7 @@ jobs:
           EVENT: ${{ github.event_name }}
           REEL_LANG: ${{ github.event.inputs.lang }}
           DRY: ${{ github.event.inputs.dry }}
+          FORCE: ${{ github.event.inputs.force }}
         run: node .github/guide/run.mjs
       - name: Preview frames for checking (test runs only)
         if: ${{ github.event.inputs.dry == 'yes' && github.ref_name != 'main' }}

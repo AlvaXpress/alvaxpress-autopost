@@ -28,8 +28,8 @@ on:
       voice_name:
         description: "edge-tts voice (blank = hi-IN-MadhurNeural, Hindi male)"
         default: ""
-      mask:
-        description: "yes = the model wears a fabric mask in the dress colour (sample)"
+      force:
+        description: "yes = post even outside the 6:30-11:59 pm India window"
         default: ""
       prefer_video:
         description: "yes = pick a product that has its own video (for samples)"
@@ -59,7 +59,7 @@ jobs:
           SEED: ${{ github.event.inputs.seed }}
           VOICE_NAME: ${{ github.event.inputs.voice_name }}
           PREFER_VIDEO: ${{ github.event_name == 'push' && 'yes' || github.event.inputs.prefer_video }}
-          MASK: ${{ github.event.inputs.mask }}
+          FORCE: ${{ github.event.inputs.force }}
           CHALLENGE_START: "2026-12-14"
         run: python .github/challenge/run.py
       - name: Save preview
