@@ -19,9 +19,15 @@ OUT = 'out'; os.makedirs(OUT, exist_ok=True); W = 'work'; os.makedirs(W, exist_o
 DRY = (os.environ.get('DRY') or '').lower() in ('1', 'yes', 'true')
 # GitHub timers have fired up to 8 h late (Day 3 posted 1:13 pm, Day 4 at 3:40 am India). desmon's schedule is ~8 pm India,
 # so a live post only starts between 6:30 pm and 11:59 pm India; FORCE=yes (manual) overrides.
+# Extra early timers (9:07/11:07 UTC) start a run in the afternoon; it WAITS until 7:40 pm India and then makes + posts the reel,
+# so a late GitHub timer still gives an on-time post (public repo: waiting minutes are free).
 _ist = datetime.datetime.utcnow() + datetime.timedelta(hours=5, minutes=30)
-if not DRY and (os.environ.get('FORCE') or '').lower() != 'yes' and not (_ist.hour * 60 + _ist.minute >= 18 * 60 + 30):
-    print(f'Outside the evening window ({_ist:%H:%M} India) - not posting now.', flush=True); sys.exit(0)
+_m = _ist.hour * 60 + _ist.minute
+if not DRY and (os.environ.get('FORCE') or '').lower() != 'yes':
+    if 14 * 60 <= _m < 19 * 60 + 40:
+        print(f'{_ist:%H:%M} India: waiting until 7:40 pm to post.', flush=True); time.sleep((19 * 60 + 40 - _m) * 60)
+    elif _m < 18 * 60 + 30:
+        print(f'Outside the evening window ({_ist:%H:%M} India) - not posting now.', flush=True); sys.exit(0)
 SITE = (os.environ.get('SITE') or 'https://alvaxpress.store').rstrip('/'); PW = os.environ.get('ADMIN_PASSWORD') or ''
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 WA = '+91 89715 92040'; SHOP = 'https://alvax.in'

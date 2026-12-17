@@ -8,7 +8,9 @@ const SHOP = (process.env.SHOP_URL || 'https://alvax.in/').replace(/\/?$/, '/');
 
 // GitHub timers fire hours late: a live guide only starts between 6:30 pm and 11:59 pm India (FORCE=yes overrides).
 { const t = new Date(Date.now() + 19800000), m = t.getUTCHours() * 60 + t.getUTCMinutes();
-  if (!DRY && (process.env.FORCE || '').toLowerCase() !== 'yes' && m < 18 * 60 + 30) { console.log('Outside the evening window - not posting now.'); process.exit(0); } }
+  if (!DRY && (process.env.FORCE || '').toLowerCase() !== 'yes') {
+    if (m >= 14 * 60 && m < 20 * 60 + 15) { console.log('Waiting until 8:15 pm India to post.'); await new Promise(r => setTimeout(r, (20 * 60 + 15 - m) * 60000)); }
+    else if (m < 18 * 60 + 30) { console.log('Outside the evening window - not posting now.'); process.exit(0); } } }
 if (await alreadyPosted(PREFIX, 600)) process.exit(0);
 
 const day = Math.floor((Date.now() + 19800000) / 864e5);

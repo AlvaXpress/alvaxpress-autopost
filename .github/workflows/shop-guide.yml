@@ -5,6 +5,8 @@
 name: Shop guide reel
 on:
   schedule:
+    - cron: "7 9 * * 0,3"      # early starter: waits in the job until 8:15 pm India (GitHub timers can be hours late)
+    - cron: "7 11 * * 0,3"     # second early starter
     - cron: "7 16 * * 0,3"     # 8:00 pm Dubai (first try)
     - cron: "32 16 * * 0,3"    # backup try, skipped if already posted
     - cron: "57 16 * * 0,3"    # backup try, skipped if already posted
@@ -27,7 +29,7 @@ concurrency:
 jobs:
   reel:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
