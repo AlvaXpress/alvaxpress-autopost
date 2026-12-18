@@ -19,7 +19,7 @@ export const adm = async (b) => {
 
 // backup timers: stop if a reel with this name prefix already went out in the last `mins` minutes
 export async function alreadyPosted(prefix, mins) {
-  if (DRY || process.env.EVENT !== 'schedule') return false;
+  if (DRY || (process.env.FORCE || '').toLowerCase() === 'yes') return false; // timer dispatches count too (17 Dec: the shop guide posted twice)
   const q = (await adm({ action: 'socialGet' })).q || [];
   const hit = q.find((x) => { const age = Date.now() - (x.done || x.at || 0); return x.kind === 'reel' && String(x.name || '').startsWith(prefix) && ['posted', 'processing', 'queued'].includes(x.st) && age >= 0 && age < mins * 6e4; });
   if (hit) console.log('Already posted recently - nothing to do.', JSON.stringify({ name: hit.name, st: hit.st }));
