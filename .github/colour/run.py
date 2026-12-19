@@ -35,10 +35,19 @@ def adm(body):
         except Exception as e:
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
+# desmon, 19 Dec 2026 (goal: 2,000 followers): 2 extra free reels a day, about 1 pm and 5 pm India. GitHub timers fire hours
+# late or not at all, so hourly starters run all morning: a run WAITS in the job until the next slot, then posts.
+FORCE = (os.environ.get('FORCE') or '').lower() == 'yes'
+if not DRY and not FORCE:
+    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(13 * 60, 15 * 60 + 30), (17 * 60, 18 * 60 + 45)]
+    if not any(a <= _m < b for a, b in SLOTS):
+        nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
+        if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)
+        log(f'Waiting {nxt - _m} min for the {nxt // 60}:00 India slot.'); time.sleep((nxt - _m) * 60)
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
-if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 3 * 3600e3 for x in q):
+if not DRY and not FORCE and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 1.5 * 3600e3 for x in q):
     log('Colour reel already posted for this slot - nothing to do.'); sys.exit(0)
-recent = set(x.get('pid') for x in q[-60:] if x.get('pid') and (x.get('name') or '').startswith('Colours: '))
+recent = set(x.get('pid') for x in q[-80:] if x.get('pid') and (x.get('name') or '').startswith(('Colours: ', 'Challenge Day ')))
 
 # 1) a product with 3+ colours (from the shop's own variant list), not shown in a colour reel recently
 def product(slug):
@@ -115,14 +124,8 @@ name = P['name']; low = name.lower(); N = len(picks)
 kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
 log('Product:', name, '| colours:', [g[0] for g in picks])
 
-# 2) the AlvaX model's face on every photo (same seed, so she looks like the same woman in every colour)
-env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
-shots = []
-for k, (nm, hx, c, d) in enumerate(picks):
-    dst = os.path.join(W, f'face{k}.jpg')
-    r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), c[0], dst, '9'], env=env)
-    if r.returncode != 0 or not os.path.exists(dst): log('face repaint failed - colour dropped:', nm); continue
-    shots.append((nm, hx, dst))
+# 2) the shop's own photos exactly as they are (desmon 16 Dec 2026: never change the face)
+shots = [(nm, hx, c[0]) for (nm, hx, c, d) in picks]
 if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
@@ -334,7 +337,7 @@ TAGS = {'saree': '#saree #sareelove #partywearsaree', 'anarkali': '#anarkali #an
         'lehenga': '#lehenga #lehengacholi #weddingguestoutfit'}.get(kind.split()[0], '#kurtaset #kurti #ethnicwear')
 title = re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U)).strip(); title = title.title() if title.isupper() else title
 cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()}' for k, s in enumerate(shots)], '',
-                 f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '🤖 Shown on our AI model', '',
+                 f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '📸 Follow @alvax.in for a new look every day', '',
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 # cover (reels-growth thread, 13 Dec 2026): curved gold line + bold headline above her head, grid-safe
