@@ -272,7 +272,7 @@ STYLE = (os.environ.get('STYLE') or 'edit').lower()
 if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn frame by frame in edit.py
     sys.path.insert(0, HERE); import edit
     # a different look every day, rotating through desmon's 12 references (intro x cut style)
-    LOOKS = ['grid', 'bigword', 'kinetic', 'bw', 'collage']; CUTS = ['zoom', 'glitch', 'leak']
+    LOOKS = ['grid', 'bigword', 'kinetic', 'bw', 'collage']; CUTS = ['orbit', 'zoom', 'splash', 'glitch', 'leak']
     LOOK = os.environ.get('LOOK') or LOOKS[DAY % len(LOOKS)]; CUT = os.environ.get('CUT') or CUTS[(DAY // len(LOOKS) + DAY) % len(CUTS)]
     # voice over on 2 reels a week (Wed + Sun India), music only on the other days, like the references (desmon, 13 Dec 2026)
     WDAY = time.gmtime(time.time() + 19800).tm_wday

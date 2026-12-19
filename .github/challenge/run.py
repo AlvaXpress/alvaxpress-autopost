@@ -732,7 +732,7 @@ segs.append(seg(os.path.join(W, 's9.mp4'), os.path.join(W, 'end.png'), d_end, [W
 
 # join: slides between sections, quick white flash cuts between the colours
 ins = sum([['-i', s] for s in segs], []); fc = ''; cur = '0:v'; off = durs[0]; starts = [0.0]
-TR = ['slideleft', 'smoothup', 'wipeleft', 'circleopen', 'slideup', 'smoothleft']
+TR = ['radial', 'zoomin', 'circleopen', 'slideleft', 'pixelize', 'smoothup', 'hblur', 'circlecrop', 'squeezeh', 'diagtl', 'wipeleft', 'rectcrop']  # CapCut-style variety (desmon 19 Dec: orbit, splash...)
 for i in range(1, len(segs)):
     hard = kinds[i] == 'col' and kinds[i - 1] == 'col'
     x_ = 0.12 if hard else XF; tr = 'fadewhite' if hard else ('fade' if kinds[i] == 'end' else TR[(i + N) % len(TR)])

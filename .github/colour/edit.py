@@ -54,7 +54,31 @@ def glitch(im, k, seed):  # RGB split + sliced offsets (reference 8)
         band = out.crop((0, y, SW, min(SH, y + h))); out.paste(ImageChops.offset(band, dx, 0), (0, y))
     return out
 
+def orbit(im, k, seed):  # CapCut-style "orbit"/spin cut: the frame whips round and zooms, with motion trail (desmon 19 Dec)
+    if k < 0.03: return im
+    d = 1 if seed % 2 else -1; acc = None
+    for i in range(5):
+        a = d * k * 28 * (i + 1) / 5; s = 1 + k * 0.35 * (i + 1) / 5
+        r = im.resize((round(SW * s), round(SH * s)), Image.BILINEAR).rotate(a, resample=Image.BILINEAR)
+        r = r.crop(((r.width - SW) // 2, (r.height - SH) // 2, (r.width - SW) // 2 + SW, (r.height - SH) // 2 + SH))
+        acc = r if acc is None else Image.blend(acc, r, 1 / (i + 1))
+    return acc
+
+def splash(im, k, seed):  # paint "splash" cut: white ink blobs burst over the frame and clear (desmon 19 Dec)
+    if k < 0.03: return im
+    import random as _r
+    rr = _r.Random(seed); m = Image.new('L', (SW // 4, SH // 4), 0); dd = ImageDraw.Draw(m)
+    cx, cy = rr.randrange(SW // 16, SW * 3 // 16), rr.randrange(SH // 16, SH * 3 // 16); R = int(k * SH * 0.22)
+    dd.ellipse((cx - R, cy - R, cx + R, cy + R), fill=255)
+    for _ in range(14):
+        a = rr.uniform(0, 6.283); dist = R * rr.uniform(0.8, 1.6); rb = max(2, int(R * rr.uniform(0.12, 0.35)))
+        x, y = cx + dist * math.cos(a), cy + dist * math.sin(a); dd.ellipse((x - rb, y - rb, x + rb, y + rb), fill=255)
+    m = m.filter(ImageFilter.GaussianBlur(2)).resize((SW, SH), Image.BILINEAR)
+    return Image.composite(Image.new('RGB', (SW, SH), (255, 250, 242)), im, m)
+
 def cut_fx(im, kind, k, seed, phase=0.5):
+    if kind == 'orbit': return orbit(im, k, seed)
+    if kind == 'splash': return splash(im, k, seed)
     if kind == 'glitch': return glitch(im, k, seed)
     if kind == 'leak': return light_leak(im, k, phase)
     return zoom_blur(im, k)
