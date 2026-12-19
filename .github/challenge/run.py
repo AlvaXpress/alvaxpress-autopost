@@ -772,9 +772,11 @@ _tag = lambda t: '#' + re.sub(r'[^a-z0-9]', '', t.lower())
 _pool = ['#businesschallenge', '#smallbusinessindia', '#startupindia', '#indianfashion', '#fashionreels', '#onlineshopping', '#shoponline', '#madeinindia',
          '#newcollection', '#ootd', '#fashionbusiness', '#entrepreneurlife', '#clothingbrand', '#reelsindia', '#trendingreels', '#indianwear', '#explorepage',
          '#dailychallenge', '#brandbuilding', '#smallbusiness', '#fashionstartup', '#ethnicfashion', '#styleinspo', '#shopindia']
-HASHTAGS = list(dict.fromkeys(['#clothingbusiness', '#365daychallenge', f'#day{N}', *TAGS.split(), *([_tag(fab_en + kind_en)] if fab else []),
-                               *[_tag(c + kind_en) for c in cnames[:2]], *random.Random(N * 31).sample(_pool, 6), '#alvax', '#alvaxin']))
-cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
+# Instagram allows at most 5 hashtags a post (since Dec 2025): the most searchable ones first (product, colour, fabric),
+# then the challenge tag and one rotating tag. Discovery now comes mostly from the keywords line and the first caption line.
+HASHTAGS = list(dict.fromkeys([*TAGS.split()[:2], *[_tag(c + kind_en) for c in cnames[:1]], *([_tag(fab_en + kind_en)] if fab else []),
+                               '#clothingbusiness', random.Random(N * 31).choice(_pool)]))[:5]
+cap = '\n'.join([f'{title} 👗 | Clothing Business Challenge Day {N}/365 🚀',
                  pick(['Dost, maine challenge liya hai: 1 saal mein ek profitable clothing business banana. Roz ek naya product, roz ek update.',
                        'Roz ek naya product, 1 saal tak. Saath chalo! 🙌', 'Har din ek step closer to a profitable brand. 💪',
                        'Zero se brand banane ka safar, live! 🔥', 'Ek saal, 365 products, ek sapna. ✨', 'Challenge on hai, aur aap is journey ka hissa ho! 🙏'], 4), '',

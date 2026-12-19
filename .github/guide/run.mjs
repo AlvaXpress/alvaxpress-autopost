@@ -65,6 +65,6 @@ const cap = [
   '📸 Follow @alvax.in for a new product every day',
   '💬 Comment SHOP and we will send you the link',
   '',
-  '#alvax #onlineshopping #shoponline #howtoshop #sarees #kurtis #ethnicwear #indianfashion #shoppingtips #udupi #india',
+  '#onlineshopping #sarees #kurtis #ethnicwear #shoponline',  // Instagram: max 5 hashtags
 ].join('\n');
 await makeAndPost({ script, name: PREFIX + 'How to shop on AlvaX', cap, work: path.join(HERE, 'work') });
