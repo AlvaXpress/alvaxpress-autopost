@@ -5,8 +5,16 @@
 name: Challenge reel
 on:
   schedule:
-    - cron: "7 9 * * *"     # early starter: waits in the job until 7:40 pm India (GitHub timers can be hours late)
-    - cron: "7 11 * * *"    # second early starter
+    # early starters (GitHub fires many timers late or not at all, so several chances): a run that starts after 2 pm India
+    # waits in the job until 7:40 pm India, then makes and posts the reel; later runs skip once the day is posted
+    - cron: "37 8 * * *"
+    - cron: "7 9 * * *"
+    - cron: "52 9 * * *"
+    - cron: "37 10 * * *"
+    - cron: "7 11 * * *"
+    - cron: "52 11 * * *"
+    - cron: "37 12 * * *"
+    - cron: "22 13 * * *"
     - cron: "7 14 * * *"    # 7:37 pm India (first try; the job takes ~30-40 min)
     - cron: "7 15 * * *"    # backup, skipped if posted
     - cron: "37 16 * * *"   # last backup, skipped if posted
