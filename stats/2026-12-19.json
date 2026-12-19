@@ -1,0 +1,373 @@
+{
+ "ok": true,
+ "at": 1797675389137,
+ "account": {
+  "id": "17841438606065314",
+  "followers_count": 28,
+  "follows_count": 40,
+  "media_count": 17,
+  "username": "alvax.in"
+ },
+ "daily": {
+  "reach": [
+   {
+    "d": "2026-12-18",
+    "v": 33
+   },
+   {
+    "d": "2026-12-19",
+    "v": 1
+   }
+  ]
+ },
+ "today": {
+  "views": 70,
+  "accounts_engaged": 2,
+  "profile_links_taps": 0,
+  "total_interactions": 2
+ },
+ "media": [
+  {
+   "id": "18369145057223970",
+   "at": "2026-12-19T09:56:51+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhIDnLfh25M/",
+   "name": "Colours: Rangoli Embroidery Anarkali Suit",
+   "cap": "Rangoli Embroidery Anarkali Suit in 2 colours\nPick your colour: 1 to 2\n\n1. Maroon\n2. Onion\n\n\ud83d\udc47 Comment your colour numbe",
+   "ins": {
+    "reach": 0,
+    "views": 3,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
+   "id": "18037997906918143",
+   "at": "2026-12-18T16:03:51+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhGIzbstUxW/",
+   "name": "Challenge Day 5: Soft Silk Zari Woven Saree",
+   "cap": "Clothing Business Challenge: Day 5/365 \ud83d\ude80\nEk saal, 365 products, ek sapna. \u2728\n\nAaj ka product: Soft Silk Zari Woven Saree",
+   "ins": {
+    "reach": 25,
+    "views": 29,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 3,
+    "ig_reels_avg_watch_time": 4877,
+    "ig_reels_video_view_total_time": 126823
+   }
+  },
+  {
+   "id": "18139321207769393",
+   "at": "2026-12-17T18:43:35+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhD2TpZPMQj/",
+   "name": "",
+   "cap": "",
+   "ins": {
+    "reach": 18,
+    "views": 24,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 3266,
+    "ig_reels_video_view_total_time": 62061
+   }
+  },
+  {
+   "id": "18006648384013374",
+   "at": "2026-12-16T23:16:52+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhBwx0lBnld/",
+   "name": "Shop guide: How to shop on AlvaX",
+   "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
+   "ins": {
+    "reach": 12,
+    "views": 14,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 4329,
+    "ig_reels_video_view_total_time": 73598
+   }
+  },
+  {
+   "id": "18152966566566250",
+   "at": "2026-12-16T23:07:59+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhBvtL_Bse8/",
+   "name": "Shop guide: How to shop on AlvaX",
+   "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
+   "ins": {
+    "reach": 13,
+    "views": 19,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2086,
+    "ig_reels_video_view_total_time": 31297
+   }
+  },
+  {
+   "id": "18394725490227534",
+   "at": "2026-12-16T22:27:30+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhBrIQ3RrMd/",
+   "name": "Challenge Day 4: Crush Fabric Maggam Work Gown with Dupatta",
+   "cap": "Clothing Business Challenge: Day 4/365 \ud83d\ude80\nZero se brand banane ka safar, live! \ud83d\udd25\n\nAaj ka product: Crush Fabric Maggam W",
+   "ins": {
+    "reach": 16,
+    "views": 16,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 5417,
+    "ig_reels_video_view_total_time": 102940
+   }
+  },
+  {
+   "id": "18062863922662945",
+   "at": "2026-12-16T07:43:38+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhAF-2_zhOu/",
+   "name": "Challenge Day 3: Moss Butti Saree",
+   "cap": "Clothing Business Challenge: Day 3/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. \ud83d\udcaa\n\nAaj ka product: Moss Butti S",
+   "ins": {
+    "reach": 13,
+    "views": 25,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 5626,
+    "ig_reels_video_view_total_time": 140652
+   }
+  },
+  {
+   "id": "17871324708678412",
+   "at": "2026-12-15T16:01:29+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg-Z6myAZKD/",
+   "name": "",
+   "cap": "",
+   "ins": {
+    "reach": 5,
+    "views": 6,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 6706,
+    "ig_reels_video_view_total_time": 53649
+   }
+  },
+  {
+   "id": "17982884655155406",
+   "at": "2026-12-15T11:52:11+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg99moKRzdw/",
+   "name": "Challenge Day 2: Rangoli Crush Anarkali Suit",
+   "cap": "Clothing Business Challenge: Day 2/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath chalo! \ud83d\ude4c\n\nAaj ka product: Rangoli Crus",
+   "ins": {
+    "reach": 14,
+    "views": 15,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 5868,
+    "ig_reels_video_view_total_time": 93894
+   }
+  },
+  {
+   "id": "18121501832045032",
+   "at": "2026-12-14T17:02:04+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 1,
+   "link": "https://www.instagram.com/reel/Dg78M57AN9o/",
+   "name": "",
+   "cap": "Dm us for order",
+   "ins": {
+    "reach": 36,
+    "views": 43,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 4237,
+    "ig_reels_video_view_total_time": 169504
+   }
+  },
+  {
+   "id": "18122732840009838",
+   "at": "2026-12-14T15:36:23+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg7ygGAiedW/",
+   "name": "Challenge Day 1: Crush Silk Embroidered Anarkali Gown",
+   "cap": "Clothing Business Challenge: Day 1/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek profitable clothing business ba",
+   "ins": {
+    "reach": 16,
+    "views": 22,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 14920,
+    "ig_reels_video_view_total_time": 298402
+   }
+  },
+  {
+   "id": "18214719904318528",
+   "at": "2026-12-13T18:54:56+0000",
+   "type": "REELS",
+   "likes": 4,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg5kY5MgCtV/",
+   "name": "",
+   "cap": "",
+   "ins": {
+    "reach": 307,
+    "views": 427,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 3758,
+    "ig_reels_video_view_total_time": 1210160
+   }
+  },
+  {
+   "id": "17915693538304421",
+   "at": "2026-12-13T16:46:35+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg5VvbwhNc_/",
+   "name": "Colours: Cotton Tissue Silk Printed Saree",
+   "cap": "Cotton Tissue Silk Printed Saree in 2 colours\n1 saree, 2 colours. Which one is yours?\n\n1. Sea Green\n2. Teal Blue\n\n\ud83d\udc47 Com",
+   "ins": {
+    "reach": 103,
+    "views": 128,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 2524,
+    "ig_reels_video_view_total_time": 292859
+   }
+  },
+  {
+   "id": "18106080623059783",
+   "at": "2026-12-13T16:30:02+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg5T1yDpJpD/",
+   "name": "Shop guide: How to shop on AlvaX",
+   "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
+   "ins": {
+    "reach": 98,
+    "views": 112,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 3987,
+    "ig_reels_video_view_total_time": 402781
+   }
+  },
+  {
+   "id": "17960122452295537",
+   "at": "2026-12-13T11:10:12+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg4vNFOMSCS/",
+   "name": "Fashion: Rangoli Crush Anarkali Suit",
+   "cap": "Rangoli Crush Anarkali Suit for mehendi, sangeet and festive days\nHaldi, mehendi ya sangeet? Ye wala pakka \ud83c\udf3c\n\n\u25ab\ufe0f DETAIL",
+   "ins": {
+    "reach": 10,
+    "views": 17,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 7600,
+    "ig_reels_video_view_total_time": 129212
+   }
+  },
+  {
+   "id": "17877299346649346",
+   "at": "2026-12-13T06:14:44+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg4NafBPiqe/",
+   "name": "Fashion: Span Cotton Anarkali Kurta Set",
+   "cap": "",
+   "ins": {
+    "reach": 10,
+    "views": 15,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 3894,
+    "ig_reels_video_view_total_time": 54526
+   }
+  },
+  {
+   "id": "17974125083965996",
+   "at": "2026-12-12T17:57:47+0000",
+   "type": "REELS",
+   "likes": 5,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dg25GDBh4zV/",
+   "name": "Intro: AlvaX introduction",
+   "cap": "",
+   "ins": {
+    "reach": 29,
+    "views": 40,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 5,
+    "ig_reels_avg_watch_time": 4129,
+    "ig_reels_video_view_total_time": 152801
+   }
+  }
+ ],
+ "health": {
+  "ok": true,
+  "user": "alvax.in",
+  "fbPage": "AlvaX.in",
+  "perms": [
+   "pages_show_list",
+   "business_management",
+   "instagram_basic",
+   "instagram_manage_insights",
+   "instagram_content_publish",
+   "instagram_manage_messages",
+   "pages_read_engagement",
+   "pages_manage_posts",
+   "public_profile"
+  ],
+  "fbCanPost": true,
+  "typedTokenExpires": "never",
+  "postingTokenExpires": "never"
+ }
+}
