@@ -4,9 +4,6 @@
 # dry=yes renders only and pushes the preview to the colour-preview branch; posts nothing.
 name: Colour reel
 on:
-  schedule:
-    - cron: "25 9 * * *"   # 3:30 pm India slot (first try; the job takes ~30 min)
-    - cron: "50 9 * * *"   # backup, skipped if posted
   workflow_dispatch:
     inputs:
       dry:
