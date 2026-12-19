@@ -35,10 +35,19 @@ def adm(body):
         except Exception as e:
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
+# desmon, 19 Dec 2026 (goal: 2,000 followers): 2 extra free reels a day, about 1 pm and 5 pm India. GitHub timers fire hours
+# late or not at all, so hourly starters run all morning: a run WAITS in the job until the next slot, then posts.
+FORCE = (os.environ.get('FORCE') or '').lower() == 'yes'
+if not DRY and not FORCE:
+    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(13 * 60, 15 * 60 + 30), (17 * 60, 18 * 60 + 45)]
+    if not any(a <= _m < b for a, b in SLOTS):
+        nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
+        if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)
+        log(f'Waiting {nxt - _m} min for the {nxt // 60}:00 India slot.'); time.sleep((nxt - _m) * 60)
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
-if not DRY and os.environ.get('GITHUB_EVENT_NAME') == 'schedule' and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 3 * 3600e3 for x in q):
+if not DRY and not FORCE and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 1.5 * 3600e3 for x in q):
     log('Colour reel already posted for this slot - nothing to do.'); sys.exit(0)
-recent = set(x.get('pid') for x in q[-60:] if x.get('pid') and (x.get('name') or '').startswith('Colours: '))
+recent = set(x.get('pid') for x in q[-80:] if x.get('pid') and (x.get('name') or '').startswith(('Colours: ', 'Challenge Day ')))
 
 # 1) a product with 3+ colours (from the shop's own variant list), not shown in a colour reel recently
 def product(slug):
@@ -71,11 +80,25 @@ def garment_lab(im, face):
     m = np.array(remove(sm_, session=RS, only_mask=True)) > 128
     a = np.array(sm_.convert('RGB')); fx, fy, fw, fh = [int(v * k) for v in face]
     m[:max(0, fy + int(fh * 1.25))] = False  # everything above the chin
+    m[fy + int(fh * 4.5):] = False  # torso only (a white bottom must not decide the colour)
     ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); skin = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
     px = cv2.cvtColor(a, cv2.COLOR_RGB2LAB)[m & ~skin].reshape(-1, 3).astype(np.float32)
     if len(px) < 500: return None
     _, lab_, cen = cv2.kmeans(px, 3, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)
     return cen[np.bincount(lab_.ravel()).argmax()]
+def full_body(img, face):
+    # (from the fashion reel) the whole model in frame, face at the top of a standing figure: rejects collages,
+    # flat-lays with a small inset model, and mirror selfies
+    m = np.array(remove(img.resize((img.width // 4, img.height // 4)), session=RS, only_mask=True)) > 128
+    h, w = m.shape; rows = np.where(m.any(axis=1))[0]
+    if not len(rows): return False
+    if not (m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2): return False
+    fx, fy, fw, fh = [v // 4 for v in face]
+    hh = rows[-1] - rows[0] + 1
+    if fy - rows[0] > 0.22 * hh or fh < 0.05 * hh or fh > 0.2 * hh: return False
+    widths = [np.ptp(np.where(m[r])[0]) for r in range(fy + fh // 4, min(h, fy + fh)) if m[r].any()]
+    if widths and max(widths) > 2.3 * fw: return False
+    return True
 def hex_lab(h):
     rgb = np.uint8([[[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]]]); return cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
 def dE(a, b):  # OpenCV 8-bit Lab -> CIE scale, then a plain distance with lightness weighted down (photo lighting varies)
@@ -98,11 +121,17 @@ for slug in slugs[:400]:
             if len(fs) != 1: continue  # one model only (no collages / two-up photos)
             face = fs[0]
             if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height: continue  # a head-and-shoulders crop or a face too low
+            if not full_body(im, face): continue  # whole model, no collages (19 Dec sample had a 2-up photo)
             g = garment_lab(im, face)
             if g is not None: cands.append((fn, face, g, im.size))
         except Exception as e: log('photo skip', str(e)[:100])
     # each colour gets the closest photo (each photo used once), only when it is a real match
-    pairs = sorted((dE(c[2], hex_lab(hx)), ci, nm) for ci, c in enumerate(cands) for nm, hx in p['colors'].items())
+    # clear matches only (same rule as the challenge reel): close, and clearly closer than to any other colour
+    pairs = []
+    for ci, c in enumerate(cands):
+        ds = sorted((dE(c[2], hex_lab(hx)), nm) for nm, hx in p['colors'].items())
+        if ds[0][0] <= 24 and (len(ds) == 1 or ds[1][0] - ds[0][0] >= 8): pairs.append((ds[0][0], ci, ds[0][1]))
+    pairs.sort()
     used_c, used_n, got = set(), set(), []
     for d, ci, nm in pairs:
         if d > 38 or ci in used_c or nm in used_n: continue
@@ -115,14 +144,8 @@ name = P['name']; low = name.lower(); N = len(picks)
 kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
 log('Product:', name, '| colours:', [g[0] for g in picks])
 
-# 2) the AlvaX model's face on every photo (same seed, so she looks like the same woman in every colour)
-env = dict(os.environ, WEAR_FACE_REF=os.path.join(VR, 'assets/faces/woman.jpg'))
-shots = []
-for k, (nm, hx, c, d) in enumerate(picks):
-    dst = os.path.join(W, f'face{k}.jpg')
-    r = subprocess.run([sys.executable, os.path.join(VR, 'scripts/aiface.py'), c[0], dst, '9'], env=env)
-    if r.returncode != 0 or not os.path.exists(dst): log('face repaint failed - colour dropped:', nm); continue
-    shots.append((nm, hx, dst))
+# 2) the shop's own photos exactly as they are (desmon 16 Dec 2026: never change the face)
+shots = [(nm, hx, c[0]) for (nm, hx, c, d) in picks]
 if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
@@ -334,7 +357,7 @@ TAGS = {'saree': '#saree #sareelove #partywearsaree', 'anarkali': '#anarkali #an
         'lehenga': '#lehenga #lehengacholi #weddingguestoutfit'}.get(kind.split()[0], '#kurtaset #kurti #ethnicwear')
 title = re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', name.split('|')[0], flags=re.U)).strip(); title = title.title() if title.isupper() else title
 cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()}' for k, s in enumerate(shots)], '',
-                 f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '🤖 Shown on our AI model', '',
+                 f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '📸 Follow @alvax.in for a new look every day', '',
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 # cover (reels-growth thread, 13 Dec 2026): curved gold line + bold headline above her head, grid-safe
