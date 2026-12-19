@@ -39,7 +39,7 @@ def adm(body):
 # late or not at all, so hourly starters run all morning: a run WAITS in the job until the next slot, then posts.
 FORCE = (os.environ.get('FORCE') or '').lower() == 'yes'
 if not DRY and not FORCE:
-    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(13 * 60, 15 * 60 + 30), (17 * 60, 18 * 60 + 45)]
+    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(13 * 60, 15 * 60 + 30)]  # 5 pm slot went to the style-tip reel (19 Dec)
     if not any(a <= _m < b for a, b in SLOTS):
         nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
         if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)

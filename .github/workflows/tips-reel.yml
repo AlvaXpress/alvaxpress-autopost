@@ -1,0 +1,66 @@
+# Daily style-tip reel (desmon 19 Dec 2026, target 2,000 followers): original how-to reel in the 5 pm India slot.
+# Afternoon starters wait in the job until 5 pm India (GitHub timers fire late); dry=yes renders only -> branch tips-preview.
+name: Style tip reel
+on:
+  schedule:
+    - cron: "7 6-11 * * *"
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Topic number (blank = today's topic)"
+        default: ""
+      lang:
+        description: "Voice language: en or hi (blank = takes turns)"
+        default: ""
+      dry:
+        description: "yes = make the video only, post nothing"
+        default: ""
+      force:
+        description: "yes = post now, outside the 5-7 pm India window"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: tips-reel
+  cancel-in-progress: false
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Tools
+        run: |
+          which ffmpeg || (sudo apt-get update && sudo apt-get install -y ffmpeg)
+          pip install edge-tts
+          sudo apt-get install -y fonts-noto-core || true
+      - name: Fonts
+        run: |
+          mkdir -p .github/voicereel/assets/fonts && cd .github/voicereel/assets/fonts
+          G=https://raw.githubusercontent.com/google/fonts/main/ofl
+          curl -fsSL -m 60 -o BodoniModa.ttf "$G/bodonimoda/BodoniModa%5Bopsz,wght%5D.ttf" || true
+          curl -fsSL -m 60 -o DancingScript.ttf "$G/dancingscript/DancingScript%5Bwght%5D.ttf" || true
+          curl -fsSL -m 60 -o Montserrat.ttf "$G/montserrat/Montserrat%5Bwght%5D.ttf" || true
+      - name: Make and post the style tip reel
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          SITE: https://alvaxpress.store
+          CHROME_PATH: /usr/bin/google-chrome
+          EVENT: ${{ github.event_name }}
+          TOPIC: ${{ github.event.inputs.topic }}
+          REEL_LANG: ${{ github.event.inputs.lang }}
+          DRY: ${{ github.event.inputs.dry }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: node .github/tips/run.mjs
+      - name: Preview (dry runs)
+        if: ${{ github.event.inputs.dry == 'yes' }}
+        run: |
+          V=.github/tips/work/reel_small.mp4; [ -f $V ] || exit 0
+          mkdir -p /tmp/pv && for t in 1 4 8 12 16 20 24 28; do ffmpeg -v error -y -ss $t -i $V -frames:v 1 -vf scale=270:-1 /tmp/pv/f$t.jpg || cp /tmp/pv/f1.jpg /tmp/pv/f$t.jpg; done
+          ffmpeg -v error -y -i /tmp/pv/f1.jpg -i /tmp/pv/f4.jpg -i /tmp/pv/f8.jpg -i /tmp/pv/f12.jpg -i /tmp/pv/f16.jpg -i /tmp/pv/f20.jpg -i /tmp/pv/f24.jpg -i /tmp/pv/f28.jpg -filter_complex "[0][1][2][3]hstack=4[a];[4][5][6][7]hstack=4[b];[a][b]vstack" /tmp/pv/sheet.jpg || true
+          cp .github/tips/work/caption.txt /tmp/pv/ 2>/dev/null || true
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan tips-preview && git rm -rfq . && cp /tmp/pv/sheet.jpg sheet.jpg && cp $V reel.mp4 && cp /tmp/pv/caption.txt . 2>/dev/null; git add sheet.jpg reel.mp4 caption.txt 2>/dev/null; git commit -qm preview && git push -fq origin tips-preview
