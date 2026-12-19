@@ -58,7 +58,7 @@ def orbit(im, k, seed):  # CapCut-style "orbit"/spin cut: the frame whips round 
     if k < 0.03: return im
     d = 1 if seed % 2 else -1; acc = None
     for i in range(5):
-        a = d * k * 28 * (i + 1) / 5; s = 1 + k * 0.6 + k * 0.3 * (i + 1) / 5  # big enough that the turned frame has no black corners
+        a = d * k * 28 * (i + 1) / 5; s = 1 + k * 0.7 + k * 0.3 * (i + 1) / 5  # big enough that the turned frame has no black corners
         r = im.resize((round(SW * s), round(SH * s)), Image.BILINEAR).rotate(a, resample=Image.BILINEAR)
         r = r.crop(((r.width - SW) // 2, (r.height - SH) // 2, (r.width - SW) // 2 + SW, (r.height - SH) // 2 + SH))
         acc = r if acc is None else Image.blend(acc, r, 1 / (i + 1))
