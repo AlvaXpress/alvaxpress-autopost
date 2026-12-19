@@ -179,7 +179,7 @@ for slug in slugs[:300]:
     log(f'Candidate {p["name"][:60]} | {len(cl)} colours, {len(m)} with their own photo')
     sc = (len(m) >= 2, len(m) / max(1, len(cl)), len(m))
     if best is None or sc > best[0]: best = (sc, p, ph, m)
-    if (len(cl) >= 2 and len(m) >= max(2, -(-len(cl) * 6 // 10))) or tried >= 8: break
+    if (len(cl) >= 2 and len(m) >= max(2, -(-len(cl) * 8 // 10))) or tried >= 8: break
 if not best: log('no usable product today - nothing posted'); sys.exit(0)
 _, P, photos, cmatch = best
 name = P['name']; low = (name + ' ' + P['desc']).lower(); nlow = name.lower()
@@ -228,6 +228,11 @@ def ai(fn, face):
 cols = dict(list(P['colors'].items())[:8])
 # every colour in the shop's order: its own model photo when one matches, else a colour card (never a wrong photo)
 cseq = [(nm, hx, cmatch.get(nm)) for nm, hx in cols.items()]
+# desmon, 19 Dec 2026: "show all colour product picture" - no round colour cards. Only colours with their own real photo are
+# shown (full frame); the others are only listed in the caption. The info card still counts every colour the shop has.
+cols_all = cols
+cseq = [c for c in cseq if c[2] is not None]
+cols = {c[0]: c[1] for c in cseq}
 used_c = set(cmatch.values())
 rest = [i for i in range(len(photos)) if i not in used_c] + list(used_c)
 hook_i = rest[0]; prod_i = rest[1] if len(rest) > 1 else rest[0]
@@ -363,7 +368,7 @@ p_en = pick([f'Toh aaj ka product: {_pn}. Dekho, kitna sundar lag raha hai!', f'
 lines_hi.append(p_hi); lines_en.append(p_en)
 NUM_HI = ['पहला', 'दूसरा', 'तीसरा', 'चौथा', 'पाँचवाँ', 'छठा', 'सातवाँ', 'आठवाँ']
 for k, nm in enumerate(cnames):  # one short line per colour
-    pre = (f'ये {nc} कलर्स में आता है, एक-एक करके दिखाता हूँ। ' if k == 0 and nc > 1 else '')
+    pre = ('अब कलर्स देखो, एक-एक करके। ' if k == 0 and nc > 1 else '')
     lines_hi.append(pre + (f'{NUM_HI[k]} कलर: {nm}!' if nc > 1 else f'कलर: {nm}!'))
     lines_en.append(f'Colour {k + 1}: {nm.title()}')
 lines_hi.append(f'कौन सा कलर पसंद आया? कमेंट करो! इंस्टाग्राम पर फ़ॉलो करो, और विज़िट करो alvax डॉट इन। कल मिलते हैं, डे {N + 1} में, बाय!')
@@ -371,7 +376,7 @@ lines_en.append(f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow k
 NUM_EN = ['Pehla', 'Doosra', 'Teesra', 'Chautha', 'Paanchva', 'Chhatha', 'Saatva', 'Aathva']
 lines_vo = [HOOKS_EN[hk], p_en]
 for k, nm in enumerate(cnames):
-    pre = (pick([f'Yeh {nc} colours mein aata hai, ek-ek karke dikhata hoon. ', f'Isme {nc} colours hain, sab dekho. ', f'{nc} colours available hain, chalo ek-ek karke dekhte hain. ', f'Colours ki baat karein toh, {nc} options hain. '], 2) if k == 0 and nc > 1 else '')
+    pre = (pick(['Ab colours dekho, ek-ek karke. ', 'Chalo colours dekhte hain. ', 'Ab dekho alag-alag colours, ek-ek karke. ', 'Colours ki baat karein toh, yeh dekho. '], 2) if k == 0 and nc > 1 else '')
     lines_vo.append(pre + (f'{NUM_EN[k]} colour: {nm}!' if nc > 1 and k < len(NUM_EN) else f'Colour {k + 1}: {nm}!'))
 lines_vo.append(pick([f'Kaunsa colour pasand aaya? Comment karo! Instagram pe follow karo, aur visit karo alvax dot in. Kal milte hain, Day {N + 1} mein, bye!',
                       f'Aapka favourite colour kaunsa hai? Comment mein batao! Instagram pe follow karo, aur visit karo alvax dot in. Day {N + 1} mein milte hain!',
@@ -613,7 +618,7 @@ day_banner(os.path.join(W, 'banner.png'), True); day_banner(os.path.join(W, 'tag
 def info_card(path):
     # today's product facts, all from the product page
     # a compact strip: "AAJ KA PRODUCT", then the facts as 2 x 2 tiles, so most of the outfit stays visible
-    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Colours', f'{nc} options')] if nc >= 2 else []) + ([('Detail', feat[0])] if feat else [])
+    rows = [('Type', kind_en)] + ([('Fabric', fab_en)] if fab else []) + ([('Colours', f'{len(cols_all)} options')] if len(cols_all) >= 2 else []) + ([('Detail', feat[0])] if feat else [])
     rows = rows[:4]; nr = (len(rows) + 1) // 2; h = 84 + 104 * nr; img = Image.new('RGBA', (1080, h + 10), (0, 0, 0, 0)); d = ImageDraw.Draw(img)
     d.rounded_rectangle((50, 0, 1030, h), radius=34, fill=(255, 255, 255, 232))
     d.rounded_rectangle((50, 0, 1030, 70), radius=34, fill=(230, 30, 50)); d.rectangle((50, 40, 1030, 70), fill=(230, 30, 50))
@@ -774,7 +779,7 @@ cap = '\n'.join([f'Clothing Business Challenge: Day {N}/365 🚀',
                        'Roz ek naya product, 1 saal tak. Saath chalo! 🙌', 'Har din ek step closer to a profitable brand. 💪',
                        'Zero se brand banane ka safar, live! 🔥', 'Ek saal, 365 products, ek sapna. ✨', 'Challenge on hai, aur aap is journey ka hissa ho! 🙏'], 4), '',
                  f'Aaj ka product: {title}', *([f'🧵 Fabric: {fab_en}'] if fab else []), *([f'✨ {feat[0]}'] if feat else []),
-                 *([f'🎨 Colours: ' + ', '.join(c.title() for c in cnames)] if nc else []), *([f'💰 Price: ₹{price}'] if price else []), '',
+                 *([f'🎨 Colours: ' + ', '.join(c.title() for c in cols_all)] if cols_all else []), *([f'💰 Price: ₹{price}'] if price else []), '',
                  pick(['👇 Comment karo kaunsa colour pasand aaya', '👇 Apna favourite colour comment mein likho', '👇 Kaunsa colour lena chahoge? Comment karo',
                        '👇 Colour number comment karo (1, 2, 3...)'], 5), f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
                  *(['🤖 Shown on our AI model'] if AI_USED else []), '',
