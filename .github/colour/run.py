@@ -80,11 +80,25 @@ def garment_lab(im, face):
     m = np.array(remove(sm_, session=RS, only_mask=True)) > 128
     a = np.array(sm_.convert('RGB')); fx, fy, fw, fh = [int(v * k) for v in face]
     m[:max(0, fy + int(fh * 1.25))] = False  # everything above the chin
+    m[fy + int(fh * 4.5):] = False  # torso only (a white bottom must not decide the colour)
     ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); skin = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
     px = cv2.cvtColor(a, cv2.COLOR_RGB2LAB)[m & ~skin].reshape(-1, 3).astype(np.float32)
     if len(px) < 500: return None
     _, lab_, cen = cv2.kmeans(px, 3, None, (cv2.TERM_CRITERIA_EPS + cv2.TERM_CRITERIA_MAX_ITER, 20, 1.0), 2, cv2.KMEANS_PP_CENTERS)
     return cen[np.bincount(lab_.ravel()).argmax()]
+def full_body(img, face):
+    # (from the fashion reel) the whole model in frame, face at the top of a standing figure: rejects collages,
+    # flat-lays with a small inset model, and mirror selfies
+    m = np.array(remove(img.resize((img.width // 4, img.height // 4)), session=RS, only_mask=True)) > 128
+    h, w = m.shape; rows = np.where(m.any(axis=1))[0]
+    if not len(rows): return False
+    if not (m[-max(2, h // 80):].mean() < 0.01 and rows[0] > 2): return False
+    fx, fy, fw, fh = [v // 4 for v in face]
+    hh = rows[-1] - rows[0] + 1
+    if fy - rows[0] > 0.22 * hh or fh < 0.05 * hh or fh > 0.2 * hh: return False
+    widths = [np.ptp(np.where(m[r])[0]) for r in range(fy + fh // 4, min(h, fy + fh)) if m[r].any()]
+    if widths and max(widths) > 2.3 * fw: return False
+    return True
 def hex_lab(h):
     rgb = np.uint8([[[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]]]); return cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
 def dE(a, b):  # OpenCV 8-bit Lab -> CIE scale, then a plain distance with lightness weighted down (photo lighting varies)
@@ -107,11 +121,17 @@ for slug in slugs[:400]:
             if len(fs) != 1: continue  # one model only (no collages / two-up photos)
             face = fs[0]
             if face[3] > 0.2 * im.height or face[1] > 0.35 * im.height: continue  # a head-and-shoulders crop or a face too low
+            if not full_body(im, face): continue  # whole model, no collages (19 Dec sample had a 2-up photo)
             g = garment_lab(im, face)
             if g is not None: cands.append((fn, face, g, im.size))
         except Exception as e: log('photo skip', str(e)[:100])
     # each colour gets the closest photo (each photo used once), only when it is a real match
-    pairs = sorted((dE(c[2], hex_lab(hx)), ci, nm) for ci, c in enumerate(cands) for nm, hx in p['colors'].items())
+    # clear matches only (same rule as the challenge reel): close, and clearly closer than to any other colour
+    pairs = []
+    for ci, c in enumerate(cands):
+        ds = sorted((dE(c[2], hex_lab(hx)), nm) for nm, hx in p['colors'].items())
+        if ds[0][0] <= 24 and (len(ds) == 1 or ds[1][0] - ds[0][0] >= 8): pairs.append((ds[0][0], ci, ds[0][1]))
+    pairs.sort()
     used_c, used_n, got = set(), set(), []
     for d, ci, nm in pairs:
         if d > 38 or ci in used_c or nm in used_n: continue
