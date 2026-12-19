@@ -48,7 +48,7 @@ export async function makeAndPost({ script, name, cap, work }) {
     if (DRY) { console.log('DRY run: video made, nothing posted.\n---\n' + fullCap); return; }
     const coverOf = (f) => { let b = fs.readFileSync(f); for (const q of [4, 7, 10, 14]) { if (b.length < 600000) break; execFileSync('ffmpeg', ['-y', '-v', 'error', '-i', f, ...(q >= 10 ? ['-vf', 'scale=720:-2'] : []), '-q:v', String(q), f + '.s.jpg']); b = fs.readFileSync(f + '.s.jpg'); } return 'data:image/jpeg;base64,' + b.toString('base64'); }; // well under the store's 1 MB limit even after base64 (+33%)
     const cover = coverOf(path.join(proj, 'cover.jpg'));
-    const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap: fullCap, at: Date.now() - 1000, name, pid: '' });
+    const add1 = await adm({ action: 'socialAdd', kind: 'reel', img: cover, cap: fullCap, at: Date.now() - 1000, name, pid: '', ...(script.first_comment ? { fc: script.first_comment } : {}) });
     const CH = 525000, n = Math.ceil(mp4.length / CH);
     for (let i = 0; i < n; i++) await adm({ action: 'socialVidPut', id: add1.id, i, data: mp4.subarray(i * CH, (i + 1) * CH).toString('base64') });
     await adm({ action: 'socialVidDone', id: add1.id, n });

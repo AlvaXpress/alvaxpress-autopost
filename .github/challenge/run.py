@@ -799,7 +799,8 @@ if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.
 # 8) post through the store (same path as the other reels)
 cov = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
 mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
-a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cov, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': TAG + name[:80], 'pid': P['id']})
+FC = pick([f'Day {N} done! Kaunsa colour lena chahoge? Number comment karo 👇', f'Honest rating do, 1 se 10? Day {N} ka product kaisa laga? 👇', 'Kal kaunsa product dikhaun? Saree, kurta set ya lehenga? Comment karo 👇', f'Is product ke liye kaunsa function perfect hai? Shaadi, party ya office? 👇'], 8)  # our own first comment
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cov, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': TAG + name[:80], 'pid': P['id'], 'fc': FC})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
 adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')

@@ -375,7 +375,7 @@ if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.
 # 7) post through the store (same path as the other reels)
 cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
 mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
-a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id']})
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id'], 'fc': f'Kaunsa colour aapka hai? 1 se {N} tak number comment karo 👇'})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
 adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')

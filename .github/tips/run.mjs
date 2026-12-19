@@ -19,7 +19,7 @@ const lang = ['en', 'hi'].includes(process.env.REEL_LANG) ? process.env.REEL_LAN
 console.log('Topic:', t.title, '| language:', lang);
 const scenes = t.scenes.map((s) => ({ ...s, say: s.say[lang] }));
 const script = { topic: t.title, tag: 'STYLE TIP', captions: true, cover_scene: 0,
-  voice: lang === 'hi' ? 'hi-IN-SwaraNeural' : 'en-IN-NeerjaNeural', rate: lang === 'hi' ? '+10%' : '+8%', music_volume: 0.1, scenes };
+  first_comment: 'Kaunsi tip sabse useful lagi? Aur kis topic pe tip chahiye? Comment karo 👇', voice: lang === 'hi' ? 'hi-IN-SwaraNeural' : 'en-IN-NeerjaNeural', rate: lang === 'hi' ? '+10%' : '+8%', music_volume: 0.1, scenes };
 const cap = [
   `✨ ${t.title} | Style tip`, '',
   '📌 Save this for your next function',
