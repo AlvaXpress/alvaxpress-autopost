@@ -1,0 +1,19 @@
+name: Fetch vocal songs
+# One-off: downloads CC BY vocal songs from ccMixter into music/ on the given branch (no posting).
+on:
+  workflow_dispatch:
+    inputs:
+      branch: { description: "branch to commit to", default: "colour-loop" }
+permissions: { contents: write }
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ github.event.inputs.branch }}" }
+      - run: git checkout origin/main -- .github/vocals/fetch.py && python3 .github/vocals/fetch.py
+      - run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git reset -q .github/vocals/fetch.py; git checkout -q -- .github/vocals 2>/dev/null || rm -rf .github/vocals
+          git add music && git commit -qm "Vocal songs (CC BY, ccMixter)" && git push -q origin HEAD:${{ github.event.inputs.branch }}
