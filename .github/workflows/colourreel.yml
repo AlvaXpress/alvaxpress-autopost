@@ -34,6 +34,9 @@ on:
       force:
         description: "yes = post now, outside the 1 pm / 5 pm slots"
         default: ""
+      opener:
+        description: "flip / guess / unroll (blank = today's)"
+        default: ""
 permissions:
   contents: write
 concurrency:
@@ -60,6 +63,7 @@ jobs:
           STYLE: ${{ github.event.inputs.style || 'edit' }}
           LOOK: ${{ github.event.inputs.look }}
           VOICE: ${{ github.event.inputs.voice }}
+          OPENER: ${{ github.event.inputs.opener }}
           FORCE: ${{ github.event.inputs.force }}
         run: python .github/colour/run.py
       - name: Save preview

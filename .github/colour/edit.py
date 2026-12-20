@@ -101,7 +101,7 @@ def light_leak(im, a, phase):
     g = _LEAK['g'].transform((SW, SH), Image.AFFINE, (1, 0, int((phase - 0.5) * SW * 0.9), 0, 1, 0))
     return Image.blend(im, ImageChops.screen(im, g), min(1, a))
 
-def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0, look='grid', cut='zoom', words=('NEW', 'COLOURS', 'JUST', 'DROPPED')):
+def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0, look='grid', cut='zoom', words=('NEW', 'COLOURS', 'JUST', 'DROPPED'), loop=False, hook=None, sub=None, opener='flip'):
     FB, FM, FS, FSR = fonts  # Poppins SemiBold, Poppins Medium, DM Serif italic, DM Serif regular
     N = len(photos)
     full = [cover(p, int(SW * 1.12), int(SH * 1.12)) for p in photos]  # 12% spare for the push-in
@@ -113,6 +113,11 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     A, B, C1 = 2.6, 2.4, 0.75
     nC = min(N, 4); C = C1 * nC; D = colour_seconds * N; E = 2.6
     D = max(D, min_total - (A + B + C + E)); per = D / N
+    if loop:  # 20 Dec 2026: viewers left after 2-3 s of intro cards. Short loop: colour 1 on frame 1, hook on screen the whole time,
+        # no intro, no end card, the last colour cuts straight back into the first so the reel replays (~6-8 s)
+        A = B = C = E = 0; per = max(1.2, min(3.0, 6.6 / N)); D = per * N
+        A = {'unroll': 1.2, 'guess': 1.6}.get(opener, 0.9)  # surprise opener: every colour flashes past in under a second (colour flip on the beat), then each one properly
+        fH = ImageFont.truetype(FB, 74); fH2 = ImageFont.truetype(FB, 50)
     T = A + B + C + D + E; nf = int(T * FPS)
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW}x{SH}', '-r', str(FPS), '-i', '-',
                           '-c:v', 'libx264', '-preset', 'medium', '-crf', '13', '-pix_fmt', 'yuv420p', out], stdin=subprocess.PIPE)
@@ -123,7 +128,24 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     head = f'{kind.upper()} EDIT'; colour_line = f'{N} COLOURS'
     for f in range(nf):
         t = f / FPS
-        if t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
+        if loop and t < A and opener == 'unroll':  # like a saree being unrolled on a sheet: colour 1 rolls down from the top
+            fr0 = push(full[0], 1, 1); k_ = ease(min(1, t / (A * 0.95))); yy = max(1, int(SH * k_))
+            fr = Image.new('RGB', (SW, SH), (246, 243, 238)); fr.paste(fr0.crop((0, 0, SW, yy)), (0, 0))
+            rd = ImageDraw.Draw(fr)
+            if yy < SH:
+                for j in range(46):  # the roll: a shaded cylinder of the same photo's colours
+                    sh_ = 0.45 + 0.55 * math.sin(math.pi * j / 45); y_ = min(SH - 1, yy + j - 23)
+                    row = fr0.crop((0, max(0, yy - 2), SW, max(1, yy - 1))).resize((SW, 1)); row = Image.blend(Image.new('RGB', (SW, 1), 0), row, sh_)
+                    fr.paste(row, (0, y_))
+        elif loop and t < A and opener == 'guess':  # guess the colour: heavy blur that clears up
+            k_ = ease(min(1, t / A)); fr = push(full[0], 0, 1).filter(ImageFilter.GaussianBlur(max(0.1, 60 * (1 - k_) ** 1.5)))
+        elif loop and t < A:  # colour flip: a new colour every 0.15 s with a zoom punch and a white flash on each cut
+            k = int(t / 0.15); j = k % N; v = t - k * 0.15
+            z = 1.0 + 0.10 * (1 - v / 0.15); w_, h_ = round(SW * z), round(SH * z)
+            fr = push(full[j], 1, 1)
+            fr = fr.resize((w_, h_), Image.BILINEAR).crop(((w_ - SW) // 2, (h_ - SH) // 3, (w_ - SW) // 2 + SW, (h_ - SH) // 3 + SH))
+            if v < 0.04: fr = Image.blend(fr, Image.new('RGB', fr.size, (255, 255, 255)), 0.55 * (1 - v / 0.04))
+        elif t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
             fr = push(full[0], t, A); d = ImageDraw.Draw(fr); w0 = kind.split()[0].upper()
             typed(d, (SW // 2, 860), w0, ImageFont.truetype(FSR, 230 if len(w0) < 7 else 180), 1 + int(t * 12), anchor='mm', stroke=3)
             if t > 1.1: typed(d, (SW // 2, 1020), f'IN {N} COLOURS', ImageFont.truetype(FB, 54), int((t - 1.1) * 30), anchor='mm', colourful=False, fill='white', stroke=3, spacing=6)
@@ -189,9 +211,9 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
             if u < 0.2: fr = light_leak(fr, 1 - u / 0.2, 1)
         elif t < A + B + C + D:  # D) each colour full screen, zoom-blur cuts, chip pops in
             u = t - A - B - C; i = min(N - 1, int(u / per)); v = u - i * per; fr = push(full[i], v, per)
-            if v < 0.2: fr = cut_fx(fr, cut, 1 - v / 0.2, f, 1 - v / 0.2)
-            if v > per - 0.15 and i < N - 1: fr = cut_fx(fr, cut, (v - (per - 0.15)) / 0.15, f, (v - (per - 0.15)) / 0.15)
-            if i == N - 1 and v > per - 0.35: fr = light_leak(fr, (v - (per - 0.35)) / 0.35, (v - (per - 0.35)) / 0.35)
+            if v < 0.2 and not (loop and i == 0): fr = cut_fx(fr, cut, 1 - v / 0.2, f, 1 - v / 0.2)
+            if v > per - 0.15 and (i < N - 1 or loop): fr = cut_fx(fr, cut, (v - (per - 0.15)) / 0.15, f, (v - (per - 0.15)) / 0.15)
+            if i == N - 1 and v > per - 0.35 and not loop: fr = light_leak(fr, (v - (per - 0.35)) / 0.35, (v - (per - 0.35)) / 0.35)
             fr = fr.convert('RGBA'); ov = Image.new('RGBA', fr.size, (0, 0, 0, 0)); d = ImageDraw.Draw(ov)
             s = back((v - 0.12) / 0.3)
             if s > 0.05:
@@ -206,7 +228,14 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
         else:  # E) end card
             u = t - A - B - C - D; fr = end_img.copy()
             if u < 0.35: fr = Image.blend(push(full[-1], per, per), fr, u / 0.35)
-        if A <= t < A + B + C + D:
+        if loop:
+            d = ImageDraw.Draw(fr); h1 = hook or 'KAUNSA COLOUR AAPKA?'; h2 = sub or f'Comment 1 se {N}'
+            w1 = d.textlength(h1, font=fH); bw = int(w1) + 80
+            # low on the frame (over the skirt/pallu), so the face and the top of the outfit stay clear; chip sits below at ~1500
+            d.rounded_rectangle(((SW - bw) // 2, 1250, (SW + bw) // 2, 1370), radius=40, fill=(255, 214, 0))
+            d.text((SW // 2, 1311), h1, font=fH, fill=(15, 15, 15), anchor='mm')
+            d.text((SW // 2, 1418), h2, font=fH2, fill='white', stroke_width=5, stroke_fill=(0, 0, 0), anchor='mm')
+        elif A <= t < A + B + C + D:
             fr.paste(logo, logo_xy, logo)
         fr.paste(wa, (0, 1660), wa)
         p.stdin.write(fr.tobytes())
