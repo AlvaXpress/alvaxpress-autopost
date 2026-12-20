@@ -60,6 +60,7 @@ for slug in slugs[:60]:
     try: p = product(slug)
     except Exception as e: log('skip', slug, str(e)[:80]); continue
     if not p or len(p['images']) < 3: continue
+    if not re.search(r'saree|lehenga|anarkali|gown|kurta|kurti|suit|sharara|salwar|choli|dupatta|ethnic', p['name'].lower()): continue  # women's ethnic focus (no bags etc.)
     ph = []
     for u in p['images'][:8]:
         try:
