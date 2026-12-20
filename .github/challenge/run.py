@@ -755,8 +755,11 @@ fc += '[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]'
 sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', f'[{cur}]', '-map', '[a]', '-t', f'{total:.2f}',
    '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
-if os.path.getsize(os.path.join(OUT, 'reel.mp4')) > 19_500_000:
-    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-crf', '19', '-maxrate', '6M', '-bufsize', '12M', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
+# store limit: 40 upload pieces of 525k base64 chars (~15.7 MB). 20 Dec Day 7 came out 24.2 MB after the old shrink and the upload was refused.
+for kb in (0.85, 0.7, 0.55):
+    if os.path.getsize(os.path.join(OUT, 'reel.mp4')) <= 15_000_000: break
+    vb = int((15_000_000 * 8 / total - 200_000) * kb)
+    sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-c:v', 'libx264', '-preset', 'slow', '-b:v', str(vb), '-maxrate', str(int(vb * 1.3)), '-bufsize', str(vb * 2), '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-movflags', '+faststart', os.path.join(W, 'small.mp4'))
     shutil.move(os.path.join(W, 'small.mp4'), os.path.join(OUT, 'reel.mp4'))
 sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(OUT, 'reel.mp4'), '-vf', 'fps=1,scale=270:480,tile=10x5', '-frames:v', '1', os.path.join(OUT, 'frames.jpg'))
 log('Reel', f'{total:.1f}s', round(os.path.getsize(os.path.join(OUT, 'reel.mp4')) / 1e6, 1), 'MB, music', mus, '| scenes', [round(x, 2) for x in durs])
