@@ -116,7 +116,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     if loop:  # 20 Dec 2026: viewers left after 2-3 s of intro cards. Short loop: colour 1 on frame 1, hook on screen the whole time,
         # no intro, no end card, the last colour cuts straight back into the first so the reel replays (~6-8 s)
         A = B = C = E = 0; per = max(1.2, min(3.0, 6.6 / N)); D = per * N
-        A = 1.2 if opener == 'unroll' else 0.9  # surprise opener: every colour flashes past in under a second (colour flip on the beat), then each one properly
+        A = {'unroll': 1.2, 'guess': 1.6}.get(opener, 0.9)  # surprise opener: every colour flashes past in under a second (colour flip on the beat), then each one properly
         fH = ImageFont.truetype(FB, 74); fH2 = ImageFont.truetype(FB, 50)
     T = A + B + C + D + E; nf = int(T * FPS)
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW}x{SH}', '-r', str(FPS), '-i', '-',
@@ -137,6 +137,8 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
                     sh_ = 0.45 + 0.55 * math.sin(math.pi * j / 45); y_ = min(SH - 1, yy + j - 23)
                     row = fr0.crop((0, max(0, yy - 2), SW, max(1, yy - 1))).resize((SW, 1)); row = Image.blend(Image.new('RGB', (SW, 1), 0), row, sh_)
                     fr.paste(row, (0, y_))
+        elif loop and t < A and opener == 'guess':  # guess the colour: heavy blur that clears up
+            k_ = ease(min(1, t / A)); fr = push(full[0], 0, 1).filter(ImageFilter.GaussianBlur(max(0.1, 60 * (1 - k_) ** 1.5)))
         elif loop and t < A:  # colour flip: a new colour every 0.15 s with a zoom punch and a white flash on each cut
             k = int(t / 0.15); j = k % N; v = t - k * 0.15
             z = 1.0 + 0.10 * (1 - v / 0.15); w_, h_ = round(SW * z), round(SH * z)

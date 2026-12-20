@@ -279,11 +279,15 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     VOICE = (os.environ.get('VOICE') or ('yes' if WDAY in (2, 6) else 'no')).lower() == 'yes'
     LOOP = (os.environ.get('FORMAT') or 'loop').lower() == 'loop'  # 20 Dec: avg watch 2.2 s on the 16 s version -> short loop by default
     if LOOP: VOICE = False
+    # desmon 20 Dec: "same format every day, people don't like it" -> weekly rotation (India weekday). Multi-product days
+    # (Tue this-or-that, Thu functions, Sat budget picks) fall back to these openers until those formats are built.
+    OPENER = os.environ.get('OPENER') or ['flip', 'guess', 'unroll', 'flip', 'guess', 'unroll', 'unroll'][WDAY]
     # Mosseri: sends per reach is the top signal for reaching non-followers -> every other day the line asks for a send.
     # Dec-Feb is wedding season in India, so half the hooks are shaadi hooks.
     LOOP_HOOKS = [('KAUNSA COLOUR AAPKA?', 'Comment 1 se {N}'), ('SHAADI KE LIYE KAUNSA?', 'Bestie ko bhejo, woh choose kare'),
                   ('SIRF 1 CHUNNA HAI!', 'Comment 1 se {N}'), ('WEDDING SEASON LOOK?', 'Us friend ko send karo jise chahiye'),
                   ('MUMMY KAUNSA LENGI?', 'Mummy ko bhejo, poochho')]
+    if OPENER == 'guess': LOOP_HOOKS = [('GUESS THE COLOUR?', 'Comment karo, phir dekho'), ('KAUNSA COLOUR HAI?', 'Pehle guess karo')]
     log('Look', LOOK, '| cuts', CUT, '| voice', VOICE)
     ph = []
     for k, (nm, hx, src) in enumerate(shots):
@@ -294,7 +298,7 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
                     Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP,
                     hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)),
-                    opener=os.environ.get('OPENER') or ['flip', 'unroll'][DAY % 2])
+                    opener=OPENER)
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     VOC = [m for m in (json.load(open(os.path.join(ROOT, 'music/vocals.json'))) if os.path.exists(os.path.join(ROOT, 'music/vocals.json')) else []) if os.path.exists(os.path.join(ROOT, 'music', m))]
