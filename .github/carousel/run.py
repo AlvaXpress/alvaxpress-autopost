@@ -87,7 +87,7 @@ slides = [c]
 for i, im in enumerate(photos):
     s_ = fit(im); dd = ImageDraw.Draw(s_); pill(dd, (W // 2, H - 70), f'Look {i + 1} of {N}', F('LilitaOne-Regular.ttf', 44), 'white', (128, 0, 32)); slides.append(s_)
 e = Image.new('RGB', (W, H), (128, 0, 32)); d = ImageDraw.Draw(e)
-for y, t, f in [(470, 'Liked it?', F('LuckiestGuy-Regular.ttf', 110)), (640, 'Shop at alvax.in', F('LilitaOne-Regular.ttf', 84)), (780, 'Delivery all over India', F('LilitaOne-Regular.ttf', 54)), (900, 'Follow @alvax.in', F('LilitaOne-Regular.ttf', 64))]:
+for y, t, f in [(470, 'Liked it?', F('LuckiestGuy-Regular.ttf', 110)), (640, 'Shop at alvax.in', F('LilitaOne-Regular.ttf', 84)), (780, 'Delivery all over India', F('LilitaOne-Regular.ttf', 54)), (900, 'Follow @alvax.in', F('LilitaOne-Regular.ttf', 64)), (1060, 'Send this to a friend', F('LilitaOne-Regular.ttf', 54))]:
     d.text((W // 2, y), t, font=f, fill='white', anchor='mm')
 slides.append(e)
 urls = []
@@ -99,7 +99,7 @@ for i, s_ in enumerate(slides[:8]):
         q_ -= 6
     urls.append('data:image/jpeg;base64,' + base64.b64encode(b).decode())
 TAGS = {'saree': '#saree #sareelove', 'lehenga': '#lehenga #lehengacholi', 'anarkali': '#anarkali #anarkalisuit', 'gown': '#ethnicgown #partywear'}.get(kind, '#kurtaset #kurti')
-cap = '\n'.join([f'{name}: which look is yours? 1 to {N} 👇', '', f'Swipe to see all {N} looks, then comment your number.', '',
+cap = '\n'.join([f'{name}: which look is yours? 1 to {N} 👇', '', f'Swipe to see all {N} looks, then comment your number.', '💌 Send this to the friend you shop with for the wedding season', '',
                  f'🛍️ Shop: {P["url"]}', '📲 WhatsApp: +91 89715 92040', '🚚 Delivery all over India', '📸 Follow @alvax.in for new arrivals every day', '',
                  f'{TAGS} #ethnicwear #onlineshopping #alvax'])
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)

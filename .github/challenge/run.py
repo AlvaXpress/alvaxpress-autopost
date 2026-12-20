@@ -786,7 +786,8 @@ cap = '\n'.join([f'{title} 👗 | Clothing Business Challenge Day {N}/365 🚀',
                  f'Aaj ka product: {title}', *([f'🧵 Fabric: {fab_en}'] if fab else []), *([f'✨ {feat[0]}'] if feat else []),
                  *([f'🎨 Colours: ' + ', '.join(c.title() for c in cols_all)] if cols_all else []), *([f'💰 Price: ₹{price}'] if price else []), '',
                  pick(['👇 Comment karo kaunsa colour pasand aaya', '👇 Apna favourite colour comment mein likho', '👇 Kaunsa colour lena chahoge? Comment karo',
-                       '👇 Colour number comment karo (1, 2, 3...)'], 5), f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
+                       '👇 Colour number comment karo (1, 2, 3...)'], 5),
+                 pick(['💌 Ye us friend ko bhejo jise shaadi season ke liye outfit chahiye', '💌 Apni bestie ko send karo, dono milke choose karo', '💌 Mummy ya behen ko bhejo, unka favourite poochho'], 3), f'🔔 Kal Day {N + 1}, miss mat karna!', '📸 Follow us on Instagram: @alvax.in', '🌐 Visit our website: alvax.in', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery poore India mein',
                  *(['🤖 Shown on our AI model'] if AI_USED else []), '',
                  '🔎 ' + ', '.join(KEYWORDS), '', ' '.join(HASHTAGS), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
@@ -802,7 +803,7 @@ if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.
 # 8) post through the store (same path as the other reels)
 cov = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
 mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
-FC = pick([f'Day {N} done! Kaunsa colour lena chahoge? Number comment karo 👇', f'Honest rating do, 1 se 10? Day {N} ka product kaisa laga? 👇', 'Kal kaunsa product dikhaun? Saree, kurta set ya lehenga? Comment karo 👇', f'Is product ke liye kaunsa function perfect hai? Shaadi, party ya office? 👇'], 8)  # our own first comment
+FC = pick([f'Day {N} done! Kaunsa colour lena chahoge? Number comment karo 👇', f'Honest rating do, 1 se 10? Day {N} ka product kaisa laga? 👇', 'Kal kaunsa product dikhaun? Saree, kurta set ya lehenga? Comment karo 👇', f'Is product ke liye kaunsa function perfect hai? Shaadi, party ya office? 👇', 'Kisko gift karoge ye? Us friend ko tag karo 👇'], 8)  # our own first comment
 a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cov, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': TAG + name[:80], 'pid': P['id'], 'fc': FC})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
