@@ -115,7 +115,8 @@ def dE(a, b):  # OpenCV 8-bit Lab -> CIE scale, then a plain distance with light
 def face_visible(im, face):  # enough skin inside the face box (a phone held over the face fails this)
     x, y, w, h = [int(v) for v in face]; a = np.array(im.convert('RGB').crop((x, y, x + w, y + h)).resize((48, 48)))
     ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); sk = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
-    return sk.mean() > 0.35
+    dark = (a.max(axis=2) < 50).mean()  # a phone in front of the face is a dark block
+    return sk.mean() > 0.35 and dark < 0.12
 def func_role(g):
     import math as _m
     A, B = float(g[1]) - 128, float(g[2]) - 128; k = _m.hypot(A, B); hdeg = _m.degrees(_m.atan2(B, A)) % 360
@@ -170,14 +171,14 @@ P2 = None; MORE = []
 if TOT:
     KINDS = ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top']
     kof = lambda n: next((k for k in KINDS if k in n.lower()), 'outfit')
-    k1 = kof(P['name']); cap_price = (P.get('price') or 0) * 1.15 if MODE == 'budget' else 0
+    k1 = kof(P['name']); NEED = MULTI if MODE == 'budget' else MULTI - 1  # budget: 3 new products (the colour pick may not be budget)
     for slug in slugs[slugs.index(P['id']) + 1:][:(400 if MODE == 'func' else 250)]:
-        if len(MORE) >= MULTI - 1: break
+        if len(MORE) >= NEED: break
         try: p2 = product(slug)
         except Exception: continue
         if not p2 or p2['id'] in recent: continue
         if MODE == 'tot' and kof(p2['name']) != k1: continue  # same kind, fair vote
-        if MODE == 'budget' and not (0 < p2['price'] <= max(cap_price, 1500)): continue
+        if MODE == 'budget' and not (0 < p2['price'] <= 1999): continue
         for i, u in enumerate([x for x in p2['images'][:8] if str(x).startswith('https://')]):
             try:
                 im = Image.open(io.BytesIO(get(u, True))).convert('RGB')
@@ -191,8 +192,7 @@ if TOT:
                     MORE.append((p2, fn, role)); break
                 MORE.append((p2, fn, None)); break
             except Exception as e: log('photo skip', str(e)[:80])
-    if MODE == 'budget' and not (0 < (P.get('price') or 0) <= 1500): MORE = []  # first pick must be budget too
-    if len(MORE) < MULTI - 1: log(MODE, ': not enough products, normal colour reel instead'); TOT = False; MODE = ''
+    if len(MORE) < NEED: log(MODE, ': not enough products, normal colour reel instead'); TOT = False; MODE = ''
     else: P2 = MORE[0]; log('Multi', MODE, ':', P['name'], '|', ' | '.join(m[0]['name'] for m in MORE))
 name = P['name']; low = name.lower(); N = len(picks)
 kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
@@ -207,7 +207,8 @@ if TOT:
         LBL = ['Haldi', 'Mehendi', 'Sangeet']
     else:
         LBL = [f'Look {i + 1}' for i in range(MULTI)]
-        shots = [(LBL[0], shots[0][1], shots[0][2])] + [(LBL[i + 1], '#ffffff', m[1]) for i, m in enumerate(MORE)]
+        if MODE == 'budget': shots = [(LBL[i], '#ffffff', m[1]) for i, m in enumerate(MORE)]
+        else: shots = [(LBL[0], shots[0][1], shots[0][2])] + [(LBL[i + 1], '#ffffff', m[1]) for i, m in enumerate(MORE)]
 if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
@@ -443,7 +444,7 @@ cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 if TOT:
     _t = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', n.split('|')[0], flags=re.U)).strip()
-    items = ([(m[0], _t(m[0]['name'])) for m in MORE] + [(P, title)]) if MODE == 'func' else ([(P, title)] + [(m[0], _t(m[0]['name'])) for m in MORE])
+    items = ([(m[0], _t(m[0]['name'])) for m in MORE] + ([(P, title)] if MODE == 'func' else [])) if MODE in ('func', 'budget') else ([(P, title)] + [(m[0], _t(m[0]['name'])) for m in MORE])
     head = {'tot': 'This or That? 1 ya 2 👇', 'func': 'Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi 💛💚💗', 'budget': 'Budget-friendly wedding season picks ✨ 1, 2 ya 3?'}[MODE]
     lines = []
     for i, (pp, tt) in enumerate(items): lines += [f'{i + 1}. {(LBL[i] + ": ") if MODE == "func" else ""}{tt}', f'   🛍️ {pp["url"]}']
