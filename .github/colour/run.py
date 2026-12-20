@@ -277,6 +277,8 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     # voice over on 2 reels a week (Wed + Sun India), music only on the other days, like the references (desmon, 13 Dec 2026)
     WDAY = time.gmtime(time.time() + 19800).tm_wday
     VOICE = (os.environ.get('VOICE') or ('yes' if WDAY in (2, 6) else 'no')).lower() == 'yes'
+    LOOP = (os.environ.get('FORMAT') or 'loop').lower() == 'loop'  # 20 Dec: avg watch 2.2 s on the 16 s version -> short loop by default
+    if LOOP: VOICE = False
     log('Look', LOOK, '| cuts', CUT, '| voice', VOICE)
     ph = []
     for k, (nm, hx, src) in enumerate(shots):
@@ -285,12 +287,12 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
         ph.append(im)
     T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
-                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT)
+                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP)
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
     AF = (f'[1:a]adelay=100|100,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]' if VOICE else
-          f'[2:a]volume=0.9,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5,alimiter=limit=0.95[a]')
+          f'[2:a]volume=0.9,afade=t=in:d={0.02 if LOOP else 0.2},afade=t=out:st={T - (0.25 if LOOP else 1.5):.2f}:d={0.25 if LOOP else 1.5},alimiter=limit=0.95[a]')
     sh('ffmpeg', '-y', '-v', 'error', '-i', os.path.join(W, 'edit.mp4'), '-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus), '-filter_complex', AF,
        '-map', '0:v', '-map', '[a]', '-t', f'{T:.2f}', '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-pix_fmt', 'yuv420p',
        '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))
