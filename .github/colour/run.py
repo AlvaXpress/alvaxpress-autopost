@@ -22,7 +22,9 @@ WA = '+91 89715 92040'; SHOP = 'https://alvax.in'
 DAY = int((time.time() + 19800) // 86400)
 _WD = time.gmtime(time.time() + 19800).tm_wday
 # Tuesday = "This or That" (desmon 20 Dec: a different format each day): two different products, comment 1 or 2
-TOT = (os.environ.get('OPENER') or ('tot' if _WD == 1 and (os.environ.get('FORMAT') or 'loop') == 'loop' else '')) == 'tot'
+# Thursday = one look per function (Haldi / Mehendi / Sangeet), Saturday = 3 budget-friendly picks (no price shown)
+MODE = os.environ.get('OPENER') or ({1: 'tot', 3: 'func', 5: 'budget'}.get(_WD, '') if (os.environ.get('FORMAT') or 'loop') == 'loop' else '')
+MULTI = {'tot': 2, 'func': 3, 'budget': 3}.get(MODE, 0); TOT = MULTI > 0
 sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
 from rembg import remove, new_session
 RS = new_session('isnet-general-use')
@@ -63,7 +65,9 @@ def product(slug):
                 off = d.get('offers') or {}; off = off[0] if isinstance(off, list) and off else off
                 if 'OutOfStock' in str(off.get('availability', '')): return None
                 imgs = d.get('image') or []; imgs = [imgs] if isinstance(imgs, str) else imgs
-                p = {'id': slug, 'sku': d.get('sku') or '', 'name': html.unescape(d.get('name') or slug), 'images': imgs, 'desc': html.unescape(d.get('description') or ''), 'url': f'alvax.in/product/{slug}'}
+                try: _pr = float(off.get('price') or 0)
+                except Exception: _pr = 0
+                p = {'price': _pr, 'id': slug, 'sku': d.get('sku') or '', 'name': html.unescape(d.get('name') or slug), 'images': imgs, 'desc': html.unescape(d.get('description') or ''), 'url': f'alvax.in/product/{slug}'}
     if not p: return None
     u = t.replace('\\"', '"'); cols = {}
     for m in re.finditer(r'"productId":"([^"]+)","size":"[^"]*","color":"([^"]+)","colorHex":"(#[0-9a-fA-F]{6})"(.{0,400}?)"markedUnavailable":(true|false)', u):
@@ -151,32 +155,39 @@ for slug in slugs[:400]:
     if len(got) >= 2:
         order = list(p['colors']); got.sort(key=lambda g: order.index(g[0])); P, picks = p, got[:6]; break
 if not P: log('no product with 2+ matching colour photos - nothing posted'); sys.exit(0)
-P2 = None
+P2 = None; MORE = []
 if TOT:
     KINDS = ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top']
-    k1 = next((k for k in KINDS if k in P['name'].lower()), 'outfit')
-    for slug in slugs[slugs.index(P['id']) + 1:][:200]:
+    kof = lambda n: next((k for k in KINDS if k in n.lower()), 'outfit')
+    k1 = kof(P['name']); cap_price = (P.get('price') or 0) * 1.15 if MODE == 'budget' else 0
+    for slug in slugs[slugs.index(P['id']) + 1:][:250]:
+        if len(MORE) >= MULTI - 1: break
         try: p2 = product(slug)
         except Exception: continue
-        if not p2 or p2['id'] in recent or next((k for k in KINDS if k in p2['name'].lower()), 'outfit') != k1: continue  # same kind, fair vote
+        if not p2 or p2['id'] in recent: continue
+        if MODE == 'tot' and kof(p2['name']) != k1: continue  # same kind, fair vote
+        if MODE == 'budget' and not (0 < p2['price'] <= max(cap_price, 1500)): continue
+        if MODE == 'func' and any(kof(m[0]['name']) == kof(p2['name']) for m in MORE) and len(MORE) < 1: continue  # some variety
         for i, u in enumerate([x for x in p2['images'][:8] if str(x).startswith('https://')]):
             try:
                 im = Image.open(io.BytesIO(get(u, True))).convert('RGB')
                 if min(im.size) < 700: continue
-                fn = os.path.join(W, f'tot{i}.jpg'); im.save(fn, quality=97); fs = faceblur.faces(cv2.imread(fn))
+                fn = os.path.join(W, f'more{len(MORE)}_{i}.jpg'); im.save(fn, quality=97); fs = faceblur.faces(cv2.imread(fn))
                 if len(fs) != 1 or fs[0][3] > 0.2 * im.height or fs[0][1] > 0.35 * im.height or not full_body(im, fs[0]): continue
-                P2 = (p2, fn); break
+                MORE.append((p2, fn)); break
             except Exception as e: log('photo skip', str(e)[:80])
-        if P2: break
-    if not P2: log('This-or-That: no second product found, normal colour reel instead'); TOT = False
-    else: log('This or That:', P['name'], 'VS', P2[0]['name'])
+    if MODE == 'budget' and not (0 < (P.get('price') or 0) <= 1500): MORE = []  # first pick must be budget too
+    if len(MORE) < MULTI - 1: log(MODE, ': not enough products, normal colour reel instead'); TOT = False; MODE = ''
+    else: P2 = MORE[0]; log('Multi', MODE, ':', P['name'], '|', ' | '.join(m[0]['name'] for m in MORE))
 name = P['name']; low = name.lower(); N = len(picks)
 kind = next((k for k in ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top'] if k in low), 'outfit')
 log('Product:', name, '| colours:', [g[0] for g in picks])
 
 # 2) the shop's own photos exactly as they are (desmon 16 Dec 2026: never change the face)
 shots = [(nm, hx, c[0]) for (nm, hx, c, d) in picks]
-if TOT: shots = [('Look 1', shots[0][1], shots[0][2]), ('Look 2', '#ffffff', P2[1])]
+if TOT:
+    LBL = {'func': ['Haldi', 'Mehendi', 'Sangeet']}.get(MODE, [f'Look {i + 1}' for i in range(MULTI)])
+    shots = [(LBL[0], shots[0][1], shots[0][2])] + [(LBL[i + 1], '#ffffff', m[1]) for i, m in enumerate(MORE)]
 if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
@@ -318,7 +329,9 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     LOOP_HOOKS = [('KAUNSA COLOUR AAPKA?', 'Comment 1 se {N}'), ('SHAADI KE LIYE KAUNSA?', 'Bestie ko bhejo, woh choose kare'),
                   ('SIRF 1 CHUNNA HAI!', 'Comment 1 se {N}'), ('WEDDING SEASON LOOK?', 'Us friend ko send karo jise chahiye'),
                   ('MUMMY KAUNSA LENGI?', 'Mummy ko bhejo, poochho')]
-    if TOT: OPENER = 'tot'; LOOP_HOOKS = [('THIS OR THAT?', 'Comment 1 ya 2'), ('1 YA 2? SIRF EK!', 'Comment karo'), ('SHAADI KE LIYE: 1 YA 2?', 'Bestie ko bhejo, vote karo')]
+    if MODE == 'func': OPENER = 'tot'; LOOP_HOOKS = [('HALDI, MEHENDI, SANGEET?', 'Kaunsa kis function ke liye? Comment'), ('1 SHAADI, 3 FUNCTIONS', 'Bestie ko bhejo, plan karo')]
+    elif MODE == 'budget': OPENER = 'tot'; LOOP_HOOKS = [('BUDGET MEIN SHAADI LOOK!', 'Comment 1, 2 ya 3'), ('3 LOOKS, BUDGET FRIENDLY', 'Kaunsa lena hai? Comment')]
+    elif TOT: OPENER = 'tot'; LOOP_HOOKS = [('THIS OR THAT?', 'Comment 1 ya 2'), ('1 YA 2? SIRF EK!', 'Comment karo'), ('SHAADI KE LIYE: 1 YA 2?', 'Bestie ko bhejo, vote karo')]
     if OPENER == 'guess': LOOP_HOOKS = [('GUESS THE COLOUR?', 'Comment karo, phir dekho'), ('KAUNSA COLOUR HAI?', 'Pehle guess karo')]
     log('Look', LOOK, '| cuts', CUT, '| voice', VOICE)
     ph = []
@@ -409,10 +422,13 @@ cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()
                  f'👇 Comment your colour number (1 to {N})', '💌 Send this to the friend who would pick a different one', f'🛍️ Shop: {P["url"]}', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '📸 Follow @alvax.in for a new look every day', '',
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 if TOT:
-    t2 = re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', P2[0]['name'].split('|')[0], flags=re.U)).strip()
-    cap = '\n'.join(['This or That? 1 ya 2 👇', '', f'1. {title}', f'   🛍️ {P["url"]}', f'2. {t2}', f'   🛍️ {P2[0]["url"]}', '',
-                     '👇 Comment 1 or 2', '💌 Send this to your bestie and see if she agrees', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '📸 Follow @alvax.in for a new look every day', '',
-                     ' '.join(TAGS.split()[:3] + ['#thisorthat', '#alvax']), '', credits.get(mus, '')]).strip()
+    _t = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', n.split('|')[0], flags=re.U)).strip()
+    items = [(P, title)] + [(m[0], _t(m[0]['name'])) for m in MORE]
+    head = {'tot': 'This or That? 1 ya 2 👇', 'func': 'Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi 💛💚💗', 'budget': 'Budget-friendly wedding season picks ✨ 1, 2 ya 3?'}[MODE]
+    lines = []
+    for i, (pp, tt) in enumerate(items): lines += [f'{i + 1}. {(LBL[i] + ": ") if MODE == "func" else ""}{tt}', f'   🛍️ {pp["url"]}']
+    cap = '\n'.join([head, '', *lines, '', f'👇 Comment {" or ".join(str(i + 1) for i in range(len(items)))}', '💌 Send this to your bestie and see if she agrees', f'📲 WhatsApp: {WA}', '🚚 Delivery all over India', '📸 Follow @alvax.in for a new look every day', '',
+                     ' '.join(TAGS.split()[:3] + [{'tot': '#thisorthat', 'func': '#haldioutfit', 'budget': '#budgetshopping'}[MODE], '#alvax']), '', credits.get(mus, '')]).strip()
 open(os.path.join(OUT, 'caption.txt'), 'w').write(cap)
 # cover (reels-growth thread, 13 Dec 2026): curved gold line + bold headline above her head, grid-safe
 try:
@@ -429,7 +445,7 @@ if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.
 # 7) post through the store (same path as the other reels)
 cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
 mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
-a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id'], 'fc': ('1 ya 2? Comment karo 👇' if TOT else f'Kaunsa colour aapka hai? 1 se {N} tak number comment karo 👇')})
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id'], 'fc': ({'tot': '1 ya 2? Comment karo 👇', 'func': 'Aap kis function mein kya pehnoge? Comment karo 👇', 'budget': '1, 2 ya 3? Kaunsa lena hai? Comment karo 👇'}.get(MODE) if TOT else f'Kaunsa colour aapka hai? 1 se {N} tak number comment karo 👇')})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
 adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')

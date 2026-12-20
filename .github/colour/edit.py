@@ -138,13 +138,15 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
                     row = fr0.crop((0, max(0, yy - 2), SW, max(1, yy - 1))).resize((SW, 1)); row = Image.blend(Image.new('RGB', (SW, 1), 0), row, sh_)
                     fr.paste(row, (0, y_))
         elif loop and t < A and opener == 'tot':  # this or that: both looks side by side, big 1 and 2, VS badge pops in
-            fr = Image.new('RGB', (SW, SH), (255, 255, 255)); hw = SW // 2 - 4
-            for j in range(2): fr.paste(cover(photos[j], hw, SH, 0.2), (j * (hw + 8), 0))
+            M_ = len(photos); fr = Image.new('RGB', (SW, SH), (255, 255, 255)); hw = (SW - 8 * (M_ - 1)) // M_
+            for j in range(M_): fr.paste(cover(photos[j], hw, SH, 0.2), (j * (hw + 8), 0))
             d = ImageDraw.Draw(fr); sc = back(min(1, t / 0.35))
-            for j in range(2):
-                if t > 0.15 * j: d.text((j * (hw + 8) + hw // 2, 980), str(j + 1), font=fNum, fill='white', stroke_width=6, stroke_fill=(0, 0, 0), anchor='mm')
+            for j in range(M_):
+                if t > 0.15 * j:
+                    d.text((j * (hw + 8) + hw // 2, 980), str(j + 1), font=fNum if M_ == 2 else ImageFont.truetype(FB, 110), fill='white', stroke_width=6, stroke_fill=(0, 0, 0), anchor='mm')
+                    if names[j] not in (f'Look {j + 1}',): d.text((j * (hw + 8) + hw // 2, 1110), names[j].upper(), font=fChip2, fill='white', stroke_width=4, stroke_fill=(0, 0, 0), anchor='mm')
             r_ = int(80 * sc)
-            if r_ > 4:
+            if M_ == 2 and r_ > 4:
                 d.ellipse((SW // 2 - r_, 760 - r_, SW // 2 + r_, 760 + r_), fill=(220, 20, 60), outline='white', width=6)
                 if sc > 0.7: d.text((SW // 2, 760), 'VS', font=fChip, fill='white', anchor='mm')
         elif loop and t < A and opener == 'guess':  # guess the colour: heavy blur that clears up
