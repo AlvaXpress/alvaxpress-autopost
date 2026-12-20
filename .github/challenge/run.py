@@ -128,6 +128,14 @@ def full_body(img, face):
     return True
 def hex_lab(h):
     rgb = np.uint8([[[int(h[1:3], 16), int(h[3:5], 16), int(h[5:7], 16)]]]); return cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)[0, 0].astype(np.float32)
+def hue_ok(a, b):  # 20 Dec: a mint photo was labelled "Beige" (dE 20). Coloured garments must also agree on hue.
+    import math as _m
+    ca, cb = (float(a[1]) - 128, float(a[2]) - 128), (float(b[1]) - 128, float(b[2]) - 128)
+    ka, kb = _m.hypot(*ca), _m.hypot(*cb)
+    if ka < 9 or kb < 9: return abs(ka - kb) < 12  # greys/whites/blacks: both must be near neutral
+    d = abs(_m.degrees(_m.atan2(ca[1], ca[0]) - _m.atan2(cb[1], cb[0]))) % 360
+    return min(d, 360 - d) <= 30
+
 def dE(a, b):
     a = np.array([a[0] * 100 / 255, a[1] - 128, a[2] - 128]); b = np.array([b[0] * 100 / 255, b[1] - 128, b[2] - 128])
     return float(np.sqrt(0.5 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2))
@@ -160,7 +168,7 @@ def match(cols, photos):
     for pi, ph in enumerate(photos):
         if ph[2] is None: continue
         ds = sorted((dE(ph[2], hex_lab(hx)), nm) for nm, hx in cols.items())
-        if ds[0][0] <= MATCH_MAX and (len(ds) == 1 or ds[1][0] - ds[0][0] >= 8): pairs.append((ds[0][0], pi, ds[0][1]))
+        if ds[0][0] <= MATCH_MAX and (len(ds) == 1 or ds[1][0] - ds[0][0] >= 8) and hue_ok(ph[2], hex_lab(cols[ds[0][1]])): pairs.append((ds[0][0], pi, ds[0][1]))
     uc, un, got = set(), set(), {}
     for d, pi, nm in sorted(pairs):
         if pi in uc or nm in un: continue
