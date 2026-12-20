@@ -293,7 +293,8 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
                     Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP,
-                    hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)))
+                    hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)),
+                    opener=os.environ.get('OPENER') or ['flip', 'unroll'][DAY % 2])
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     VOC = [m for m in (json.load(open(os.path.join(ROOT, 'music/vocals.json'))) if os.path.exists(os.path.join(ROOT, 'music/vocals.json')) else []) if os.path.exists(os.path.join(ROOT, 'music', m))]
