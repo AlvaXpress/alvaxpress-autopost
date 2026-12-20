@@ -3,13 +3,17 @@
 import json, os, re, sys, urllib.request, urllib.parse
 ROOT = os.getcwd(); MUS = os.path.join(ROOT, 'music'); CRED = os.path.join(MUS, 'credits.json')
 def get(u, binary=False):
-    r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=60).read()
+    r = urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': 'Mozilla/5.0'}), timeout=150).read()
     return r if binary else r.decode('utf-8', 'replace')
 credits = json.load(open(CRED)); got = []
-for tags in ['female_vocals,pop', 'female_vocals,dance', 'female_vocals,upbeat', 'female_vocals,funk', 'female_vocals,electronic', 'vocals,pop']:
-    q = urllib.parse.urlencode({'tags': tags, 'lic': 'by', 'sort': 'rank', 'ord': 'desc', 'limit': 15, 'f': 'json'})
-    try: items = json.loads(get('https://ccmixter.org/api/query?' + q))
-    except Exception as e: print('query failed', tags, e); continue
+import time
+# ccMixter's ranked queries time out (504 on 20 Dec): light queries (one tag, small limit), several tries each
+for tags, sort in [('female_vocals', 'date'), ('female_vocals', 'rank'), ('vocals', 'date'), ('pop', 'date'), ('female_vocals', 'score')]:
+    q = urllib.parse.urlencode({'tags': tags, 'lic': 'by', 'sort': sort, 'limit': 12, 'f': 'json'}); items = None
+    for k in range(4):
+        try: items = json.loads(get('https://ccmixter.org/api/query?' + q)); break
+        except Exception as e: print('query failed', tags, sort, e); time.sleep(10 * (k + 1))
+    if not items: continue
     for it in items:
         lic = str(it.get('license_url') or it.get('license_name') or '')
         if '/by/' not in lic and lic.lower().strip() not in ('attribution',): print('skip licence', lic); continue
