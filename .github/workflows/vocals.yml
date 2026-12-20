@@ -3,7 +3,7 @@ name: Fetch vocal songs
 on:
   workflow_dispatch:
     inputs:
-      branch: { description: "branch to commit to", default: "colour-loop" }
+      branch: { description: "branch to commit to", default: "main" }
 permissions: { contents: write }
 jobs:
   fetch:
@@ -12,8 +12,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ github.event.inputs.branch }}" }
-      - run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- .github/vocals/fetch.py && python3 .github/vocals/fetch.py
+      - run: git fetch -q --depth 1 origin main && git checkout FETCH_HEAD -- .github/vocals && python3 .github/vocals/fetch_ia.py
       - run: |
           git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
-          git reset -q .github/vocals/fetch.py; git checkout -q -- .github/vocals 2>/dev/null || rm -rf .github/vocals
-          git add music && git commit -qm "Vocal songs (CC BY, ccMixter)" && git push -q origin HEAD:${{ github.event.inputs.branch }}
+          git reset -q .github/vocals; rm -rf .github/vocals; git checkout -q -- .github/vocals 2>/dev/null || true
+          git add music && git commit -qm "Vocal songs (CC BY)" && git push -q origin HEAD:${{ github.event.inputs.branch }}
