@@ -101,7 +101,7 @@ def light_leak(im, a, phase):
     g = _LEAK['g'].transform((SW, SH), Image.AFFINE, (1, 0, int((phase - 0.5) * SW * 0.9), 0, 1, 0))
     return Image.blend(im, ImageChops.screen(im, g), min(1, a))
 
-def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0, look='grid', cut='zoom', words=('NEW', 'COLOURS', 'JUST', 'DROPPED'), loop=False, hook=None):
+def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, colour_seconds=1.15, min_total=0, look='grid', cut='zoom', words=('NEW', 'COLOURS', 'JUST', 'DROPPED'), loop=False, hook=None, sub=None):
     FB, FM, FS, FSR = fonts  # Poppins SemiBold, Poppins Medium, DM Serif italic, DM Serif regular
     N = len(photos)
     full = [cover(p, int(SW * 1.12), int(SH * 1.12)) for p in photos]  # 12% spare for the push-in
@@ -211,7 +211,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
             u = t - A - B - C - D; fr = end_img.copy()
             if u < 0.35: fr = Image.blend(push(full[-1], per, per), fr, u / 0.35)
         if loop:
-            d = ImageDraw.Draw(fr); h1 = hook or 'KAUNSA COLOUR AAPKA?'; h2 = f'Comment 1 se {N} 👇'.replace(' 👇', '')
+            d = ImageDraw.Draw(fr); h1 = hook or 'KAUNSA COLOUR AAPKA?'; h2 = sub or f'Comment 1 se {N}'
             w1 = d.textlength(h1, font=fH); bw = int(w1) + 80
             d.rounded_rectangle(((SW - bw) // 2, 120, (SW + bw) // 2, 250), radius=40, fill=(255, 214, 0))
             d.text((SW // 2, 186), h1, font=fH, fill=(15, 15, 15), anchor='mm')

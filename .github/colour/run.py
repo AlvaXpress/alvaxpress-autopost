@@ -279,6 +279,11 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     VOICE = (os.environ.get('VOICE') or ('yes' if WDAY in (2, 6) else 'no')).lower() == 'yes'
     LOOP = (os.environ.get('FORMAT') or 'loop').lower() == 'loop'  # 20 Dec: avg watch 2.2 s on the 16 s version -> short loop by default
     if LOOP: VOICE = False
+    # Mosseri: sends per reach is the top signal for reaching non-followers -> every other day the line asks for a send.
+    # Dec-Feb is wedding season in India, so half the hooks are shaadi hooks.
+    LOOP_HOOKS = [('KAUNSA COLOUR AAPKA?', 'Comment 1 se {N}'), ('SHAADI KE LIYE KAUNSA?', 'Bestie ko bhejo, woh choose kare'),
+                  ('SIRF 1 CHUNNA HAI!', 'Comment 1 se {N}'), ('WEDDING SEASON LOOK?', 'Us friend ko send karo jise chahiye'),
+                  ('MUMMY KAUNSA LENGI?', 'Mummy ko bhejo, poochho')]
     log('Look', LOOK, '| cuts', CUT, '| voice', VOICE)
     ph = []
     for k, (nm, hx, src) in enumerate(shots):
@@ -287,7 +292,8 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
         ph.append(im)
     T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
                     Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
-                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP)
+                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP,
+                    hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)))
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
