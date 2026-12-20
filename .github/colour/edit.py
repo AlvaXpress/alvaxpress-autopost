@@ -115,7 +115,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     D = max(D, min_total - (A + B + C + E)); per = D / N
     if loop:  # 20 Dec 2026: viewers left after 2-3 s of intro cards. Short loop: colour 1 on frame 1, hook on screen the whole time,
         # no intro, no end card, the last colour cuts straight back into the first so the reel replays (~6-8 s)
-        A = B = C = E = 0; per = max(1.2, min(1.8, 7.5 / N)); D = per * N
+        A = B = C = E = 0; per = max(1.2, min(3.0, 6.6 / N)); D = per * N
         A = 0.9  # surprise opener: every colour flashes past in under a second (colour flip on the beat), then each one properly
         fH = ImageFont.truetype(FB, 74); fH2 = ImageFont.truetype(FB, 50)
     T = A + B + C + D + E; nf = int(T * FPS)
@@ -220,10 +220,10 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
         if loop:
             d = ImageDraw.Draw(fr); h1 = hook or 'KAUNSA COLOUR AAPKA?'; h2 = sub or f'Comment 1 se {N}'
             w1 = d.textlength(h1, font=fH); bw = int(w1) + 80
-            d.rounded_rectangle(((SW - bw) // 2, 120, (SW + bw) // 2, 250), radius=40, fill=(255, 214, 0))
-            d.text((SW // 2, 186), h1, font=fH, fill=(15, 15, 15), anchor='mm')
-            d.text((SW // 2, 310), h2, font=fH2, fill='white', stroke_width=5, stroke_fill=(0, 0, 0), anchor='mm')
-            d.text((SW // 2, 1600), 'alvax.in', font=fH2, fill='white', stroke_width=5, stroke_fill=(0, 0, 0), anchor='mm')
+            # low on the frame (over the skirt/pallu), so the face and the top of the outfit stay clear; chip sits below at ~1500
+            d.rounded_rectangle(((SW - bw) // 2, 1250, (SW + bw) // 2, 1370), radius=40, fill=(255, 214, 0))
+            d.text((SW // 2, 1311), h1, font=fH, fill=(15, 15, 15), anchor='mm')
+            d.text((SW // 2, 1418), h2, font=fH2, fill='white', stroke_width=5, stroke_fill=(0, 0, 0), anchor='mm')
         elif A <= t < A + B + C + D:
             fr.paste(logo, logo_xy, logo)
         fr.paste(wa, (0, 1660), wa)
