@@ -12,10 +12,11 @@ def get(u, binary=False):
 credits = json.load(open(CRED)); got = []
 VOCPATTERN = re.compile(r'vocal|singer|sung|lyrics|female voice|feat\.', re.I)
 for subj in ['female vocals', 'vocal pop', 'indie pop', 'pop', 'dance pop', 'electropop']:
-    q = f'mediatype:audio AND subject:("{subj}") AND licenseurl:*creativecommons.org/licenses/by/*'
-    u = 'https://archive.org/advancedsearch.php?' + urllib.parse.urlencode({'q': q, 'fl[]': ['identifier', 'title', 'creator', 'licenseurl', 'subject'], 'rows': 25, 'sort[]': 'downloads desc', 'output': 'json'}, doseq=True)
-    try: docs = json.loads(get(u))['response']['docs']
-    except Exception as e: print('search failed', subj, e); continue
+    q = f'mediatype:audio AND subject:("{subj}") AND licenseurl:[* TO *]'  # licence filtered below (/by/ only)
+    u = 'https://archive.org/advancedsearch.php?' + urllib.parse.urlencode({'q': q, 'fl[]': ['identifier', 'title', 'creator', 'licenseurl', 'subject'], 'rows': 120, 'sort[]': 'downloads desc', 'output': 'json'}, doseq=True)
+    try: raw = get(u); docs = json.loads(raw)['response']['docs']
+    except Exception as e: print('search failed', subj, e, raw[:300] if 'raw' in dir() else ''); continue
+    print(subj, len(docs), 'results')
     for dd in docs:
         lic = str(dd.get('licenseurl', ''))
         if not re.search(r'/licenses/by/\d', lic): continue
