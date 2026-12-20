@@ -112,6 +112,17 @@ def dE(a, b):  # OpenCV 8-bit Lab -> CIE scale, then a plain distance with light
     a = np.array([a[0] * 100 / 255, a[1] - 128, a[2] - 128]); b = np.array([b[0] * 100 / 255, b[1] - 128, b[2] - 128])
     return float(np.sqrt(0.5 * (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2))
 
+def face_visible(im, face):  # enough skin inside the face box (a phone held over the face fails this)
+    x, y, w, h = [int(v) for v in face]; a = np.array(im.convert('RGB').crop((x, y, x + w, y + h)).resize((48, 48)))
+    ycc = cv2.cvtColor(a, cv2.COLOR_RGB2YCrCb); sk = (ycc[..., 1] > 135) & (ycc[..., 1] < 175) & (ycc[..., 2] > 85) & (ycc[..., 2] < 130)
+    return sk.mean() > 0.35
+def func_role(g):
+    import math as _m
+    A, B = float(g[1]) - 128, float(g[2]) - 128; k = _m.hypot(A, B); hdeg = _m.degrees(_m.atan2(B, A)) % 360
+    if k < 18: return None
+    if 70 <= hdeg <= 105: return 'Haldi'
+    if 110 <= hdeg <= 200 and A < -8: return 'Mehendi'
+    return None
 def hue_ok(a, b):  # 20 Dec: a mint photo was labelled "Beige" (dE 20). Coloured garments must also agree on hue.
     import math as _m
     ca, cb = (float(a[1]) - 128, float(a[2]) - 128), (float(b[1]) - 128, float(b[2]) - 128)
@@ -160,21 +171,25 @@ if TOT:
     KINDS = ['anarkali', 'gown', 'lehenga', 'saree', 'kurta set', 'kurti set', 'kurta', 'kurti', 'suit', 'co-ord', 'dress', 'top']
     kof = lambda n: next((k for k in KINDS if k in n.lower()), 'outfit')
     k1 = kof(P['name']); cap_price = (P.get('price') or 0) * 1.15 if MODE == 'budget' else 0
-    for slug in slugs[slugs.index(P['id']) + 1:][:250]:
+    for slug in slugs[slugs.index(P['id']) + 1:][:(400 if MODE == 'func' else 250)]:
         if len(MORE) >= MULTI - 1: break
         try: p2 = product(slug)
         except Exception: continue
         if not p2 or p2['id'] in recent: continue
         if MODE == 'tot' and kof(p2['name']) != k1: continue  # same kind, fair vote
         if MODE == 'budget' and not (0 < p2['price'] <= max(cap_price, 1500)): continue
-        if MODE == 'func' and any(kof(m[0]['name']) == kof(p2['name']) for m in MORE) and len(MORE) < 1: continue  # some variety
         for i, u in enumerate([x for x in p2['images'][:8] if str(x).startswith('https://')]):
             try:
                 im = Image.open(io.BytesIO(get(u, True))).convert('RGB')
                 if min(im.size) < 700: continue
                 fn = os.path.join(W, f'more{len(MORE)}_{i}.jpg'); im.save(fn, quality=97); fs = faceblur.faces(cv2.imread(fn))
                 if len(fs) != 1 or fs[0][3] > 0.2 * im.height or fs[0][1] > 0.35 * im.height or not full_body(im, fs[0]): continue
-                MORE.append((p2, fn)); break
+                if not face_visible(im, fs[0]): continue  # mirror selfie with the phone over the face
+                if MODE == 'func':  # Haldi = yellow, Mehendi = green (the colours people actually wear); Sangeet = the first product
+                    g_ = garment_lab(im, fs[0]); role = func_role(g_) if g_ is not None else None
+                    if role is None or any(m[2] == role for m in MORE): continue
+                    MORE.append((p2, fn, role)); break
+                MORE.append((p2, fn, None)); break
             except Exception as e: log('photo skip', str(e)[:80])
     if MODE == 'budget' and not (0 < (P.get('price') or 0) <= 1500): MORE = []  # first pick must be budget too
     if len(MORE) < MULTI - 1: log(MODE, ': not enough products, normal colour reel instead'); TOT = False; MODE = ''
@@ -186,8 +201,13 @@ log('Product:', name, '| colours:', [g[0] for g in picks])
 # 2) the shop's own photos exactly as they are (desmon 16 Dec 2026: never change the face)
 shots = [(nm, hx, c[0]) for (nm, hx, c, d) in picks]
 if TOT:
-    LBL = {'func': ['Haldi', 'Mehendi', 'Sangeet']}.get(MODE, [f'Look {i + 1}' for i in range(MULTI)])
-    shots = [(LBL[0], shots[0][1], shots[0][2])] + [(LBL[i + 1], '#ffffff', m[1]) for i, m in enumerate(MORE)]
+    if MODE == 'func':  # order Haldi, Mehendi, Sangeet (the first product is the Sangeet look)
+        MORE.sort(key=lambda m: ['Haldi', 'Mehendi'].index(m[2]))
+        shots = [('Haldi', '#f2c200', MORE[0][1]), ('Mehendi', '#2e7d32', MORE[1][1]), ('Sangeet', shots[0][1], shots[0][2])]
+        LBL = ['Haldi', 'Mehendi', 'Sangeet']
+    else:
+        LBL = [f'Look {i + 1}' for i in range(MULTI)]
+        shots = [(LBL[0], shots[0][1], shots[0][2])] + [(LBL[i + 1], '#ffffff', m[1]) for i, m in enumerate(MORE)]
 if len(shots) < 2: log('fewer than 2 colours left - nothing posted'); sys.exit(0)
 N = len(shots)
 
@@ -423,7 +443,7 @@ cap = '\n'.join([f'{title} in {N} colours', hook, '', *[f'{k + 1}. {s[0].title()
                  ' '.join(TAGS.split() + ['#colouroptions', '#alvax']), '', credits.get(mus, '')]).strip()
 if TOT:
     _t = lambda n: re.sub(r'\s+', ' ', re.sub(r'[^\w\s&\'-]', ' ', n.split('|')[0], flags=re.U)).strip()
-    items = [(P, title)] + [(m[0], _t(m[0]['name'])) for m in MORE]
+    items = ([(m[0], _t(m[0]['name'])) for m in MORE] + [(P, title)]) if MODE == 'func' else ([(P, title)] + [(m[0], _t(m[0]['name'])) for m in MORE])
     head = {'tot': 'This or That? 1 ya 2 👇', 'func': 'Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi 💛💚💗', 'budget': 'Budget-friendly wedding season picks ✨ 1, 2 ya 3?'}[MODE]
     lines = []
     for i, (pp, tt) in enumerate(items): lines += [f'{i + 1}. {(LBL[i] + ": ") if MODE == "func" else ""}{tt}', f'   🛍️ {pp["url"]}']
