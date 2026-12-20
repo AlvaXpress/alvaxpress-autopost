@@ -116,6 +116,7 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     if loop:  # 20 Dec 2026: viewers left after 2-3 s of intro cards. Short loop: colour 1 on frame 1, hook on screen the whole time,
         # no intro, no end card, the last colour cuts straight back into the first so the reel replays (~6-8 s)
         A = B = C = E = 0; per = max(1.2, min(1.8, 7.5 / N)); D = per * N
+        A = 0.9  # surprise opener: every colour flashes past in under a second (colour flip on the beat), then each one properly
         fH = ImageFont.truetype(FB, 74); fH2 = ImageFont.truetype(FB, 50)
     T = A + B + C + D + E; nf = int(T * FPS)
     p = subprocess.Popen(['ffmpeg', '-y', '-v', 'error', '-f', 'rawvideo', '-pix_fmt', 'rgb24', '-s', f'{SW}x{SH}', '-r', str(FPS), '-i', '-',
@@ -127,7 +128,13 @@ def render(out, photos, names, hexes, kind, fonts, end_img, logo, logo_xy, wa, c
     head = f'{kind.upper()} EDIT'; colour_line = f'{N} COLOURS'
     for f in range(nf):
         t = f / FPS
-        if t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
+        if loop and t < A:  # colour flip: a new colour every 0.15 s with a zoom punch and a white flash on each cut
+            k = int(t / 0.15); j = k % N; v = t - k * 0.15
+            z = 1.0 + 0.10 * (1 - v / 0.15); w_, h_ = round(SW * z), round(SH * z)
+            fr = push(full[j], 1, 1)
+            fr = fr.resize((w_, h_), Image.BILINEAR).crop(((w_ - SW) // 2, (h_ - SH) // 3, (w_ - SW) // 2 + SW, (h_ - SH) // 3 + SH))
+            if v < 0.04: fr = Image.blend(fr, Image.new('RGB', fr.size, (255, 255, 255)), 0.55 * (1 - v / 0.04))
+        elif t < A and look == 'bigword':  # A) reference 1: one big word over the model, zoom-blur out
             fr = push(full[0], t, A); d = ImageDraw.Draw(fr); w0 = kind.split()[0].upper()
             typed(d, (SW // 2, 860), w0, ImageFont.truetype(FSR, 230 if len(w0) < 7 else 180), 1 + int(t * 12), anchor='mm', stroke=3)
             if t > 1.1: typed(d, (SW // 2, 1020), f'IN {N} COLOURS', ImageFont.truetype(FB, 54), int((t - 1.1) * 30), anchor='mm', colourful=False, fill='white', stroke=3, spacing=6)

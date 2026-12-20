@@ -296,6 +296,8 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
                     hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)))
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    VOC = [m for m in (json.load(open(os.path.join(ROOT, 'music/vocals.json'))) if os.path.exists(os.path.join(ROOT, 'music/vocals.json')) else []) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    if LOOP and VOC: MUS = VOC  # desmon 20 Dec: sung songs (CC BY vocals) instead of instrumentals
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
     AF = (f'[1:a]adelay=100|100,volume=1.15,asplit[vo][sc];[2:a]volume=0.45,afade=t=in:d=0.2,afade=t=out:st={T - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=4:attack=30:release=400[m];[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]' if VOICE else
           f'[2:a]volume=0.9,afade=t=in:d={0.02 if LOOP else 0.2},afade=t=out:st={T - (0.25 if LOOP else 1.5):.2f}:d={0.25 if LOOP else 1.5},alimiter=limit=0.95[a]')
@@ -343,6 +345,8 @@ else:
     fc += f'[{cur}][{WAI}:v]overlay=0:1660:format=auto,cas=0.4,format=yuv420p[v];'
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    VOC = [m for m in (json.load(open(os.path.join(ROOT, 'music/vocals.json'))) if os.path.exists(os.path.join(ROOT, 'music/vocals.json')) else []) if os.path.exists(os.path.join(ROOT, 'music', m))]
+    if LOOP and VOC: MUS = VOC  # desmon 20 Dec: sung songs (CC BY vocals) instead of instrumentals
     mus = os.environ.get('MUSIC') or MUS[DAY % len(MUS)]
     ins += ['-i', os.path.join(W, 'voice.mp3'), '-stream_loop', '-1', '-i', os.path.join(ROOT, 'music', mus)]
     VI, MI = WAI + 1, WAI + 2
