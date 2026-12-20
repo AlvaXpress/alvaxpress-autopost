@@ -1,32 +1,68 @@
 {
  "ok": true,
- "at": 1797744226033,
+ "at": 1797762162674,
  "account": {
   "id": "17841438606065314",
   "followers_count": 29,
-  "follows_count": 41,
-  "media_count": 18,
+  "follows_count": 42,
+  "media_count": 21,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-18",
-    "v": 33
+    "d": "2026-12-19",
+    "v": 46
    },
    {
-    "d": "2026-12-19",
-    "v": 43
+    "d": "2026-12-20",
+    "v": 59
    }
   ]
  },
  "today": {
-  "views": 127,
-  "accounts_engaged": 3,
+  "views": 135,
+  "accounts_engaged": 4,
   "profile_links_taps": 0,
   "total_interactions": 4
  },
  "media": [
+  {
+   "id": "18121220888131666",
+   "at": "2026-12-20T07:46:46+0000",
+   "type": "FEED",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/p/DhKZllBkftM/",
+   "name": "Carousel: Satin Silk Embroidered Saree",
+   "cap": "Satin Silk Embroidered Saree: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\n\ud83d\udecd\ufe0f S",
+   "ins": {
+    "reach": 4,
+    "views": 8,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   }
+  },
+  {
+   "id": "18226266673347614",
+   "at": "2026-12-20T07:38:27+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 1,
+   "link": "https://www.instagram.com/reel/DhKYk2fP2SF/",
+   "name": "Colours: Faux Georgette Embroidered Saree",
+   "cap": "Faux Georgette Embroidered Saree in 3 colours\n3 colours. Only 1 favourite?\n\n1. Black\n2. Beige\n3. Wine Red\n\n\ud83d\udc47 Comment yo",
+   "ins": {
+    "reach": 39,
+    "views": 51,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2224,
+    "ig_reels_video_view_total_time": 88986
+   }
+  },
   {
    "id": "18040530425847088",
    "at": "2026-12-19T14:53:23+0000",
@@ -37,13 +73,13 @@
    "name": "Challenge Day 6: Biscuit Slub Floral Dress",
    "cap": "Clothing Business Challenge: Day 6/365 \ud83d\ude80\nChallenge on hai, aur aap is journey ka hissa ho! \ud83d\ude4f\n\nAaj ka product: Biscuit ",
    "ins": {
-    "reach": 17,
-    "views": 22,
+    "reach": 23,
+    "views": 28,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 3134,
-    "ig_reels_video_view_total_time": 53278
+    "ig_reels_avg_watch_time": 2605,
+    "ig_reels_video_view_total_time": 59917
    }
   },
   {
@@ -263,15 +299,15 @@
    "comments": 0,
    "link": "https://www.instagram.com/reel/Dg5kY5MgCtV/",
    "name": "",
-   "cap": "",
+   "cap": "New arrivals every day at AlvaX \u2728 Sarees, kurta sets and lehengas, delivered all over India \ud83c\uddee\ud83c\uddf3\n\n\ud83d\udcf8 Follow @alvax.in fo",
    "ins": {
     "reach": 307,
     "views": 428,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 3757,
-    "ig_reels_video_view_total_time": 1213829
+    "ig_reels_avg_watch_time": 3798,
+    "ig_reels_video_view_total_time": 1230834
    }
   },
   {
@@ -289,8 +325,8 @@
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2524,
-    "ig_reels_video_view_total_time": 292859
+    "ig_reels_avg_watch_time": 2531,
+    "ig_reels_video_view_total_time": 296233
    }
   },
   {
