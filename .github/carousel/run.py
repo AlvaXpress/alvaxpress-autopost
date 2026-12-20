@@ -11,6 +11,13 @@ DRY = (os.environ.get('DRY') or '').lower() in ('1', 'yes', 'true'); FORCE = (os
 SITE = 'https://alvaxpress.store'; PW = os.environ.get('ADMIN_PASSWORD') or ''; SHOP = 'https://alvax.in'
 UA = {'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36', 'Referer': 'https://alvax.in/'}
 DAY = int((time.time() + 19800) // 86400); W, H = 1080, 1350
+# desmon 20 Dec: every post must look different -> palette, headline and fonts rotate daily
+_PAL = [((250, 244, 236), (128, 0, 32)), ((255, 243, 247), (190, 30, 90)), ((240, 250, 245), (20, 110, 80)), ((255, 248, 235), (200, 90, 20)),
+        ((245, 242, 255), (90, 50, 170)), ((20, 20, 24), (230, 180, 60)), ((235, 245, 255), (20, 70, 150))]
+BG, ACC = _PAL[DAY % len(_PAL)]; TXT = (240, 240, 240) if sum(BG) < 200 else (40, 40, 40)
+HEADS = ['WHICH ONE IS YOURS?', 'PICK YOUR FAVOURITE', 'SHAADI LOOK: KAUNSA?', 'SIRF EK CHUNO!', 'YOUR VIBE: 1 TO {N}?', 'BESTIE KE LIYE KAUNSA?', 'WEDDING SEASON PICKS']
+HEAD = HEADS[DAY % len(HEADS)]
+TFONTS = ['LuckiestGuy-Regular.ttf', 'TitanOne-Regular.ttf', 'LilitaOne-Regular.ttf', 'Chewy-Regular.ttf']; TF = TFONTS[DAY % len(TFONTS)]
 def log(*a): print(*a, flush=True)
 if not DRY and not FORCE:  # GitHub timers fire late: wait for 11 am India, post only 11 am - 12:30 pm
     m = int((time.time() + 19800) % 86400 // 60)
@@ -67,7 +74,7 @@ log('Product:', name, '|', len(photos), 'photos')
 
 def fit(im):  # whole photo, nothing cut, on a soft blurred copy of itself (4:5 feed size)
     bg = im.resize((W, round(im.height * W / im.width))).crop((0, 0, W, H)).filter(ImageFilter.GaussianBlur(28))
-    bg = Image.blend(bg, Image.new('RGB', (W, H), (250, 244, 236)), 0.35)
+    bg = Image.blend(bg, Image.new('RGB', (W, H), BG), 0.35)
     s = min(W / im.width, H / im.height); fg = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS)
     bg.paste(fg, ((W - fg.width) // 2, (H - fg.height) // 2)); return bg
 def F(n, s): return ImageFont.truetype(os.path.join(FONTS, n), s)
@@ -75,18 +82,20 @@ def pill(d, xy, text, font, fill, bg):
     x, y = xy; tw = d.textlength(text, font=font); d.rounded_rectangle((x - tw / 2 - 28, y - 44, x + tw / 2 + 28, y + 44), radius=44, fill=bg); d.text((x, y), text, font=font, fill=fill, anchor='mm')
 N = len(photos); nums = ', '.join(str(i + 1) for i in range(N - 1)) + f' ya {N}'
 # slide 1: a grid of all the looks with numbers + the question
-c = Image.new('RGB', (W, H), (250, 244, 236)); cols = 2 if N <= 4 else 3; rows = math.ceil(N / cols); gw = (W - 60 - 20 * (cols - 1)) // cols; gh = (H - 330 - 20 * (rows - 1)) // rows
+c = Image.new('RGB', (W, H), BG); cols = 2 if N <= 4 else 3; rows = math.ceil(N / cols); gw = (W - 60 - 20 * (cols - 1)) // cols; gh = (H - 330 - 20 * (rows - 1)) // rows
 d = ImageDraw.Draw(c)
 for i, im in enumerate(photos):
     s = max(gw / im.width, gh / im.height); t = im.resize((round(im.width * s), round(im.height * s)), Image.LANCZOS); t = t.crop(((t.width - gw) // 2, 0, (t.width - gw) // 2 + gw, gh))  # keep the top (face) in view
-    x = 30 + (i % cols) * (gw + 20); y = 250 + (i // cols) * (gh + 20); c.paste(t, (x, y)); d.ellipse((x + 14, y + 14, x + 84, y + 84), fill=(128, 0, 32)); d.text((x + 49, y + 49), str(i + 1), font=F('LilitaOne-Regular.ttf', 46), fill='white', anchor='mm')
-d.text((W // 2, 92), 'WHICH ONE IS YOURS?', font=F('LuckiestGuy-Regular.ttf', 84), fill=(128, 0, 32), anchor='mm')
-d.text((W // 2, 180), f'Comment {nums} 👇'.replace(' 👇', ''), font=F('LilitaOne-Regular.ttf', 54), fill=(40, 40, 40), anchor='mm')
-pill(d, (W // 2, H - 52), 'Swipe for every look  →', F('LilitaOne-Regular.ttf', 40), 'white', (128, 0, 32))
+    x = 30 + (i % cols) * (gw + 20); y = 250 + (i // cols) * (gh + 20); c.paste(t, (x, y)); d.ellipse((x + 14, y + 14, x + 84, y + 84), fill=ACC); d.text((x + 49, y + 49), str(i + 1), font=F('LilitaOne-Regular.ttf', 46), fill='white', anchor='mm')
+_hf = F(TF, 84)
+while d.textlength(HEAD.replace('{N}', str(N)), font=_hf) > W - 60: _hf = F(TF, _hf.size - 4)
+d.text((W // 2, 92), HEAD.replace('{N}', str(N)), font=_hf, fill=ACC, anchor='mm')
+d.text((W // 2, 180), f'Comment {nums} 👇'.replace(' 👇', ''), font=F('LilitaOne-Regular.ttf', 54), fill=TXT, anchor='mm')
+pill(d, (W // 2, H - 52), 'Swipe for every look  →', F('LilitaOne-Regular.ttf', 40), 'white', ACC)
 slides = [c]
 for i, im in enumerate(photos):
-    s_ = fit(im); dd = ImageDraw.Draw(s_); pill(dd, (W // 2, H - 70), f'Look {i + 1} of {N}', F('LilitaOne-Regular.ttf', 44), 'white', (128, 0, 32)); slides.append(s_)
-e = Image.new('RGB', (W, H), (128, 0, 32)); d = ImageDraw.Draw(e)
+    s_ = fit(im); dd = ImageDraw.Draw(s_); pill(dd, (W // 2, H - 70), f'Look {i + 1} of {N}', F('LilitaOne-Regular.ttf', 44), 'white', ACC); slides.append(s_)
+e = Image.new('RGB', (W, H), ACC); d = ImageDraw.Draw(e)
 for y, t, f in [(470, 'Liked it?', F('LuckiestGuy-Regular.ttf', 110)), (640, 'Shop at alvax.in', F('LilitaOne-Regular.ttf', 84)), (780, 'Delivery all over India', F('LilitaOne-Regular.ttf', 54)), (900, 'Follow @alvax.in', F('LilitaOne-Regular.ttf', 64)), (1060, 'Send this to a friend', F('LilitaOne-Regular.ttf', 54))]:
     d.text((W // 2, y), t, font=f, fill='white', anchor='mm')
 slides.append(e)

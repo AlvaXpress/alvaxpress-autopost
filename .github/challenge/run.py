@@ -760,6 +760,13 @@ fc += ''.join(f'[va{i}]' for i in range(nv)) + f'amix=inputs={nv}:duration=longe
 fc += 'highpass=f=70,equalizer=f=3000:t=q:w=1.2:g=2.5,acompressor=threshold=0.12:ratio=3:attack=5:release=120,asplit[vo][sc];'  # crisp, clear voice
 fc += f'[{MI}:a]volume=0.32,afade=t=in:d=0.2,afade=t=out:st={total - 1.5:.2f}:d=1.5[m0];[m0][sc]sidechaincompress=threshold=0.02:ratio=5:attack=20:release=350[m];'
 fc += '[vo][m]amix=inputs=2:duration=longest:normalize=0,alimiter=limit=0.95[a]'
+# desmon 20 Dec: "make every reel look different". A different first-second effect each day on top of the rotating looks/fonts/transitions
+OPEN_FX = os.environ.get('OPEN_FX') or ['punch', 'flash', 'shake', 'spin', 'punch', 'flash', 'shake'][N % 7]
+_fx = {'punch': "scale=w='iw*(1+0.3*max(0,1-t/0.5))':h='ih*(1+0.3*max(0,1-t/0.5))':eval=frame,crop=1080:1920",
+       'flash': 'fade=t=in:st=0:d=0.35:color=white',
+       'shake': "scale=1166:2074,crop=1080:1920:x='43+30*sin(70*t)*max(0,1-t/0.7)':y='77+30*cos(55*t)*max(0,1-t/0.7)'",
+       'spin': "scale=w='iw*(1+0.35*max(0,1-t/0.6))':h='ih*(1+0.35*max(0,1-t/0.6))':eval=frame,rotate='0.35*max(0,1-t/0.6)^2':ow=1080:oh=1920"}[OPEN_FX]
+fc += f';[{cur}]{_fx},setsar=1[vfx]'; cur = 'vfx'; log('Opening effect:', OPEN_FX)
 sh('ffmpeg', '-y', '-v', 'error', *ins, '-filter_complex', fc, '-map', f'[{cur}]', '-map', '[a]', '-t', f'{total:.2f}',
    '-c:v', 'libx264', '-preset', 'slow', '-tune', 'film', '-crf', '16', '-maxrate', '9M', '-bufsize', '18M', '-profile:v', 'high', '-pix_fmt', 'yuv420p',
    '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '192k', '-ar', '48000', '-movflags', '+faststart', os.path.join(OUT, 'reel.mp4'))

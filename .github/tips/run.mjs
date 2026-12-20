@@ -18,7 +18,11 @@ const t = want > 0 && want <= TOPICS.length ? TOPICS[want - 1] : TOPICS[day % TO
 const lang = ['en', 'hi'].includes(process.env.REEL_LANG) ? process.env.REEL_LANG : Math.floor(day / TOPICS.length) % 2 ? 'hi' : 'en';
 console.log('Topic:', t.title, '| language:', lang);
 const scenes = t.scenes.map((s) => ({ ...s, say: s.say[lang] }));
-const script = { topic: t.title, tag: 'STYLE TIP', captions: true, cover_scene: 0,
+// desmon 20 Dec: every reel must look different -> a new colour palette each day
+const PALETTES = [{ accent: '#b98a2e', blue: '#10224a', cream: '#faf7f0', ink: '#10224a', highlight: '#ffd34d' }, { accent: '#d6456f', blue: '#4a0e2e', cream: '#fff4f7', ink: '#3b0a24', highlight: '#ffb3c7' },
+  { accent: '#1f8a70', blue: '#0b3b33', cream: '#f2fbf7', ink: '#0b3b33', highlight: '#9ef0c9' }, { accent: '#e0662a', blue: '#3a1606', cream: '#fff6ef', ink: '#3a1606', highlight: '#ffd08a' },
+  { accent: '#7b4bd6', blue: '#1d0f45', cream: '#f6f2ff', ink: '#1d0f45', highlight: '#d9c7ff' }, { accent: '#c0392b', blue: '#111111', cream: '#fdf8f2', ink: '#111111', highlight: '#ffe066' }];
+const script = { colors: PALETTES[day % PALETTES.length], topic: t.title, tag: 'STYLE TIP', captions: true, cover_scene: 0,
   first_comment: 'Kaunsi tip sabse useful lagi? Aur kis topic pe tip chahiye? Comment karo 👇', voice: lang === 'hi' ? 'hi-IN-SwaraNeural' : 'en-IN-NeerjaNeural', rate: lang === 'hi' ? '+10%' : '+8%', music_volume: 0.1, scenes };
 const cap = [
   `✨ ${t.title} | Style tip`, '',

@@ -70,6 +70,7 @@ const nFrames = Math.ceil(total * fps);
 const buildDir = path.join(proj, 'build');
 fs.mkdirSync(buildDir, { recursive: true });
 const tpl = fs.readFileSync(path.join(KIT, 'assets', 'template.html'), 'utf8');
+if (script.colors) brand.colors = { ...(brand.colors || {}), ...script.colors }; // per-reel palette (tips reel rotates it daily)
 const data = { brand, script, timings, audio: '../voice.wav' };
 const html = tpl.replace('<!--REEL_DATA-->', `<script>window.REEL=${JSON.stringify(data).replace(/</g, '\\u003c')};</script>`);
 const pagePath = path.join(buildDir, 'index.html');
