@@ -1,0 +1,45 @@
+# Daily carousel post (desmon 20 Dec 2026: "any idea, put it live"): one product, shop photos untouched, ~11 am India.
+# Morning starters wait in the job until 11 am India (GitHub timers fire late). dry=yes -> slides on branch carousel-preview.
+name: Daily carousel
+on:
+  schedule:
+    - cron: "7 0-5 * * *"
+  workflow_dispatch:
+    inputs:
+      dry:
+        description: "yes = make the slides only, post nothing"
+        default: "yes"
+      seed:
+        description: "Change to pick a different product"
+        default: "0"
+      force:
+        description: "yes = post now, outside the 11 am slot"
+        default: ""
+permissions:
+  contents: write
+concurrency:
+  group: carousel
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -q pillow
+      - name: Make and post
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          DRY: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.dry || 'no' }}
+          SEED: ${{ github.event.inputs.seed }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python .github/carousel/run.py
+      - name: Preview
+        if: always() && github.event.inputs.dry == 'yes'
+        run: |
+          ls out || exit 0
+          cp -r out /tmp/out; git config user.name "github-actions[bot]"; git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan carousel-preview && git rm -rfq . && cp /tmp/out/* . && git add *.jpg *.txt; git commit -qm preview && git push -fq origin carousel-preview
