@@ -344,7 +344,7 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
     if LOOP: VOICE = False
     # desmon 20 Dec: "same format every day, people don't like it" -> weekly rotation (India weekday). Multi-product days
     # (Tue this-or-that, Thu functions, Sat budget picks) fall back to these openers until those formats are built.
-    OPENER = os.environ.get('OPENER') or ['flip', 'guess', 'unroll', 'flip', 'guess', 'unroll', 'unroll'][WDAY]
+    OPENER = os.environ.get('OPENER') or ['flip', 'guess', 'unroll', 'flip', 'guess', 'unroll', 'studio'][WDAY]
     # Mosseri: sends per reach is the top signal for reaching non-followers -> every other day the line asks for a send.
     # Dec-Feb is wedding season in India, so half the hooks are shaadi hooks.
     LOOP_HOOKS = [('KAUNSA COLOUR AAPKA?', 'Comment 1 se {N}'), ('SHAADI KE LIYE KAUNSA?', 'Bestie ko bhejo, woh choose kare'),
@@ -360,11 +360,20 @@ if STYLE == 'edit':  # desmon's 13 Dec references (CapCut-style editing), drawn 
         im = Image.open(src).convert('RGB')
         if im.width < 1440: im = Image.fromarray(cv2.cvtColor(esr(cv2.cvtColor(np.array(im), cv2.COLOR_RGB2BGR), 1440), cv2.COLOR_BGR2RGB))
         ph.append(im)
-    T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
-                    Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
-                    Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP,
-                    hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)),
-                    opener=OPENER)
+    if OPENER == 'studio':  # desmon's 21 Dec reference reel: studio cut-out, glowing silhouette, kinetic type
+        import studio
+        cuts = []
+        for im in ph:
+            c_ = remove(im, session=RS); bb = c_.getbbox(); cuts.append(c_.crop(bb) if bb else c_)
+        SW_ = [(['Shaadi', 'season', 'ka'], 'SHOWSTOPPER'), (['Ye', 'look', 'hai'], 'PERFECT'), (['Aapka', 'next', 'favourite'], kind.split()[0].upper()),
+               (['Wedding', 'guest', 'look'], 'SORTED'), (['Sirf', 'ek', 'chunna'], f'{N} COLOURS')][DAY % 5]
+        T = studio.render(os.path.join(W, 'edit.mp4'), cuts, [s_[0] for s_ in shots], [s_[1] for s_ in shots], (FB, FM), SW_[0], SW_[1])
+    else:
+      T = edit.render(os.path.join(W, 'edit.mp4'), ph, [s_[0] for s_ in shots], [s_[1] for s_ in shots], kind, (FB, FM, FS, os.path.join(FD, 'DMSerifDisplay-Regular.ttf')),
+                      Image.open(os.path.join(W, 'end.png')).convert('RGB'), Image.open(os.path.join(W, 'logo.png')).convert('RGBA'), (LX, LY),
+                      Image.open(os.path.join(W, 'wa.png')).convert('RGBA'), colour_seconds=1.45, min_total=0, look=LOOK, cut=CUT, loop=LOOP,
+                      hook=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][0], sub=LOOP_HOOKS[DAY % len(LOOP_HOOKS)][1].replace('{N}', str(N)),
+                      opener=OPENER)
     credits = json.load(open(os.path.join(ROOT, 'music/credits.json')))
     MUS = [m for m in json.load(open(os.path.join(HERE, 'music.json'))) if os.path.exists(os.path.join(ROOT, 'music', m))]
     VOC = [m for m in (json.load(open(os.path.join(ROOT, 'music/vocals.json'))) if os.path.exists(os.path.join(ROOT, 'music/vocals.json')) else []) if os.path.exists(os.path.join(ROOT, 'music', m))]
