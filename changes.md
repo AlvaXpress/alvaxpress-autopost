@@ -4,3 +4,4 @@
 - 2026-12-21: hook weights [0.88, 1.09, 1.5] (6 challenge reels scored by views+saves+shares)
 - 2026-12-21: hook weights [0.81, 1.16, 1.5] (7 challenge reels scored by views+saves+shares)
 - 2026-12-22: hook weights [0.83, 1.23, 1.5] (7 challenge reels scored by views+saves+shares)
+- 2026-12-22: hook weights [0.94, 1.38, 1.23] (8 challenge reels scored by views+saves+shares)

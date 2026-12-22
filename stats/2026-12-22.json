@@ -1,32 +1,97 @@
 {
  "ok": true,
- "at": 1797917033567,
+ "at": 1797940841525,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 97,
-  "follows_count": 41,
-  "media_count": 30,
+  "followers_count": 100,
+  "follows_count": 42,
+  "media_count": 33,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-20",
-    "v": 1847
+    "d": "2026-12-21",
+    "v": 1907
    },
    {
+    "d": "2026-12-22",
+    "v": 79
+   }
+  ],
+  "follower_count": [
+   {
     "d": "2026-12-21",
-    "v": 1775
+    "v": 0
+   },
+   {
+    "d": "2026-12-22",
+    "v": 0
    }
   ]
  },
  "today": {
-  "views": 4247,
-  "accounts_engaged": 327,
+  "views": 2434,
+  "accounts_engaged": 210,
   "profile_links_taps": 0,
-  "total_interactions": 340
+  "total_interactions": 215
  },
  "media": [
+  {
+   "id": "18101704670662581",
+   "at": "2026-12-22T11:33:33+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhP9GMqv7ZN/",
+   "name": "Style tip: Lehenga mistakes to avoid",
+   "cap": "\u2728 Lehenga mistakes to avoid | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Co",
+   "ins": {
+    "reach": 0,
+    "views": 8,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 1514,
+    "ig_reels_video_view_total_time": 3029
+   }
+  },
+  {
+   "id": "18420954037089937",
+   "at": "2026-12-22T07:44:18+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhPi1-Qi29Q/",
+   "name": "Colours: Kanchi Cotton Zari Woven Lehenga Set",
+   "cap": "This or That? 1 ya 2 \ud83d\udc47\n\n1. Kanchi Cotton Zari Woven Lehenga Set\n \ud83d\udecd\ufe0f alvax.in/product/kanchi-cotton-zari-woven-lehenga-",
+   "ins": {
+    "reach": 65,
+    "views": 75,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 1991,
+    "ig_reels_video_view_total_time": 135432
+   }
+  },
+  {
+   "id": "17957606583300741",
+   "at": "2026-12-22T05:30:51+0000",
+   "type": "FEED",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/p/DhPTnsVDbcE/",
+   "name": "Carousel: Roman Silk Kurta Set",
+   "cap": "Roman Silk Kurta Set: which look is yours? 1 to 4 \ud83d\udc47\n\nSwipe to see all 4 looks, then comment your number.\n\ud83d\udc8c Send this t",
+   "ins": {
+    "reach": 4,
+    "views": 11,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   }
+  },
   {
    "id": "18042156899654217",
    "at": "2026-12-21T18:36:24+0000",
@@ -37,13 +102,13 @@
    "name": "",
    "cap": "Visit our website alvax.in",
    "ins": {
-    "reach": 90,
-    "views": 160,
+    "reach": 107,
+    "views": 198,
     "saved": 0,
     "shares": 0,
     "total_interactions": 9,
-    "ig_reels_avg_watch_time": 9839,
-    "ig_reels_video_view_total_time": 915084
+    "ig_reels_avg_watch_time": 9263,
+    "ig_reels_video_view_total_time": 1065280
    }
   },
   {
@@ -56,13 +121,13 @@
    "name": "Challenge Day 8: Faux Georgette Embroidered Saree",
    "cap": "Faux Georgette Embroidered Saree \ud83d\udc57 | Clothing Business Challenge Day 8/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath ch",
    "ins": {
-    "reach": 15,
-    "views": 14,
+    "reach": 17,
+    "views": 17,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 3432,
-    "ig_reels_video_view_total_time": 51484
+    "ig_reels_avg_watch_time": 3873,
+    "ig_reels_video_view_total_time": 69726
    }
   },
   {
@@ -114,7 +179,7 @@
    "cap": "Crush Fabric Saree: which look is yours? 1 to 4 \ud83d\udc47\n\nSwipe to see all 4 looks, then comment your number.\n\ud83d\udc8c Send this to ",
    "ins": {
     "reach": 7,
-    "views": 16,
+    "views": 17,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2
@@ -187,8 +252,8 @@
    "name": "Carousel: Satin Silk Embroidered Saree",
    "cap": "Satin Silk Embroidered Saree: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\n\ud83d\udecd\ufe0f S",
    "ins": {
-    "reach": 8,
-    "views": 23,
+    "reach": 9,
+    "views": 25,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
@@ -344,63 +409,6 @@
     "total_interactions": 2,
     "ig_reels_avg_watch_time": 5417,
     "ig_reels_video_view_total_time": 102940
-   }
-  },
-  {
-   "id": "18062863922662945",
-   "at": "2026-12-16T07:43:38+0000",
-   "type": "REELS",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhAF-2_zhOu/",
-   "name": "Challenge Day 3: Moss Butti Saree",
-   "cap": "Clothing Business Challenge: Day 3/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. \ud83d\udcaa\n\nAaj ka product: Moss Butti S",
-   "ins": {
-    "reach": 13,
-    "views": 25,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 0,
-    "ig_reels_avg_watch_time": 5626,
-    "ig_reels_video_view_total_time": 140652
-   }
-  },
-  {
-   "id": "17871324708678412",
-   "at": "2026-12-15T16:01:29+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/Dg-Z6myAZKD/",
-   "name": "",
-   "cap": "",
-   "ins": {
-    "reach": 6,
-    "views": 9,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 6798,
-    "ig_reels_video_view_total_time": 61185
-   }
-  },
-  {
-   "id": "17982884655155406",
-   "at": "2026-12-15T11:52:11+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/Dg99moKRzdw/",
-   "name": "Challenge Day 2: Rangoli Crush Anarkali Suit",
-   "cap": "Clothing Business Challenge: Day 2/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath chalo! \ud83d\ude4c\n\nAaj ka product: Rangoli Crus",
-   "ins": {
-    "reach": 14,
-    "views": 15,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 5868,
-    "ig_reels_video_view_total_time": 93894
    }
   }
  ],
