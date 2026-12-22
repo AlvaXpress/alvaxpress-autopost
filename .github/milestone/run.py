@@ -142,10 +142,11 @@ for i in range(NF):
 # audio: music + a "pop" bang at 0.4 s and 6.6 s (short filtered noise burst)
 mus = os.path.join(ROOT, 'music', MUSIC)
 sh = lambda *a: subprocess.run(a, check=True)
-sh('ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anoisesrc=d=0.25:c=pink:a=1', '-af', 'afade=t=out:st=0:d=0.25,highpass=f=300,volume=2.2', 'work/pop.wav')
+sh('ffmpeg', '-y', '-loglevel', 'error', '-f', 'lavfi', '-i', 'anoisesrc=d=0.25:c=pink:a=1:r=44100', '-af', 'afade=t=out:st=0:d=0.25,highpass=f=300,volume=2.2', 'work/pop.wav')
 sh('ffmpeg', '-y', '-loglevel', 'error', '-framerate', str(FPS), '-i', f'{FR}/f%04d.jpg', '-ss', '2', '-i', mus, '-i', 'work/pop.wav', '-i', 'work/pop.wav',
-   '-filter_complex', f'[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6,volume=0.9[m];[2:a]adelay=400|400[p1];[3:a]adelay=6600|6600[p2];[m][p1][p2]amix=inputs=3:normalize=0[a]',
-   '-map', '0:v', '-map', '[a]', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '160k', '-t', str(DUR), '-movflags', '+faststart', f'{OUT}/reel.mp4')
+   '-filter_complex', f'[1:a]atrim=0:{DUR},afade=t=out:st={DUR - 0.6}:d=0.6,volume=0.9[m];[2:a]adelay=400|400[p1];[3:a]adelay=6600|6600[p2];[m][p1][p2]amix=inputs=3:normalize=0,aformat=sample_rates=44100:channel_layouts=stereo[a]',
+   '-map', '0:v', '-map', '[a]', '-r', '30', '-c:v', 'libx264', '-preset', 'slow', '-crf', '18', '-maxrate', '8M', '-bufsize', '16M', '-profile:v', 'high', '-level', '4.1', '-pix_fmt', 'yuv420p',
+   '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-c:a', 'aac', '-b:a', '160k', '-ac', '2', '-ar', '44100', '-t', str(DUR), '-movflags', '+faststart', f'{OUT}/reel.mp4')
 Image.open(f'{FR}/f{int(2.6 * FPS):04d}.jpg').save(f'{OUT}/cover.jpg', quality=85)
 credit = json.load(open(os.path.join(ROOT, 'music/credits.json'))).get(MUSIC, '')
 cap = '\n'.join([f'{COUNT} followers! 🎉🥳 Thank you AlvaX family ❤️', '',
