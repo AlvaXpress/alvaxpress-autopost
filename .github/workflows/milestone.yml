@@ -1,0 +1,32 @@
+# Follower milestone celebration reel (desmon 22 Dec 2026: 100 followers reel with party poppers + changing colours).
+# Manual only. dry=yes renders without posting; the same milestone never posts twice.
+name: Milestone reel
+on:
+  workflow_dispatch:
+    inputs:
+      count:
+        description: "Followers reached (e.g. 100)"
+        default: "100"
+      dry:
+        description: "yes = make the video only, post nothing"
+        default: "yes"
+permissions:
+  contents: read
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      - run: pip install -q pillow
+      - name: Make and post
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          COUNT: ${{ github.event.inputs.count }}
+          DRY: ${{ github.event.inputs.dry }}
+        run: python .github/milestone/run.py
