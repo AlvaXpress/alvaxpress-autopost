@@ -1,42 +1,97 @@
 {
  "ok": true,
- "at": 1798003426169,
+ "at": 1798026418172,
  "account": {
   "id": "17841438606065314",
   "followers_count": 100,
   "follows_count": 44,
-  "media_count": 36,
+  "media_count": 39,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-21",
-    "v": 1907
+    "d": "2026-12-22",
+    "v": 154
    },
    {
-    "d": "2026-12-22",
-    "v": 152
+    "d": "2026-12-23",
+    "v": 7
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-21",
-    "v": 39
+    "d": "2026-12-22",
+    "v": 0
    },
    {
-    "d": "2026-12-22",
+    "d": "2026-12-23",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 2596,
-  "accounts_engaged": 216,
+  "views": 300,
+  "accounts_engaged": 10,
   "profile_links_taps": 0,
-  "total_interactions": 228
+  "total_interactions": 16
  },
  "media": [
+  {
+   "id": "18113472140573243",
+   "at": "2026-12-23T11:33:55+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhSh6FKgnGP/",
+   "name": "Style tip: Wedding guest outfit rules",
+   "cap": "\u2728 Wedding guest outfit rules | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac C",
+   "ins": {
+    "reach": 0,
+    "views": 0,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
+   "id": "18442638169176606",
+   "at": "2026-12-23T07:36:05+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhSGsWrhDMH/",
+   "name": "Colours: Cotton Embroidered Kurti & Pant Set",
+   "cap": "Cotton Embroidered Kurti & Pant Set in 2 colours\nPick your colour: 1 to 2\n\n1. Off White\n2. Black\n\n\ud83d\udc47 Comment your colour",
+   "ins": {
+    "reach": 2,
+    "views": 1,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 2608,
+    "ig_reels_video_view_total_time": 5217
+   }
+  },
+  {
+   "id": "18126007880075730",
+   "at": "2026-12-23T05:31:55+0000",
+   "type": "FEED",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/p/DhR4ikvmI1l/",
+   "name": "Carousel: Doremon Crush Embroidered Gown",
+   "cap": "Doremon Crush Embroidered Gown: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c S",
+   "ins": {
+    "reach": 4,
+    "views": 8,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1
+   }
+  },
   {
    "id": "17960715690291938",
    "at": "2026-12-22T16:51:20+0000",
@@ -52,8 +107,8 @@
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 6677,
-    "ig_reels_video_view_total_time": 46745
+    "ig_reels_avg_watch_time": 6398,
+    "ig_reels_video_view_total_time": 51189
    }
   },
   {
@@ -66,13 +121,13 @@
    "name": "Challenge Day 9: Chanderi Handwork Kurta Set",
    "cap": "Chanderi Handwork Kurta Set \ud83d\udc57 | Clothing Business Challenge Day 9/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. ",
    "ins": {
-    "reach": 17,
-    "views": 18,
+    "reach": 20,
+    "views": 21,
     "saved": 0,
     "shares": 0,
     "total_interactions": 3,
-    "ig_reels_avg_watch_time": 4772,
-    "ig_reels_video_view_total_time": 85903
+    "ig_reels_avg_watch_time": 4274,
+    "ig_reels_video_view_total_time": 89762
    }
   },
   {
@@ -85,13 +140,13 @@
    "name": "Milestone: 100 followers",
    "cap": "100 followers! \ud83c\udf89\ud83e\udd73 Thank you AlvaX family \u2764\ufe0f\n\nHar like, har comment aur har follow ke liye dil se shukriya \ud83d\ude4f\nNext stop",
    "ins": {
-    "reach": 20,
-    "views": 32,
+    "reach": 24,
+    "views": 36,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 6284,
-    "ig_reels_video_view_total_time": 138261
+    "ig_reels_avg_watch_time": 5799,
+    "ig_reels_video_view_total_time": 150788
    }
   },
   {
@@ -123,13 +178,13 @@
    "name": "Colours: Kanchi Cotton Zari Woven Lehenga Set",
    "cap": "This or That? 1 ya 2 \ud83d\udc47\n\n1. Kanchi Cotton Zari Woven Lehenga Set\n \ud83d\udecd\ufe0f alvax.in/product/kanchi-cotton-zari-woven-lehenga-",
    "ins": {
-    "reach": 72,
-    "views": 84,
+    "reach": 74,
+    "views": 88,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2214,
-    "ig_reels_video_view_total_time": 170533
+    "ig_reels_avg_watch_time": 2295,
+    "ig_reels_video_view_total_time": 181319
    }
   },
   {
@@ -352,63 +407,6 @@
     "total_interactions": 1,
     "ig_reels_avg_watch_time": 2500,
     "ig_reels_video_view_total_time": 70001
-   }
-  },
-  {
-   "id": "18369145057223970",
-   "at": "2026-12-19T09:56:51+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhIDnLfh25M/",
-   "name": "Colours: Rangoli Embroidery Anarkali Suit",
-   "cap": "Rangoli Embroidery Anarkali Suit in 2 colours\nPick your colour: 1 to 2\n\n1. Maroon\n2. Onion\n\n\ud83d\udc47 Comment your colour numbe",
-   "ins": {
-    "reach": 29,
-    "views": 33,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2775,
-    "ig_reels_video_view_total_time": 80502
-   }
-  },
-  {
-   "id": "18037997906918143",
-   "at": "2026-12-18T16:03:51+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhGIzbstUxW/",
-   "name": "Challenge Day 5: Soft Silk Zari Woven Saree",
-   "cap": "Clothing Business Challenge: Day 5/365 \ud83d\ude80\nEk saal, 365 products, ek sapna. \u2728\n\nAaj ka product: Soft Silk Zari Woven Saree",
-   "ins": {
-    "reach": 36,
-    "views": 40,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 3,
-    "ig_reels_avg_watch_time": 3831,
-    "ig_reels_video_view_total_time": 141750
-   }
-  },
-  {
-   "id": "18139321207769393",
-   "at": "2026-12-17T18:43:35+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhD2TpZPMQj/",
-   "name": "",
-   "cap": "",
-   "ins": {
-    "reach": 18,
-    "views": 24,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 3266,
-    "ig_reels_video_view_total_time": 62061
    }
   }
  ],

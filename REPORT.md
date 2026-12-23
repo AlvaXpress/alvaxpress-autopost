@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-23, 10:53 India)
+# @alvax.in daily growth report (2026-12-23, 17:16 India)
 
 ## Alerts
 - Post failed: Milestone: 100 followers (Instagram could not process the video (ERROR). The video format may not be accepted.)
@@ -15,18 +15,21 @@
 | 2026-12-20 | 29 | 42 | 21 |
 | 2026-12-21 | 78 | 42 | 28 |
 | 2026-12-22 | 100 | 42 | 33 |
-| 2026-12-23 | 100 | 44 | 36 |
+| 2026-12-23 | 100 | 44 | 39 |
 
-Account reach by day: 2026-12-21: 1907, 2026-12-22: 152
+Account reach by day: 2026-12-22: 154, 2026-12-23: 7
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-22T16:51 | [](https://www.instagram.com/reel/DhQgVgzP1b4/) | 2 | 0 | 7 | 5 | 0 | 0 | 6.7 |
-| 2026-12-22T14:30 | [Challenge Day 9: Chanderi Handwork Kurta Set](https://www.instagram.com/reel/DhQRWdbIzs1/) | 2 | 0 | 18 | 17 | 0 | 0 | 4.8 |
-| 2026-12-22T12:48 | [Milestone: 100 followers](https://www.instagram.com/reel/DhQFpaWS2yN/) | 4 | 0 | 32 | 20 | 0 | 0 | 6.3 |
+| 2026-12-23T11:33 | [Style tip: Wedding guest outfit rules](https://www.instagram.com/reel/DhSh6FKgnGP/) | 0 | 0 | 0 | 0 | 0 | 0 |  |
+| 2026-12-23T07:36 | [Colours: Cotton Embroidered Kurti & Pant Set](https://www.instagram.com/reel/DhSGsWrhDMH/) | 0 | 0 | 1 | 2 | 0 | 0 | 2.6 |
+| 2026-12-23T05:31 | [Carousel: Doremon Crush Embroidered Gown](https://www.instagram.com/p/DhR4ikvmI1l/) | 1 | 0 | 8 | 4 | 0 | 0 |  |
+| 2026-12-22T16:51 | [](https://www.instagram.com/reel/DhQgVgzP1b4/) | 2 | 0 | 7 | 5 | 0 | 0 | 6.4 |
+| 2026-12-22T14:30 | [Challenge Day 9: Chanderi Handwork Kurta Set](https://www.instagram.com/reel/DhQRWdbIzs1/) | 2 | 0 | 21 | 20 | 0 | 0 | 4.3 |
+| 2026-12-22T12:48 | [Milestone: 100 followers](https://www.instagram.com/reel/DhQFpaWS2yN/) | 4 | 0 | 36 | 24 | 0 | 0 | 5.8 |
 | 2026-12-22T11:33 | [Style tip: Lehenga mistakes to avoid](https://www.instagram.com/reel/DhP9GMqv7ZN/) | 0 | 0 | 54 | 46 | 1 | 0 | 3.5 |
-| 2026-12-22T07:44 | [Colours: Kanchi Cotton Zari Woven Lehenga Set](https://www.instagram.com/reel/DhPi1-Qi29Q/) | 2 | 0 | 84 | 72 | 0 | 0 | 2.2 |
+| 2026-12-22T07:44 | [Colours: Kanchi Cotton Zari Woven Lehenga Set](https://www.instagram.com/reel/DhPi1-Qi29Q/) | 2 | 0 | 88 | 74 | 0 | 0 | 2.3 |
 | 2026-12-22T05:30 | [Carousel: Roman Silk Kurta Set](https://www.instagram.com/p/DhPTnsVDbcE/) | 1 | 0 | 13 | 4 | 0 | 0 |  |
 | 2026-12-21T18:36 | [Visit our website alvax.in](https://www.instagram.com/reel/DhOIN9-PC-i/) | 11 | 0 | 219 | 115 | 0 | 0 | 9.5 |
 | 2026-12-21T14:28 | [Challenge Day 8: Faux Georgette Embroidered Saree](https://www.instagram.com/reel/DhNsSIvvmth/) | 1 | 1 | 17 | 18 | 0 | 0 | 4.1 |
@@ -39,19 +42,16 @@ Account reach by day: 2026-12-21: 1907, 2026-12-22: 152
 | 2026-12-20T07:46 | [Carousel: Satin Silk Embroidered Saree](https://www.instagram.com/p/DhKZllBkftM/) | 0 | 0 | 27 | 10 | 0 | 0 |  |
 | 2026-12-20T07:38 | [Colours: Faux Georgette Embroidered Saree](https://www.instagram.com/reel/DhKYk2fP2SF/) | 0 | 1 | 63 | 57 | 0 | 1 | 2.8 |
 | 2026-12-19T14:53 | [Challenge Day 6: Biscuit Slub Floral Dress](https://www.instagram.com/reel/DhIlg_zz02D/) | 1 | 0 | 34 | 28 | 0 | 0 | 2.5 |
-| 2026-12-19T09:56 | [Colours: Rangoli Embroidery Anarkali Suit](https://www.instagram.com/reel/DhIDnLfh25M/) | 1 | 0 | 33 | 29 | 0 | 0 | 2.8 |
-| 2026-12-18T16:03 | [Challenge Day 5: Soft Silk Zari Woven Saree](https://www.instagram.com/reel/DhGIzbstUxW/) | 2 | 0 | 40 | 36 | 0 | 0 | 3.8 |
-| 2026-12-17T18:43 | [](https://www.instagram.com/reel/DhD2TpZPMQj/) | 2 | 0 | 24 | 18 | 0 | 0 | 3.3 |
 
 ## Tuning now
 ```
 {
  "hook_weights": [
-  0.95,
-  1.44,
-  1.31
+  0.88,
+  1.29,
+  1.14
  ],
  "updated": "2026-12-23",
- "why": "8 challenge reels scored by views+saves+shares"
+ "why": "9 challenge reels scored by views+saves+shares"
 }
 ```
