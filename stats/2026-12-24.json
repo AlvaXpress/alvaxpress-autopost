@@ -1,42 +1,97 @@
 {
  "ok": true,
- "at": 1798089826656,
+ "at": 1798113260237,
  "account": {
   "id": "17841438606065314",
   "followers_count": 100,
   "follows_count": 47,
-  "media_count": 41,
+  "media_count": 44,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-22",
-    "v": 154
+    "d": "2026-12-23",
+    "v": 57
    },
    {
-    "d": "2026-12-23",
-    "v": 51
+    "d": "2026-12-24",
+    "v": 18
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-22",
+    "d": "2026-12-23",
     "v": 0
    },
    {
-    "d": "2026-12-23",
+    "d": "2026-12-24",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 371,
-  "accounts_engaged": 10,
+  "views": 129,
+  "accounts_engaged": 5,
   "profile_links_taps": 0,
-  "total_interactions": 21
+  "total_interactions": 7
  },
  "media": [
+  {
+   "id": "18098570525359695",
+   "at": "2026-12-24T11:34:39+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhVGt9wB4TZ/",
+   "name": "Style tip: Georgette vs Chiffon",
+   "cap": "\u2728 Georgette vs Chiffon | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
+   "ins": {
+    "reach": 0,
+    "views": 0,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
+   "id": "18459594595131042",
+   "at": "2026-12-24T08:04:06+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhUusNuqc4b/",
+   "name": "Colours: Mul Chanderi Anarkali Suit Set",
+   "cap": "Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi \ud83d\udc9b\ud83d\udc9a\ud83d\udc97\n\n1. Haldi: Silk Blend Patola Style Saree\n \ud83d\udecd\ufe0f alvax.in/product/silk",
+   "ins": {
+    "reach": 15,
+    "views": 22,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2592,
+    "ig_reels_video_view_total_time": 38890
+   }
+  },
+  {
+   "id": "18134989510884631",
+   "at": "2026-12-24T05:30:57+0000",
+   "type": "FEED",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/p/DhUdOdyjSML/",
+   "name": "Carousel: Kanchi Cotton Straight Kurti Set",
+   "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
+   "ins": {
+    "reach": 4,
+    "views": 9,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0
+   }
+  },
   {
    "id": "17954594004349871",
    "at": "2026-12-23T16:36:13+0000",
@@ -66,13 +121,13 @@
    "name": "Challenge Day 10: Georgette Floral Gown Dress",
    "cap": "Georgette Floral Gown Dress \ud83d\udc57 | Clothing Business Challenge Day 10/365 \ud83d\ude80\nZero se brand banane ka safar, live! \ud83d\udd25\n\nAaj ",
    "ins": {
-    "reach": 32,
-    "views": 39,
+    "reach": 36,
+    "views": 44,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2371,
-    "ig_reels_video_view_total_time": 78257
+    "ig_reels_avg_watch_time": 2850,
+    "ig_reels_video_view_total_time": 108319
    }
   },
   {
@@ -85,13 +140,13 @@
    "name": "Style tip: Wedding guest outfit rules",
    "cap": "\u2728 Wedding guest outfit rules | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac C",
    "ins": {
-    "reach": 13,
-    "views": 14,
+    "reach": 14,
+    "views": 16,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 1367,
-    "ig_reels_video_view_total_time": 21882
+    "ig_reels_avg_watch_time": 1470,
+    "ig_reels_video_view_total_time": 24990
    }
   },
   {
@@ -104,13 +159,13 @@
    "name": "Colours: Cotton Embroidered Kurti & Pant Set",
    "cap": "Cotton Embroidered Kurti & Pant Set in 2 colours\nPick your colour: 1 to 2\n\n1. Off White\n2. Black\n\n\ud83d\udc47 Comment your colour",
    "ins": {
-    "reach": 3,
-    "views": 3,
+    "reach": 5,
+    "views": 5,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 2918,
-    "ig_reels_video_view_total_time": 14594
+    "ig_reels_avg_watch_time": 2473,
+    "ig_reels_video_view_total_time": 17311
    }
   },
   {
@@ -140,13 +195,13 @@
    "name": "",
    "cap": "",
    "ins": {
-    "reach": 5,
-    "views": 7,
+    "reach": 6,
+    "views": 8,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 6398,
-    "ig_reels_video_view_total_time": 51189
+    "ig_reels_avg_watch_time": 5841,
+    "ig_reels_video_view_total_time": 52577
    }
   },
   {
@@ -159,13 +214,13 @@
    "name": "Challenge Day 9: Chanderi Handwork Kurta Set",
    "cap": "Chanderi Handwork Kurta Set \ud83d\udc57 | Clothing Business Challenge Day 9/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. ",
    "ins": {
-    "reach": 20,
-    "views": 21,
+    "reach": 21,
+    "views": 22,
     "saved": 0,
     "shares": 0,
     "total_interactions": 3,
-    "ig_reels_avg_watch_time": 4274,
-    "ig_reels_video_view_total_time": 89762
+    "ig_reels_avg_watch_time": 4124,
+    "ig_reels_video_view_total_time": 90736
    }
   },
   {
@@ -178,13 +233,13 @@
    "name": "Milestone: 100 followers",
    "cap": "100 followers! \ud83c\udf89\ud83e\udd73 Thank you AlvaX family \u2764\ufe0f\n\nHar like, har comment aur har follow ke liye dil se shukriya \ud83d\ude4f\nNext stop",
    "ins": {
-    "reach": 25,
-    "views": 37,
+    "reach": 26,
+    "views": 38,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 5615,
-    "ig_reels_video_view_total_time": 151620
+    "ig_reels_avg_watch_time": 5525,
+    "ig_reels_video_view_total_time": 154706
    }
   },
   {
@@ -197,7 +252,7 @@
    "name": "Style tip: Lehenga mistakes to avoid",
    "cap": "\u2728 Lehenga mistakes to avoid | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Co",
    "ins": {
-    "reach": 46,
+    "reach": 47,
     "views": 54,
     "saved": 1,
     "shares": 0,
@@ -216,13 +271,13 @@
    "name": "Colours: Kanchi Cotton Zari Woven Lehenga Set",
    "cap": "This or That? 1 ya 2 \ud83d\udc47\n\n1. Kanchi Cotton Zari Woven Lehenga Set\n \ud83d\udecd\ufe0f alvax.in/product/kanchi-cotton-zari-woven-lehenga-",
    "ins": {
-    "reach": 74,
-    "views": 88,
+    "reach": 75,
+    "views": 90,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2295,
-    "ig_reels_video_view_total_time": 181319
+    "ig_reels_avg_watch_time": 2300,
+    "ig_reels_video_view_total_time": 184053
    }
   },
   {
@@ -246,19 +301,19 @@
    "id": "18042156899654217",
    "at": "2026-12-21T18:36:24+0000",
    "type": "REELS",
-   "likes": 11,
+   "likes": 12,
    "comments": 0,
    "link": "https://www.instagram.com/reel/DhOIN9-PC-i/",
    "name": "",
    "cap": "Visit our website alvax.in",
    "ins": {
-    "reach": 117,
-    "views": 222,
+    "reach": 118,
+    "views": 224,
     "saved": 0,
     "shares": 0,
-    "total_interactions": 11,
-    "ig_reels_avg_watch_time": 9347,
-    "ig_reels_video_view_total_time": 1233811
+    "total_interactions": 12,
+    "ig_reels_avg_watch_time": 9423,
+    "ig_reels_video_view_total_time": 1253333
    }
   },
   {
@@ -328,8 +383,8 @@
    "name": "Carousel: Crush Fabric Saree",
    "cap": "Crush Fabric Saree: which look is yours? 1 to 4 \ud83d\udc47\n\nSwipe to see all 4 looks, then comment your number.\n\ud83d\udc8c Send this to ",
    "ins": {
-    "reach": 11,
-    "views": 24,
+    "reach": 12,
+    "views": 25,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2
@@ -352,61 +407,6 @@
     "total_interactions": 1,
     "ig_reels_avg_watch_time": 6643,
     "ig_reels_video_view_total_time": 73083
-   }
-  },
-  {
-   "id": "17915643561597792",
-   "at": "2026-12-20T15:02:10+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhLLWtihZi-/",
-   "name": "Challenge Day 7: Tussar Silk Checked Zari Border Saree",
-   "cap": "Tussar Silk Checked Zari Border Saree \ud83d\udc57 | Clothing Business Challenge Day 7/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 sa",
-   "ins": {
-    "reach": 12,
-    "views": 12,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 4143,
-    "ig_reels_video_view_total_time": 58009
-   }
-  },
-  {
-   "id": "17919098307487679",
-   "at": "2026-12-20T11:34:32+0000",
-   "type": "REELS",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhKzmIuI5ew/",
-   "name": "Style tip: Kurta set fit check",
-   "cap": "\u2728 Kurta set fit check | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment ",
-   "ins": {
-    "reach": 17,
-    "views": 19,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 0,
-    "ig_reels_avg_watch_time": 3262,
-    "ig_reels_video_view_total_time": 58718
-   }
-  },
-  {
-   "id": "18121220888131666",
-   "at": "2026-12-20T07:46:46+0000",
-   "type": "FEED",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/p/DhKZllBkftM/",
-   "name": "Carousel: Satin Silk Embroidered Saree",
-   "cap": "Satin Silk Embroidered Saree: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\n\ud83d\udecd\ufe0f S",
-   "ins": {
-    "reach": 10,
-    "views": 27,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 0
    }
   }
  ],
