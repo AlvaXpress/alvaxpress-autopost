@@ -1,59 +1,97 @@
 {
  "ok": true,
- "at": 1798176230644,
+ "at": 1798199138437,
  "account": {
   "id": "17841438606065314",
   "followers_count": 100,
   "follows_count": 47,
-  "media_count": 45,
+  "media_count": 47,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-23",
-    "v": 57
+    "d": "2026-12-24",
+    "v": 35
    },
    {
-    "d": "2026-12-24",
-    "v": 33
+    "d": "2026-12-25",
+    "v": 7
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-23",
+    "d": "2026-12-24",
     "v": 0
    },
    {
-    "d": "2026-12-24",
+    "d": "2026-12-25",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 158,
-  "accounts_engaged": 5,
+  "views": 73,
+  "accounts_engaged": 2,
   "profile_links_taps": 0,
-  "total_interactions": 7
+  "total_interactions": 3
  },
  "media": [
+  {
+   "id": "18115794452241785",
+   "at": "2026-12-25T11:35:51+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhXrtCLzr9P/",
+   "name": "Style tip: How to care for silk",
+   "cap": "\u2728 How to care for silk | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
+   "ins": {
+    "reach": 0,
+    "views": 0,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
+   "id": "18127383926102330",
+   "at": "2026-12-25T07:37:42+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhXQdfxIKvo/",
+   "name": "Colours: Anarkali Set",
+   "cap": "Anarkali Set in 2 colours\n1 anarkali, 2 colours. Which one is yours?\n\n1. Sky\n2. Beige\n\n\ud83d\udc47 Comment your colour number (1 ",
+   "ins": {
+    "reach": 3,
+    "views": 3,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 1247,
+    "ig_reels_video_view_total_time": 3741
+   }
+  },
   {
    "id": "18161247133490244",
    "at": "2026-12-24T14:28:56+0000",
    "type": "REELS",
-   "likes": 0,
+   "likes": 1,
    "comments": 0,
    "link": "https://www.instagram.com/reel/DhVau9jBCRt/",
    "name": "Challenge Day 11: Embroidered Chinon Moss Lehenga Choli Set",
    "cap": "Embroidered Chinon Moss Lehenga Choli Set \ud83d\udc57 | Clothing Business Challenge Day 11/365 \ud83d\ude80\nEk saal, 365 products, ek sapna",
    "ins": {
-    "reach": 5,
-    "views": 8,
+    "reach": 8,
+    "views": 11,
     "saved": 0,
     "shares": 0,
-    "total_interactions": 0,
-    "ig_reels_avg_watch_time": 3229,
-    "ig_reels_video_view_total_time": 19376
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2968,
+    "ig_reels_video_view_total_time": 26715
    }
   },
   {
@@ -104,8 +142,8 @@
    "name": "Carousel: Kanchi Cotton Straight Kurti Set",
    "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
    "ins": {
-    "reach": 5,
-    "views": 10,
+    "reach": 6,
+    "views": 14,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
@@ -140,13 +178,13 @@
    "name": "Challenge Day 10: Georgette Floral Gown Dress",
    "cap": "Georgette Floral Gown Dress \ud83d\udc57 | Clothing Business Challenge Day 10/365 \ud83d\ude80\nZero se brand banane ka safar, live! \ud83d\udd25\n\nAaj ",
    "ins": {
-    "reach": 40,
-    "views": 48,
+    "reach": 41,
+    "views": 49,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2868,
-    "ig_reels_video_view_total_time": 120464
+    "ig_reels_avg_watch_time": 2832,
+    "ig_reels_video_view_total_time": 121795
    }
   },
   {
@@ -197,8 +235,8 @@
    "name": "Carousel: Doremon Crush Embroidered Gown",
    "cap": "Doremon Crush Embroidered Gown: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c S",
    "ins": {
-    "reach": 5,
-    "views": 11,
+    "reach": 6,
+    "views": 12,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1
@@ -326,13 +364,13 @@
    "name": "",
    "cap": "Visit our website alvax.in",
    "ins": {
-    "reach": 118,
-    "views": 224,
+    "reach": 119,
+    "views": 225,
     "saved": 0,
     "shares": 0,
     "total_interactions": 12,
-    "ig_reels_avg_watch_time": 9423,
-    "ig_reels_video_view_total_time": 1253333
+    "ig_reels_avg_watch_time": 9386,
+    "ig_reels_video_view_total_time": 1257844
    }
   },
   {
@@ -371,42 +409,6 @@
     "total_interactions": 0,
     "ig_reels_avg_watch_time": 2556,
     "ig_reels_video_view_total_time": 28119
-   }
-  },
-  {
-   "id": "18085813517425348",
-   "at": "2026-12-21T07:39:44+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhM9hOwBto1/",
-   "name": "Colours: Alfino Chiffon Floral Maxi Dress",
-   "cap": "Alfino Chiffon Floral Maxi Dress in 3 colours\n1 dress, 3 colours. Which one is yours?\n\n1. Black\n2. Sky Blue\n3. Gray\n\n\ud83d\udc47 ",
-   "ins": {
-    "reach": 11,
-    "views": 12,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2558,
-    "ig_reels_video_view_total_time": 35822
-   }
-  },
-  {
-   "id": "18188352691439338",
-   "at": "2026-12-21T05:31:45+0000",
-   "type": "FEED",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/p/DhMu7n0jiLA/",
-   "name": "Carousel: Crush Fabric Saree",
-   "cap": "Crush Fabric Saree: which look is yours? 1 to 4 \ud83d\udc47\n\nSwipe to see all 4 looks, then comment your number.\n\ud83d\udc8c Send this to ",
-   "ins": {
-    "reach": 12,
-    "views": 28,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2
    }
   }
  ],
