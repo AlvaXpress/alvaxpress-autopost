@@ -41,6 +41,9 @@ on:
       force:
         description: "yes = post even outside the 6:30-11:59 pm India window"
         default: ""
+      style:
+        description: "story = new product-story look (default, desmon 26 Dec), classic = old curved-caption look"
+        default: "story"
       prefer_video:
         description: "yes = pick a product that has its own video (for samples)"
         default: "no"
@@ -60,6 +63,23 @@ jobs:
           python-version: "3.12"
       - name: ffmpeg
         run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      # desmon 26 Dec 2026: the Challenge reel uses the product-story format, made by the facts-reel maker (public repo)
+      - name: Story maker
+        if: github.event.inputs.style != 'classic'
+        uses: actions/checkout@v4
+        with:
+          repository: AlvaXpress/untold-india-shorts
+          path: ff
+          sparse-checkout: tools/facts_reel
+      - name: Story maker tools
+        if: github.event.inputs.style != 'classic'
+        run: |
+          pip install -q requests pillow edge-tts transformers
+          pip install -q torch torchvision --index-url https://download.pytorch.org/whl/cpu
+          mkdir -p ~/.local/share/fonts && cd ~/.local/share/fonts
+          for f in barlowcondensed/BarlowCondensed-ExtraBold barlowcondensed/BarlowCondensed-SemiBold poppins/Poppins-SemiBold; do
+            curl -sfL -O "https://raw.githubusercontent.com/google/fonts/main/ofl/$f.ttf"
+          done
       - name: Make reel
         env:
           ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
@@ -70,6 +90,8 @@ jobs:
           VOICE_NAME: ${{ github.event.inputs.voice_name }}
           PREFER_VIDEO: ${{ github.event_name == 'push' && 'yes' || github.event.inputs.prefer_video }}
           FORCE: ${{ github.event.inputs.force }}
+          STYLE: ${{ github.event.inputs.style }}
+          FF: ff
           CHALLENGE_START: "2026-12-14"
         run: python .github/challenge/run.py
       - name: Save preview
