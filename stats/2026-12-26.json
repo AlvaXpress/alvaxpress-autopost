@@ -1,42 +1,61 @@
 {
  "ok": true,
- "at": 1798262644500,
+ "at": 1798283664162,
  "account": {
   "id": "17841438606065314",
   "followers_count": 101,
   "follows_count": 48,
-  "media_count": 48,
+  "media_count": 49,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-24",
-    "v": 35
-   },
-   {
     "d": "2026-12-25",
     "v": 26
+   },
+   {
+    "d": "2026-12-26",
+    "v": 5
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-24",
+    "d": "2026-12-25",
     "v": 0
    },
    {
-    "d": "2026-12-25",
+    "d": "2026-12-26",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 115,
-  "accounts_engaged": 3,
+  "views": 69,
+  "accounts_engaged": 2,
   "profile_links_taps": 0,
-  "total_interactions": 6
+  "total_interactions": 5
  },
  "media": [
+  {
+   "id": "17906837958676093",
+   "at": "2026-12-26T07:47:38+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhZ2X8kNfHG/",
+   "name": "Colours: Silk Satin Lehenga Set",
+   "cap": "Budget-friendly wedding season picks \u2728 1, 2 ya 3?\n\n1. Satin Silk Sequinned Saree\n \ud83d\udecd\ufe0f alvax.in/product/satin-silk-sequin",
+   "ins": {
+    "reach": 5,
+    "views": 11,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 1604,
+    "ig_reels_video_view_total_time": 12832
+   }
+  },
   {
    "id": "18020374223996374",
    "at": "2026-12-25T14:29:44+0000",
@@ -47,13 +66,13 @@
    "name": "Challenge Day 12: Rangoli Silk Gown with Dupatta",
    "cap": "Rangoli Silk Gown with Dupatta \ud83d\udc57 | Clothing Business Challenge Day 12/365 \ud83d\ude80\nChallenge on hai, aur aap is journey ka hi",
    "ins": {
-    "reach": 13,
-    "views": 17,
+    "reach": 14,
+    "views": 18,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2285,
-    "ig_reels_video_view_total_time": 29707
+    "ig_reels_avg_watch_time": 2200,
+    "ig_reels_video_view_total_time": 30803
    }
   },
   {
@@ -179,7 +198,7 @@
    "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
    "ins": {
     "reach": 4,
-    "views": 4,
+    "views": 5,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
@@ -235,13 +254,13 @@
    "name": "Colours: Cotton Embroidered Kurti & Pant Set",
    "cap": "Cotton Embroidered Kurti & Pant Set in 2 colours\nPick your colour: 1 to 2\n\n1. Off White\n2. Black\n\n\ud83d\udc47 Comment your colour",
    "ins": {
-    "reach": 6,
-    "views": 6,
+    "reach": 7,
+    "views": 7,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 2341,
-    "ig_reels_video_view_total_time": 18734
+    "ig_reels_avg_watch_time": 2488,
+    "ig_reels_video_view_total_time": 22392
    }
   },
   {
@@ -390,25 +409,6 @@
     "total_interactions": 12,
     "ig_reels_avg_watch_time": 9258,
     "ig_reels_video_view_total_time": 1259150
-   }
-  },
-  {
-   "id": "18073188953619976",
-   "at": "2026-12-21T14:28:25+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 1,
-   "link": "https://www.instagram.com/reel/DhNsSIvvmth/",
-   "name": "Challenge Day 8: Faux Georgette Embroidered Saree",
-   "cap": "Faux Georgette Embroidered Saree \ud83d\udc57 | Clothing Business Challenge Day 8/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath ch",
-   "ins": {
-    "reach": 19,
-    "views": 18,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 3963,
-    "ig_reels_video_view_total_time": 79275
    }
   }
  ],
