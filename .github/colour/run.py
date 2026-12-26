@@ -48,6 +48,12 @@ if not DRY and not FORCE:
     # Mon flip, Tue This-or-That, Wed product story, Thu Haldi/Mehendi/Sangeet, Fri guess the colour, Sat product story,
     # Sun studio. Wed + Sat belong to the product-story reel (untold-india-shorts alvax-facts.yml), so this reel skips them.
     if _WD in (2, 5): log('Product-story day (Wed/Sat) - the colour reel skips.'); sys.exit(0)
+    try:  # a product story made for today (e.g. an extra one desmon asked for) takes the 5 pm slot: never two reels in one slot
+        _rel = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/AlvaXpress/untold-india-shorts/releases?per_page=30', headers={'User-Agent': 'alvax'}), timeout=30).read())
+        _tag = time.strftime('alvaxfacts-%Y%m%d-', time.gmtime(time.time() + 19800))
+        if any(r.get('tag_name', '').startswith(_tag) for r in _rel): log('Product story is today\'s 5 pm reel - the colour reel skips.'); sys.exit(0)
+    except SystemExit: raise
+    except Exception as e: log('release check skipped:', str(e)[:100])
     _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(17 * 60, 18 * 60 + 45)]  # 5 pm slot (26 Dec; was 1 pm)
     if not any(a <= _m < b for a, b in SLOTS):
         nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
