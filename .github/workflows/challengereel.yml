@@ -42,8 +42,8 @@ on:
         description: "yes = post even outside the 6:30-11:59 pm India window"
         default: ""
       style:
-        description: "story = new product-story look (default, desmon 26 Dec), classic = old curved-caption look"
-        default: "story"
+        description: "story / classic (blank = even days story, odd days classic; desmon 26 Dec: different every day)"
+        default: ""
       prefer_video:
         description: "yes = pick a product that has its own video (for samples)"
         default: "no"

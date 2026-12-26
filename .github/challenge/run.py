@@ -394,7 +394,9 @@ VO = lines_vo if VOICE_NAME.startswith('en-') else lines_hi
 # desmon, 26 Dec 2026: "go ahead, going forward use this" - the Challenge reel uses the product-story format (flip titles,
 # word-by-word captions, gentle moves on the real shop photos, proper thumbnail), made by the facts-reel maker from
 # AlvaXpress/untold-india-shorts. STYLE=classic keeps the old look.
-STORY = (os.environ.get('STYLE') or 'story').lower() != 'classic'
+# desmon 26 Dec 2026 later: "change format every day, completely different" - even days the story look, odd days the
+# classic curved-caption look (Day 14 = story, as shown to desmon). STYLE=story/classic overrides.
+STORY = (os.environ.get('STYLE') or ('story' if N % 2 == 0 else 'classic')).lower() != 'classic'
 if STORY:
     exec(compile(open(os.path.join(HERE, 'story.py'), encoding='utf-8').read(), 'story.py', 'exec'))
     exec(compile(open(os.path.join(HERE, 'tail.py'), encoding='utf-8').read(), 'tail.py', 'exec'))

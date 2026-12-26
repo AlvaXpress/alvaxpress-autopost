@@ -7,7 +7,7 @@ on:
   schedule:
     # desmon 19 Dec 2026: 2 extra free reels a day, ~1 pm and ~5 pm India. Hourly starters (GitHub fires timers late or not
     # at all); a run waits in the job for the next slot, posts, and later runs skip that slot.
-    - cron: "7 2-9 * * *"
+    - cron: "7 6-11 * * *"   # starters 11:37 am-4:37 pm India; each waits for the 5 pm slot (26 Dec)
   workflow_dispatch:
     inputs:
       dry:
