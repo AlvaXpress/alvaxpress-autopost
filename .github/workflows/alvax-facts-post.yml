@@ -1,0 +1,39 @@
+# Posts the daily fashion-story reel (made in AlvaXpress/untold-india-shorts, alvax-facts.yml) to @alvax.in at 5 PM India.
+# Started by that maker job (AUTOPOST_TOKEN) and by the 4:41 PM India on-time starter. Skips if already posted.
+name: Fashion story reel (post)
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Release tag in untold-india-shorts (blank = today's alvaxfacts-YYYYMMDD-*)"
+        default: ""
+      dry:
+        description: "yes = download and check only, post nothing"
+        default: "no"
+      force:
+        description: "yes = post now, outside the 5 PM slot"
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: alvax-facts-post
+  cancel-in-progress: false
+jobs:
+  post:
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: ffmpeg
+        run: which ffmpeg || ( (sudo apt-get update -q || true) && sudo apt-get install -y -q ffmpeg )
+      - run: pip install -q pillow
+      - name: Post
+        env:
+          ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD }}
+          TAG: ${{ github.event.inputs.tag }}
+          DRY: ${{ github.event.inputs.dry }}
+          FORCE: ${{ github.event.inputs.force }}
+        run: python .github/storyreel/post.py
