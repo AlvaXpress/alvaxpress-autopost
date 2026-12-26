@@ -74,7 +74,7 @@ story = {'id': f'challenge-day{N}', 'title': f'Challenge Day {N}: {name[:60]}', 
          'cover': {'photo': 'hook', 'kicker': 'CLOTHING BUSINESS CHALLENGE', 'lines': [[f'DAY {N}', 'w'], ['OF 365', 'red']], 'sub': kind_en.upper()}}
 json.dump(story, open(os.path.join(SD, 'story.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=1)
 log('Story scenes:', [(d['id'], d['vo']) for d in scenes])
-env_ = dict(os.environ, MAX_PICTURES='0')
+env_ = dict(os.environ, MAX_PICTURES='0', CF_ACCOUNT_ID=os.environ.get('CF_ACCOUNT_ID') or 'none', CF_AI_TOKEN=os.environ.get('CF_AI_TOKEN') or 'none')  # shop photos only: no AI picture is ever made
 for step in ('photos.py', 'assets.py'):
     subprocess.run([sys.executable, os.path.join(FF, 'tools/facts_reel', step), SD, SO], check=True, env=env_)
 subprocess.run([sys.executable, os.path.join(FF, 'tools/facts_reel/render.py'), SD, SO], check=True, env=env_)
