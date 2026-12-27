@@ -21,7 +21,7 @@ concurrency:
 jobs:
   post:
     runs-on: ubuntu-latest
-    timeout-minutes: 300
+    timeout-minutes: 480  # a run started in the morning waits until 5 pm India (27 Dec: 300 timed out before 5 pm)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
