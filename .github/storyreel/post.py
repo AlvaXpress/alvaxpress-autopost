@@ -25,6 +25,10 @@ tag = os.environ.get('TAG') or ''
 # as releases alvaxreal-YYYYMMDD-am-<id> / alvaxreal-YYYYMMDD-pm-<id>. A realistic reel always wins its slot; the older
 # alvaxfacts story reel only posts at 5 PM when no realistic one exists that day.
 SLOT = (os.environ.get('SLOT') or 'pm').lower()
+_a0 = 11 * 60 if SLOT == 'am' else 17 * 60
+_m = ist().tm_hour * 60 + ist().tm_min
+if not FORCE and not DRY and _m < _a0:  # the reel may be published after this run starts: wait for the slot first
+    log(f'Waiting {_a0 - _m} min for the {_a0 // 60}:00 India slot'); time.sleep((_a0 - _m) * 60)
 _tags = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=40')]
 _real = [t for t in _tags if t.startswith(f'alvaxreal-{day}-{SLOT}-')]
 if _real and not tag.startswith('alvaxreal-'):
