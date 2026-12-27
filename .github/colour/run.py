@@ -58,12 +58,12 @@ if not DRY and not FORCE:
         nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
         if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)
         log(f'Waiting {nxt - _m} min for the {nxt // 60}:00 India slot.'); time.sleep((nxt - _m) * 60)
-    if SLOT == 'morning': pass
-    else:
+    if True:
      try:  # a product story made for today (e.g. an extra one desmon asked for) takes the 5 pm slot: never two reels in one slot
         _rel = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/AlvaXpress/untold-india-shorts/releases?per_page=30', headers={'User-Agent': 'alvax'}), timeout=30).read())
-        _tag = time.strftime('alvaxfacts-%Y%m%d-', time.gmtime(time.time() + 19800))
-        if any(r.get('tag_name', '').startswith(_tag) for r in _rel): log('Product story is today\'s 5 pm reel - the colour reel skips.'); sys.exit(0)
+        _d = time.strftime('%Y%m%d', time.gmtime(time.time() + 19800))
+        _pre = (f'alvaxreal-{_d}-am-',) if SLOT == 'morning' else (f'alvaxfacts-{_d}-', f'alvaxreal-{_d}-pm-')  # desmon 27 Dec: realistic reels win
+        if any(r.get('tag_name', '').startswith(_pre) for r in _rel): log('Another reel (story / realistic) has this slot today - the colour reel skips.'); sys.exit(0)
      except SystemExit: raise
      except Exception as e: log('release check skipped:', str(e)[:100])
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []

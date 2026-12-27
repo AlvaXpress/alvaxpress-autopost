@@ -10,13 +10,16 @@ on:
       dry:
         description: "yes = download and check only, post nothing"
         default: "no"
+      slot:
+        description: "pm = 5 PM India (default), am = 11 AM India (realistic reels only)"
+        default: "pm"
       force:
-        description: "yes = post now, outside the 5 PM slot"
+        description: "yes = post now, outside the slot"
         default: ""
 permissions:
   contents: read
 concurrency:
-  group: alvax-facts-post
+  group: alvax-facts-post-${{ github.event.inputs.slot || 'pm' }}
   cancel-in-progress: false
 jobs:
   post:
@@ -36,4 +39,5 @@ jobs:
           TAG: ${{ github.event.inputs.tag }}
           DRY: ${{ github.event.inputs.dry }}
           FORCE: ${{ github.event.inputs.force }}
+          SLOT: ${{ github.event.inputs.slot }}
         run: python .github/storyreel/post.py

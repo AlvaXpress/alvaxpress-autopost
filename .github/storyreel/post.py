@@ -21,9 +21,18 @@ def adm(body):
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
 tag = os.environ.get('TAG') or ''
+# desmon 27 Dec 2026: realistic reels (made in their own thread/maker) post twice a day, 11 AM ("am") and 5 PM ("pm") India,
+# as releases alvaxreal-YYYYMMDD-am-<id> / alvaxreal-YYYYMMDD-pm-<id>. A realistic reel always wins its slot; the older
+# alvaxfacts story reel only posts at 5 PM when no realistic one exists that day.
+SLOT = (os.environ.get('SLOT') or 'pm').lower()
+_tags = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=40')]
+_real = [t for t in _tags if t.startswith(f'alvaxreal-{day}-{SLOT}-')]
+if _real and not tag.startswith('alvaxreal-'):
+    if tag: log('A realistic reel takes this slot instead of', tag)
+    tag = _real[0]
 if not tag:
-    rel = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=30') if r['tag_name'].startswith(f'alvaxfacts-{day}-')]
-    if not rel: log('No story reel made today yet:', day); sys.exit(0)
+    rel = [t for t in _tags if t.startswith(f'alvaxfacts-{day}-')] if SLOT == 'pm' else []
+    if not rel: log('No reel for this slot today yet:', day, SLOT); sys.exit(0)
     tag = rel[0]
 sid = tag.split('-', 2)[2]; name = 'Story: ' + sid
 log('Release', tag)
@@ -32,8 +41,9 @@ if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued',
 # 5 PM India slot: wait if early, skip if very late
 if not FORCE and not DRY:
     t = ist(); m = t.tm_hour * 60 + t.tm_min
-    if m > 19 * 60 + 30: log('Past 7:30 PM India, skipping today'); sys.exit(0)
-    if m < 17 * 60: log(f'Waiting {17 * 60 - m} min for 5 PM India'); time.sleep((17 * 60 - m) * 60)
+    a0 = 11 * 60 if SLOT == 'am' else 17 * 60  # 11 AM or 5 PM India, 2.5 h window
+    if m > a0 + 150: log('Slot window passed, skipping today'); sys.exit(0)
+    if m < a0: log(f'Waiting {a0 - m} min for the {a0 // 60}:00 India slot'); time.sleep((a0 - m) * 60)
 if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued', 'processing') for y in (adm({'action': 'socialGet'}).get('q') or [])):
     log('Posted by another run while this one waited:', name); sys.exit(0)  # 2 starters can wait at once
 rel = get(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}')
