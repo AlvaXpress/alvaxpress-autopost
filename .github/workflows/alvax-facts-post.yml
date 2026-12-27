@@ -11,7 +11,7 @@ on:
         description: "yes = download and check only, post nothing"
         default: "no"
       slot:
-        description: "pm = 5 PM India (default), am = 11 AM India (realistic reels only)"
+        description: "pm = 5 PM India (default), am = 11 AM India; a tag with -am-/-pm- sets it"
         default: "pm"
       force:
         description: "yes = post now, outside the slot"
@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: alvax-facts-post-${{ github.event.inputs.slot || 'pm' }}
+  group: alvax-facts-post-${{ (contains(github.event.inputs.tag, '-am-') || github.event.inputs.slot == 'am') && 'am' || 'pm' }}
   cancel-in-progress: false
 jobs:
   post:

@@ -21,21 +21,26 @@ def adm(body):
             if k == 3: raise
             log('store call retry', str(e)[:120]); time.sleep(5)
 tag = os.environ.get('TAG') or ''
-# desmon 27 Dec 2026: realistic reels (made in their own thread/maker) post twice a day, 11 AM ("am") and 5 PM ("pm") India,
-# as releases alvaxreal-YYYYMMDD-am-<id> / alvaxreal-YYYYMMDD-pm-<id>. A realistic reel always wins its slot; the older
-# alvaxfacts story reel only posts at 5 PM when no realistic one exists that day.
-SLOT = (os.environ.get('SLOT') or 'pm').lower()
-_a0 = 11 * 60 if SLOT == 'am' else 17 * 60
+# desmon 27 Dec 2026: two realistic reels a day (made by the "Make realistic video reels" thread's maker in untold-india-shorts)
+# as releases alvaxfacts-YYYYMMDD-am-<id> (11 AM India) and alvaxfacts-YYYYMMDD-pm-<id> (5 PM India); alvaxreal- works too.
+# A slot reel always wins its slot; an old plain alvaxfacts-YYYYMMDD-<id> story reel only posts at 5 PM when no pm reel exists.
+SLOT = (os.environ.get('SLOT') or '').lower()
+if '-am-' in tag: SLOT = 'am'
+elif '-pm-' in tag: SLOT = 'pm'
+SLOT = SLOT if SLOT in ('am', 'pm') else 'pm'
+if tag and tag.split('-')[1:2] != [day] and not FORCE and not DRY:
+    log('Tag is not for today', tag, day); sys.exit(0)
+_a0, _win = (11 * 60, 90) if SLOT == 'am' else (17 * 60, 150)  # 11:00-12:30 / 17:00-19:30 India
 _m = ist().tm_hour * 60 + ist().tm_min
-if not FORCE and not DRY and _m < _a0:  # the reel may be published after this run starts: wait for the slot first
+if not FORCE and not DRY and _m < _a0:  # wait first: the slot reel may be published after this run starts
     log(f'Waiting {_a0 - _m} min for the {_a0 // 60}:00 India slot'); time.sleep((_a0 - _m) * 60)
 _tags = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=40')]
-_real = [t for t in _tags if t.startswith(f'alvaxreal-{day}-{SLOT}-')]
-if _real and not tag.startswith('alvaxreal-'):
-    if tag: log('A realistic reel takes this slot instead of', tag)
-    tag = _real[0]
+_slot = [t for t in _tags if t.startswith((f'alvaxfacts-{day}-{SLOT}-', f'alvaxreal-{day}-{SLOT}-'))]
+if _slot and tag not in _slot:
+    if tag: log('The slot reel takes this slot instead of', tag)
+    tag = _slot[0]
 if not tag:
-    rel = [t for t in _tags if t.startswith(f'alvaxfacts-{day}-')] if SLOT == 'pm' else []
+    rel = [t for t in _tags if t.startswith(f'alvaxfacts-{day}-') and not t.startswith((f'alvaxfacts-{day}-am-', f'alvaxfacts-{day}-pm-'))] if SLOT == 'pm' else []
     if not rel: log('No reel for this slot today yet:', day, SLOT); sys.exit(0)
     tag = rel[0]
 sid = tag.split('-', 2)[2]; name = 'Story: ' + sid
@@ -45,9 +50,8 @@ if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued',
 # 5 PM India slot: wait if early, skip if very late
 if not FORCE and not DRY:
     t = ist(); m = t.tm_hour * 60 + t.tm_min
-    a0 = 11 * 60 if SLOT == 'am' else 17 * 60  # 11 AM or 5 PM India, 2.5 h window
-    if m > a0 + 150: log('Slot window passed, skipping today'); sys.exit(0)
-    if m < a0: log(f'Waiting {a0 - m} min for the {a0 // 60}:00 India slot'); time.sleep((a0 - m) * 60)
+    if m > _a0 + _win: log('Slot window passed, skipping today'); sys.exit(0)
+    if m < _a0: log(f'Waiting {_a0 - m} min for the {_a0 // 60}:00 India slot'); time.sleep((_a0 - m) * 60)
 if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued', 'processing') for y in (adm({'action': 'socialGet'}).get('q') or [])):
     log('Posted by another run while this one waited:', name); sys.exit(0)  # 2 starters can wait at once
 rel = get(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}')

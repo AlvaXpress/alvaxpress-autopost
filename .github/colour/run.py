@@ -48,24 +48,29 @@ def adm(body):
 # desmon, 19 Dec 2026 (goal: 2,000 followers): 2 extra free reels a day, about 1 pm and 5 pm India. GitHub timers fire hours
 # late or not at all, so hourly starters run all morning: a run WAITS in the job until the next slot, then posts.
 FORCE = (os.environ.get('FORCE') or '').lower() == 'yes'
+def _slot_taken():
+    """desmon 27 Dec 2026: the realistic reels (untold-india-shorts releases alvaxfacts-<India date>-am-/-pm-<id>) own the
+    11 am and 5 pm slots; this reel is only the backup. Never two reels in one slot. Checked before rendering and again before posting."""
+    if DRY or FORCE: return
+    try:
+        _rel = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/AlvaXpress/untold-india-shorts/releases?per_page=40', headers={'User-Agent': 'alvax'}), timeout=30).read())
+        _d = time.strftime('%Y%m%d', time.gmtime(time.time() + 19800))
+        _a = (f'alvaxfacts-{_d}-am-', f'alvaxreal-{_d}-am-')
+        _ok = (lambda t: t.startswith(_a)) if SLOT == 'morning' else (lambda t: (t.startswith(f'alvaxfacts-{_d}-') or t.startswith(f'alvaxreal-{_d}-pm-')) and not t.startswith(_a))
+        if any(_ok(r.get('tag_name', '')) for r in _rel): log('A realistic / story reel has this slot today - the colour reel skips.'); sys.exit(0)
+    except SystemExit: raise
+    except Exception as e: log('release check skipped:', str(e)[:100])
 if not DRY and not FORCE:
     # desmon 26 Dec 2026: "change format every day, completely different". The 5 pm slot rotates by India weekday:
     # Mon flip, Tue This-or-That, Wed product story, Thu Haldi/Mehendi/Sangeet, Fri guess the colour, Sat product story,
     # Sun studio. Wed + Sat belong to the product-story reel (untold-india-shorts alvax-facts.yml), so this reel skips them.
-    if _WD in (2, 5) and SLOT != 'morning': log('Product-story day (Wed/Sat) - the colour reel skips.'); sys.exit(0)
+    # (28 Dec: the Wed/Sat story crons are off, so the colour reel is the 5 pm backup every day)
     _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(11 * 60, 12 * 60 + 30)] if SLOT == 'morning' else [(17 * 60, 18 * 60 + 45)]  # 11 am (27 Dec) / 5 pm slot
     if not any(a <= _m < b for a, b in SLOTS):
         nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
         if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)
         log(f'Waiting {nxt - _m} min for the {nxt // 60}:00 India slot.'); time.sleep((nxt - _m) * 60)
-    if True:
-     try:  # a product story made for today (e.g. an extra one desmon asked for) takes the 5 pm slot: never two reels in one slot
-        _rel = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/AlvaXpress/untold-india-shorts/releases?per_page=30', headers={'User-Agent': 'alvax'}), timeout=30).read())
-        _d = time.strftime('%Y%m%d', time.gmtime(time.time() + 19800))
-        _pre = (f'alvaxreal-{_d}-am-',) if SLOT == 'morning' else (f'alvaxfacts-{_d}-', f'alvaxreal-{_d}-pm-')  # desmon 27 Dec: realistic reels win
-        if any(r.get('tag_name', '').startswith(_pre) for r in _rel): log('Another reel (story / realistic) has this slot today - the colour reel skips.'); sys.exit(0)
-     except SystemExit: raise
-     except Exception as e: log('release check skipped:', str(e)[:100])
+    _slot_taken()
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
 if not DRY and not FORCE and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 1.5 * 3600e3 for x in q):
     log('Colour reel already posted for this slot - nothing to do.'); sys.exit(0)
@@ -492,6 +497,7 @@ if DRY or not PW: log('DRY run: video made, nothing posted.\n---\n' + cap); sys.
 # 7) post through the store (same path as the other reels)
 cover = 'data:image/jpeg;base64,' + base64.b64encode(open(os.path.join(OUT, 'cover.jpg'), 'rb').read()).decode()
 mp4 = open(os.path.join(OUT, 'reel.mp4'), 'rb').read()
+_slot_taken()  # check again just before posting (the realistic reel may have arrived while this one rendered)
 a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': 'Colours: ' + name[:80], 'pid': P['id'], 'fc': ({'tot': '1 ya 2? Comment karo 👇', 'func': 'Aap kis function mein kya pehnoge? Comment karo 👇', 'budget': '1, 2 ya 3? Kaunsa lena hai? Comment karo 👇'}.get(MODE) if TOT else f'Kaunsa colour aapka hai? 1 se {N} tak number comment karo 👇')})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
