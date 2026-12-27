@@ -34,6 +34,8 @@ if not FORCE and not DRY:
     t = ist(); m = t.tm_hour * 60 + t.tm_min
     if m > 19 * 60 + 30: log('Past 7:30 PM India, skipping today'); sys.exit(0)
     if m < 17 * 60: log(f'Waiting {17 * 60 - m} min for 5 PM India'); time.sleep((17 * 60 - m) * 60)
+if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued', 'processing') for y in (adm({'action': 'socialGet'}).get('q') or [])):
+    log('Posted by another run while this one waited:', name); sys.exit(0)  # 2 starters can wait at once
 rel = get(f'https://api.github.com/repos/{REPO}/releases/tags/{tag}')
 A = {a['name']: a['browser_download_url'] for a in rel['assets']}
 os.makedirs('out', exist_ok=True)
