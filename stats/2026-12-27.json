@@ -1,40 +1,40 @@
 {
  "ok": true,
- "at": 1798349053390,
+ "at": 1798370685802,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 102,
-  "follows_count": 50,
+  "followers_count": 103,
+  "follows_count": 51,
   "media_count": 51,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-25",
-    "v": 26
+    "d": "2026-12-26",
+    "v": 24
    },
    {
-    "d": "2026-12-26",
-    "v": 23
+    "d": "2026-12-27",
+    "v": 3
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-25",
-    "v": 1
+    "d": "2026-12-26",
+    "v": 0
    },
    {
-    "d": "2026-12-26",
+    "d": "2026-12-27",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 121,
+  "views": 81,
   "accounts_engaged": 2,
   "profile_links_taps": 0,
-  "total_interactions": 12
+  "total_interactions": 8
  },
  "media": [
   {
@@ -47,13 +47,13 @@
    "name": "Challenge Day 13: Rangoli Crush Anarkali",
    "cap": "Rangoli Crush Anarkali \ud83d\udc57 | Clothing Business Challenge Day 13/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek pro",
    "ins": {
-    "reach": 6,
-    "views": 6,
+    "reach": 8,
+    "views": 8,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 5939,
-    "ig_reels_video_view_total_time": 47519
+    "ig_reels_avg_watch_time": 4553,
+    "ig_reels_video_view_total_time": 50093
    }
   },
   {
@@ -66,13 +66,13 @@
    "name": "Story: 202-kalamkari-gown",
    "cap": "Yeh design ek KALAM (pen) wali puraani kala se aaya hai! \ud83d\udd8b\ufe0f\n\nCotton Kalamkari Anarkali Gown with Dupatta \ud83d\udc57\n\u2022 Pure cott",
    "ins": {
-    "reach": 9,
-    "views": 10,
+    "reach": 11,
+    "views": 13,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 5457,
-    "ig_reels_video_view_total_time": 65491
+    "ig_reels_avg_watch_time": 4811,
+    "ig_reels_video_view_total_time": 67362
    }
   },
   {
@@ -85,13 +85,13 @@
    "name": "Colours: Silk Satin Lehenga Set",
    "cap": "Budget-friendly wedding season picks \u2728 1, 2 ya 3?\n\n1. Satin Silk Sequinned Saree\n \ud83d\udecd\ufe0f alvax.in/product/satin-silk-sequin",
    "ins": {
-    "reach": 17,
-    "views": 23,
+    "reach": 18,
+    "views": 24,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2879,
-    "ig_reels_video_view_total_time": 54710
+    "ig_reels_avg_watch_time": 3009,
+    "ig_reels_video_view_total_time": 60181
    }
   },
   {
@@ -218,8 +218,8 @@
    "name": "Carousel: Kanchi Cotton Straight Kurti Set",
    "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
    "ins": {
-    "reach": 7,
-    "views": 17,
+    "reach": 8,
+    "views": 19,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
@@ -328,13 +328,13 @@
    "name": "",
    "cap": "",
    "ins": {
-    "reach": 7,
-    "views": 9,
+    "reach": 8,
+    "views": 10,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 5385,
-    "ig_reels_video_view_total_time": 53853
+    "ig_reels_avg_watch_time": 5057,
+    "ig_reels_video_view_total_time": 55628
    }
   },
   {
