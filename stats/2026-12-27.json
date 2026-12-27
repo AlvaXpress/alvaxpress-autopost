@@ -1,11 +1,11 @@
 {
  "ok": true,
- "at": 1798372265551,
+ "at": 1798385455467,
  "account": {
   "id": "17841438606065314",
   "followers_count": 103,
   "follows_count": 51,
-  "media_count": 52,
+  "media_count": 53,
   "username": "alvax.in"
  },
  "daily": {
@@ -16,13 +16,13 @@
    },
    {
     "d": "2026-12-27",
-    "v": 3
+    "v": 20
    }
   ],
   "follower_count": [
    {
     "d": "2026-12-26",
-    "v": 0
+    "v": 1
    },
    {
     "d": "2026-12-27",
@@ -31,29 +31,48 @@
   ]
  },
  "today": {
-  "views": 81,
-  "accounts_engaged": 2,
+  "views": 103,
+  "accounts_engaged": 4,
   "profile_links_taps": 0,
-  "total_interactions": 9
+  "total_interactions": 12
  },
  "media": [
+  {
+   "id": "18161994703521969",
+   "at": "2026-12-27T14:25:38+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhdIveMyPpV/",
+   "name": "Challenge Day 14: Viscose Jacquard Lehenga Choli",
+   "cap": "Viscose Jacquard Lehenga Choli \ud83d\udc57 | Clothing Business Challenge Day 14/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath cha",
+   "ins": {
+    "reach": 2,
+    "views": 2,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 1450,
+    "ig_reels_video_view_total_time": 2901
+   }
+  },
   {
    "id": "18090504989741401",
    "at": "2026-12-27T11:32:58+0000",
    "type": "REELS",
-   "likes": 1,
+   "likes": 3,
    "comments": 0,
    "link": "https://www.instagram.com/reel/Dhc0_CaNcHa/",
    "name": "Story: 203-narayanpet-mummy",
    "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
    "ins": {
-    "reach": 0,
-    "views": 1,
+    "reach": 15,
+    "views": 17,
     "saved": 0,
     "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 0,
-    "ig_reels_video_view_total_time": 0
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 3524,
+    "ig_reels_video_view_total_time": 59916
    }
   },
   {
@@ -123,7 +142,7 @@
    "name": "Challenge Day 12: Rangoli Silk Gown with Dupatta",
    "cap": "Rangoli Silk Gown with Dupatta \ud83d\udc57 | Clothing Business Challenge Day 12/365 \ud83d\ude80\nChallenge on hai, aur aap is journey ka hi",
    "ins": {
-    "reach": 16,
+    "reach": 17,
     "views": 20,
     "saved": 0,
     "shares": 0,
@@ -238,7 +257,7 @@
    "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
    "ins": {
     "reach": 8,
-    "views": 19,
+    "views": 20,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
@@ -392,25 +411,6 @@
     "total_interactions": 5,
     "ig_reels_avg_watch_time": 5234,
     "ig_reels_video_view_total_time": 157028
-   }
-  },
-  {
-   "id": "18101704670662581",
-   "at": "2026-12-22T11:33:33+0000",
-   "type": "REELS",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhP9GMqv7ZN/",
-   "name": "Style tip: Lehenga mistakes to avoid",
-   "cap": "\u2728 Lehenga mistakes to avoid | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Co",
-   "ins": {
-    "reach": 47,
-    "views": 54,
-    "saved": 1,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 3497,
-    "ig_reels_video_view_total_time": 174871
    }
   }
  ],
