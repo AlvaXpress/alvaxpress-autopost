@@ -23,6 +23,11 @@ DAY = int((time.time() + 19800) // 86400)
 _WD = time.gmtime(time.time() + 19800).tm_wday
 # Tuesday = "This or That" (desmon 20 Dec: a different format each day): two different products, comment 1 or 2
 # Thursday = one look per function (Haldi / Mehendi / Sangeet), Saturday = 3 budget-friendly picks (no price shown)
+# desmon 27 Dec 2026: "set one morning as well". SLOT=morning = an 11 am India reel whose type differs from the same day's
+# 5 pm one: Mon unroll, Tue guess, Wed This-or-That, Thu flip, Fri studio, Sat Haldi/Mehendi, Sun budget picks (no price).
+SLOT = (os.environ.get('SLOT') or '').lower()
+if SLOT == 'morning' and not os.environ.get('OPENER'):
+    os.environ['OPENER'] = ['unroll', 'guess', 'tot', 'flip', 'studio', 'func', 'budget'][_WD]
 MODE = os.environ.get('OPENER') or ({1: 'tot', 3: 'func', 5: 'budget'}.get(_WD, '') if (os.environ.get('FORMAT') or 'loop') == 'loop' else '')
 MULTI = {'tot': 2, 'func': 3, 'budget': 3}.get(MODE, 0); TOT = MULTI > 0
 sys.path.insert(0, os.path.join(VR, 'scripts')); import faceblur, cv2
@@ -47,18 +52,20 @@ if not DRY and not FORCE:
     # desmon 26 Dec 2026: "change format every day, completely different". The 5 pm slot rotates by India weekday:
     # Mon flip, Tue This-or-That, Wed product story, Thu Haldi/Mehendi/Sangeet, Fri guess the colour, Sat product story,
     # Sun studio. Wed + Sat belong to the product-story reel (untold-india-shorts alvax-facts.yml), so this reel skips them.
-    if _WD in (2, 5): log('Product-story day (Wed/Sat) - the colour reel skips.'); sys.exit(0)
-    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(17 * 60, 18 * 60 + 45)]  # 5 pm slot (26 Dec; was 1 pm)
+    if _WD in (2, 5) and SLOT != 'morning': log('Product-story day (Wed/Sat) - the colour reel skips.'); sys.exit(0)
+    _m = int((time.time() + 19800) % 86400 // 60); SLOTS = [(11 * 60, 12 * 60 + 30)] if SLOT == 'morning' else [(17 * 60, 18 * 60 + 45)]  # 11 am (27 Dec) / 5 pm slot
     if not any(a <= _m < b for a, b in SLOTS):
         nxt = next((a for a, b in SLOTS if _m < a and a - _m <= 330), None)
         if nxt is None: log('Outside the 1 pm / 5 pm India slots - nothing to do.'); sys.exit(0)
         log(f'Waiting {nxt - _m} min for the {nxt // 60}:00 India slot.'); time.sleep((nxt - _m) * 60)
-    try:  # a product story made for today (e.g. an extra one desmon asked for) takes the 5 pm slot: never two reels in one slot
+    if SLOT == 'morning': pass
+    else:
+     try:  # a product story made for today (e.g. an extra one desmon asked for) takes the 5 pm slot: never two reels in one slot
         _rel = json.loads(urllib.request.urlopen(urllib.request.Request('https://api.github.com/repos/AlvaXpress/untold-india-shorts/releases?per_page=30', headers={'User-Agent': 'alvax'}), timeout=30).read())
         _tag = time.strftime('alvaxfacts-%Y%m%d-', time.gmtime(time.time() + 19800))
         if any(r.get('tag_name', '').startswith(_tag) for r in _rel): log('Product story is today\'s 5 pm reel - the colour reel skips.'); sys.exit(0)
-    except SystemExit: raise
-    except Exception as e: log('release check skipped:', str(e)[:100])
+     except SystemExit: raise
+     except Exception as e: log('release check skipped:', str(e)[:100])
 q = (adm({'action': 'socialGet'}).get('q') or []) if PW else []
 if not DRY and not FORCE and any((x.get('name') or '').startswith('Colours: ') and x.get('st') in ('posted', 'processing', 'queued') and time.time() * 1000 - (x.get('done') or x.get('at') or 0) < 1.5 * 3600e3 for x in q):
     log('Colour reel already posted for this slot - nothing to do.'); sys.exit(0)
