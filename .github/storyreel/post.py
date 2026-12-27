@@ -70,7 +70,7 @@ from PIL import Image
 im = Image.open('out/cover.jpg').convert('RGB'); im.thumbnail((1080, 1920)); im.save('out/cover_s.jpg', quality=85)
 cover = 'data:image/jpeg;base64,' + base64.b64encode(open('out/cover_s.jpg', 'rb').read()).decode()
 mp4 = open('out/final.mp4', 'rb').read()
-a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': name, 'fc': 'Aapko yeh pata tha? 1 word mein comment karo 👇'})
+a = adm({'action': 'socialAdd', 'kind': 'reel', 'img': cover, 'cap': cap, 'at': int(time.time() * 1000) - 1000, 'name': name, 'fc': ('Aapka favourite kaunsa? Comment karo 👇' if ('-am-' in tag or '-pm-' in tag) else 'Aapko yeh pata tha? 1 word mein comment karo 👇')})
 CH = 525000; n = (len(mp4) + CH - 1) // CH
 for i in range(n): adm({'action': 'socialVidPut', 'id': a['id'], 'i': i, 'data': base64.b64encode(mp4[i * CH:(i + 1) * CH]).decode()})
 adm({'action': 'socialVidDone', 'id': a['id'], 'n': n}); log('Uploaded', a['id'], n, 'pieces')
