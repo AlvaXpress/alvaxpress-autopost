@@ -1,11 +1,11 @@
 {
  "ok": true,
- "at": 1798370727668,
+ "at": 1798372265551,
  "account": {
   "id": "17841438606065314",
   "followers_count": 103,
   "follows_count": 51,
-  "media_count": 51,
+  "media_count": 52,
   "username": "alvax.in"
  },
  "daily": {
@@ -34,9 +34,28 @@
   "views": 81,
   "accounts_engaged": 2,
   "profile_links_taps": 0,
-  "total_interactions": 8
+  "total_interactions": 9
  },
  "media": [
+  {
+   "id": "18090504989741401",
+   "at": "2026-12-27T11:32:58+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhc0_CaNcHa/",
+   "name": "Story: 203-narayanpet-mummy",
+   "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
+   "ins": {
+    "reach": 0,
+    "views": 1,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
   {
    "id": "18100570388445644",
    "at": "2026-12-26T14:31:22+0000",
@@ -392,25 +411,6 @@
     "total_interactions": 2,
     "ig_reels_avg_watch_time": 3497,
     "ig_reels_video_view_total_time": 174871
-   }
-  },
-  {
-   "id": "18420954037089937",
-   "at": "2026-12-22T07:44:18+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhPi1-Qi29Q/",
-   "name": "Colours: Kanchi Cotton Zari Woven Lehenga Set",
-   "cap": "This or That? 1 ya 2 \ud83d\udc47\n\n1. Kanchi Cotton Zari Woven Lehenga Set\n \ud83d\udecd\ufe0f alvax.in/product/kanchi-cotton-zari-woven-lehenga-",
-   "ins": {
-    "reach": 75,
-    "views": 90,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2300,
-    "ig_reels_video_view_total_time": 184053
    }
   }
  ],
