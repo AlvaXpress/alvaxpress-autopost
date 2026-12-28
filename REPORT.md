@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-28, 10:53 India)
+# @alvax.in daily growth report (2026-12-28, 19:08 India)
 
 ## Followers by day
 | Date | Followers | Following | Posts |
@@ -16,20 +16,22 @@
 | 2026-12-25 | 100 | 47 | 47 |
 | 2026-12-26 | 102 | 50 | 51 |
 | 2026-12-27 | 103 | 51 | 53 |
-| 2026-12-28 | 104 | 57 | 53 |
+| 2026-12-28 | 106 | 59 | 55 |
 
-Account reach by day: 2026-12-26: 24, 2026-12-27: 28
+Account reach by day: 2026-12-27: 32, 2026-12-28: 26
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 1 | 0 | 9 | 8 | 0 | 0 | 5.8 |
-| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 3 | 0 | 20 | 19 | 0 | 0 | 3.5 |
+| 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 1 | 0 | 10 | 9 | 0 | 0 | 5.6 |
+| 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 2 | 0 | 16 | 15 | 0 | 0 | 5.5 |
+| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 1 | 0 | 13 | 9 | 0 | 0 | 4.8 |
+| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 3 | 0 | 23 | 21 | 0 | 0 | 3.3 |
 | 2026-12-26T14:31 | [Challenge Day 13: Rangoli Crush Anarkali](https://www.instagram.com/reel/DhakmQ9BwP4/) | 2 | 0 | 11 | 10 | 0 | 0 | 3.9 |
 | 2026-12-26T11:47 | [Story: 202-kalamkari-gown](https://www.instagram.com/reel/DhaR0GBprgD/) | 2 | 0 | 14 | 12 | 0 | 0 | 4.6 |
 | 2026-12-26T07:47 | [Colours: Silk Satin Lehenga Set](https://www.instagram.com/reel/DhZ2X8kNfHG/) | 2 | 0 | 24 | 18 | 0 | 0 | 3.0 |
-| 2026-12-25T14:29 | [Challenge Day 12: Rangoli Silk Gown with Dupatta](https://www.instagram.com/reel/DhX_njzgZmM/) | 2 | 0 | 20 | 17 | 0 | 0 | 2.0 |
-| 2026-12-25T11:35 | [Style tip: How to care for silk](https://www.instagram.com/reel/DhXrtCLzr9P/) | 1 | 0 | 6 | 7 | 0 | 0 | 1.9 |
+| 2026-12-25T14:29 | [Challenge Day 12: Rangoli Silk Gown with Dupatta](https://www.instagram.com/reel/DhX_njzgZmM/) | 2 | 0 | 21 | 18 | 0 | 0 | 2.0 |
+| 2026-12-25T11:35 | [Style tip: How to care for silk](https://www.instagram.com/reel/DhXrtCLzr9P/) | 1 | 0 | 8 | 8 | 0 | 0 | 2.0 |
 | 2026-12-25T07:37 | [Colours: Anarkali Set](https://www.instagram.com/reel/DhXQdfxIKvo/) | 0 | 0 | 6 | 5 | 0 | 0 | 1.4 |
 | 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 1 | 0 | 16 | 12 | 0 | 0 | 2.7 |
 | 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 0 | 0 | 6 | 5 | 0 | 0 | 1.9 |
@@ -41,18 +43,16 @@ Account reach by day: 2026-12-26: 24, 2026-12-27: 28
 | 2026-12-23T07:36 | [Colours: Cotton Embroidered Kurti & Pant Set](https://www.instagram.com/reel/DhSGsWrhDMH/) | 1 | 0 | 9 | 8 | 0 | 0 | 2.2 |
 | 2026-12-23T05:31 | [Carousel: Doremon Crush Embroidered Gown](https://www.instagram.com/p/DhR4ikvmI1l/) | 1 | 0 | 17 | 7 | 0 | 0 |  |
 | 2026-12-22T16:51 | [](https://www.instagram.com/reel/DhQgVgzP1b4/) | 2 | 0 | 10 | 8 | 0 | 0 | 4.8 |
-| 2026-12-22T14:30 | [Challenge Day 9: Chanderi Handwork Kurta Set](https://www.instagram.com/reel/DhQRWdbIzs1/) | 2 | 0 | 22 | 21 | 0 | 0 | 4.1 |
-| 2026-12-22T12:48 | [Milestone: 100 followers](https://www.instagram.com/reel/DhQFpaWS2yN/) | 4 | 0 | 41 | 29 | 0 | 0 | 5.2 |
 
 ## Tuning now
 ```
 {
  "hook_weights": [
-  0.93,
-  1.35,
-  1.21
+  0.97,
+  1.42,
+  1.2
  ],
  "updated": "2026-12-28",
- "why": "13 challenge reels scored by views+saves+shares"
+ "why": "14 challenge reels scored by views+saves+shares"
 }
 ```

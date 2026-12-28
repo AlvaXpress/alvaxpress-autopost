@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798435440057,
+ "at": 1798465113832,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 104,
-  "follows_count": 57,
-  "media_count": 53,
+  "followers_count": 106,
+  "follows_count": 59,
+  "media_count": 55,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-26",
-    "v": 24
+    "d": "2026-12-27",
+    "v": 32
    },
    {
-    "d": "2026-12-27",
-    "v": 28
+    "d": "2026-12-28",
+    "v": 26
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-26",
-    "v": 1
+    "d": "2026-12-27",
+    "v": 0
    },
    {
-    "d": "2026-12-27",
+    "d": "2026-12-28",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 132,
+  "views": 133,
   "accounts_engaged": 4,
   "profile_links_taps": 0,
-  "total_interactions": 13
+  "total_interactions": 9
  },
  "media": [
+  {
+   "id": "18002519061048812",
+   "at": "2026-12-28T11:32:37+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhfZu30gtpL/",
+   "name": "Story: pm-006-boutique-saree",
+   "cap": "Ek saree, 6 rang! \u2728 Aapka favourite number kaunsa?\n\nSpace Silk Embroidered Saree\n\u2022 Pure space silk, velvet jaisi chamak\n",
+   "ins": {
+    "reach": 9,
+    "views": 10,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 5640,
+    "ig_reels_video_view_total_time": 56405
+   }
+  },
+  {
+   "id": "18140039251775089",
+   "at": "2026-12-28T06:59:55+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhe6h7Wh2xr/",
+   "name": "Story: am-007b-boutique-star-gown",
+   "cap": "Ek gown, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nSalsa Silk Gown with Pant Set & Dupatta\n1 Salsa silk ka gown\n2 Pyaara ",
+   "ins": {
+    "reach": 15,
+    "views": 16,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 5550,
+    "ig_reels_video_view_total_time": 88808
+   }
+  },
   {
    "id": "18161994703521969",
    "at": "2026-12-27T14:25:38+0000",
@@ -47,13 +85,13 @@
    "name": "Challenge Day 14: Viscose Jacquard Lehenga Choli",
    "cap": "Viscose Jacquard Lehenga Choli \ud83d\udc57 | Clothing Business Challenge Day 14/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath cha",
    "ins": {
-    "reach": 8,
-    "views": 9,
+    "reach": 9,
+    "views": 13,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 5819,
-    "ig_reels_video_view_total_time": 69833
+    "ig_reels_avg_watch_time": 4756,
+    "ig_reels_video_view_total_time": 76096
    }
   },
   {
@@ -66,13 +104,13 @@
    "name": "Story: 203-narayanpet-mummy",
    "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
    "ins": {
-    "reach": 19,
-    "views": 20,
+    "reach": 21,
+    "views": 23,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 3459,
-    "ig_reels_video_view_total_time": 86478
+    "ig_reels_avg_watch_time": 3333,
+    "ig_reels_video_view_total_time": 90011
    }
   },
   {
@@ -142,13 +180,13 @@
    "name": "Challenge Day 12: Rangoli Silk Gown with Dupatta",
    "cap": "Rangoli Silk Gown with Dupatta \ud83d\udc57 | Clothing Business Challenge Day 12/365 \ud83d\ude80\nChallenge on hai, aur aap is journey ka hi",
    "ins": {
-    "reach": 17,
-    "views": 20,
+    "reach": 18,
+    "views": 21,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2027,
-    "ig_reels_video_view_total_time": 32433
+    "ig_reels_avg_watch_time": 1971,
+    "ig_reels_video_view_total_time": 33516
    }
   },
   {
@@ -161,13 +199,13 @@
    "name": "Style tip: How to care for silk",
    "cap": "\u2728 How to care for silk | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
    "ins": {
-    "reach": 7,
-    "views": 6,
+    "reach": 8,
+    "views": 8,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 1921,
-    "ig_reels_video_view_total_time": 9608
+    "ig_reels_avg_watch_time": 1994,
+    "ig_reels_video_view_total_time": 13961
    }
   },
   {
@@ -373,44 +411,6 @@
     "total_interactions": 2,
     "ig_reels_avg_watch_time": 4768,
     "ig_reels_video_view_total_time": 57221
-   }
-  },
-  {
-   "id": "18235296811329471",
-   "at": "2026-12-22T14:30:44+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhQRWdbIzs1/",
-   "name": "Challenge Day 9: Chanderi Handwork Kurta Set",
-   "cap": "Chanderi Handwork Kurta Set \ud83d\udc57 | Clothing Business Challenge Day 9/365 \ud83d\ude80\nHar din ek step closer to a profitable brand. ",
-   "ins": {
-    "reach": 21,
-    "views": 22,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 3,
-    "ig_reels_avg_watch_time": 4124,
-    "ig_reels_video_view_total_time": 90736
-   }
-  },
-  {
-   "id": "17916790068581972",
-   "at": "2026-12-22T12:48:29+0000",
-   "type": "REELS",
-   "likes": 4,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhQFpaWS2yN/",
-   "name": "Milestone: 100 followers",
-   "cap": "100 followers! \ud83c\udf89\ud83e\udd73 Thank you AlvaX family \u2764\ufe0f\n\nHar like, har comment aur har follow ke liye dil se shukriya \ud83d\ude4f\nNext stop",
-   "ins": {
-    "reach": 29,
-    "views": 41,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 5,
-    "ig_reels_avg_watch_time": 5178,
-    "ig_reels_video_view_total_time": 160525
    }
   }
  ],
