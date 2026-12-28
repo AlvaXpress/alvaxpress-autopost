@@ -30,12 +30,13 @@ elif '-pm-' in tag: SLOT = 'pm'
 SLOT = SLOT if SLOT in ('am', 'pm') else 'pm'
 if tag and tag.split('-')[1:2] != [day] and not FORCE and not DRY:
     log('Tag is not for today', tag, day); sys.exit(0)
-_a0, _win = (11 * 60, 90) if SLOT == 'am' else (17 * 60, 150)  # 11:00-12:30 / 17:00-19:30 India
+_a0, _win = (11 * 60, 330) if SLOT == 'am' else (17 * 60, 150)  # 11:00-16:30 / 17:00-19:30 India (desmon 28 Dec: late is fine)
 _m = ist().tm_hour * 60 + ist().tm_min
 if not FORCE and not DRY and _m < _a0:  # wait first: the slot reel may be published after this run starts
     log(f'Waiting {_a0 - _m} min for the {_a0 // 60}:00 India slot'); time.sleep((_a0 - _m) * 60)
 _tags = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=40')]
-_slot = [t for t in _tags if t.startswith((f'alvaxfacts-{day}-{SLOT}-', f'alvaxreal-{day}-{SLOT}-'))]
+HOLD = ('alvaxfacts-20261228-am-003-party-saree',)  # desmon 28 Dec: boutique format only, never this one
+_slot = [t for t in _tags if t.startswith((f'alvaxfacts-{day}-{SLOT}-', f'alvaxreal-{day}-{SLOT}-')) and t not in HOLD]
 if _slot and tag not in _slot:
     if tag: log('The slot reel takes this slot instead of', tag)
     tag = _slot[0]
@@ -43,6 +44,7 @@ if not tag:
     rel = [t for t in _tags if t.startswith(f'alvaxfacts-{day}-') and not t.startswith((f'alvaxfacts-{day}-am-', f'alvaxfacts-{day}-pm-'))] if SLOT == 'pm' else []
     if not rel: log('No reel for this slot today yet:', day, SLOT); sys.exit(0)
     tag = rel[0]
+if tag in HOLD: log('Held, never posts:', tag); sys.exit(0)
 sid = tag.split('-', 2)[2]; name = 'Story: ' + sid
 log('Release', tag)
 if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued', 'processing') for y in (adm({'action': 'socialGet'}).get('q') or [])):
