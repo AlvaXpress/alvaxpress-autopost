@@ -34,7 +34,7 @@ _a0, _win = (11 * 60, 330) if SLOT == 'am' else (17 * 60, 150)  # 11:00-16:30 / 
 _m = ist().tm_hour * 60 + ist().tm_min
 if not FORCE and not DRY and _m < _a0:  # wait first: the slot reel may be published after this run starts
     log(f'Waiting {_a0 - _m} min for the {_a0 // 60}:00 India slot'); time.sleep((_a0 - _m) * 60)
-_tags = [r['tag_name'] for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=40')]
+_tags = [r['tag_name'] for pg in (1, 2, 3) for r in get(f'https://api.github.com/repos/{REPO}/releases?per_page=100&page={pg}')]  # list is not in date order
 HOLD = ('alvaxfacts-20261228-am-003-party-saree',)  # desmon 28 Dec: boutique format only, never this one
 _slot = [t for t in _tags if t.startswith((f'alvaxfacts-{day}-{SLOT}-', f'alvaxreal-{day}-{SLOT}-')) and t not in HOLD]
 if _slot and tag not in _slot:
