@@ -1,9 +1,11 @@
-# @alvax.in daily growth report (2026-12-28, 19:09 India)
+# @alvax.in daily growth report (2026-12-29, 10:53 India)
+
+## Alerts
+- No Challenge reel logged since 2026-12-27.
 
 ## Followers by day
 | Date | Followers | Following | Posts |
 |---|---|---|---|
-| 2026-12-15 | 20 | 30 | 8 |
 | 2026-12-16 | 22 | 30 | 11 |
 | 2026-12-17 | 24 | 31 | 14 |
 | 2026-12-18 | 27 | 37 | 15 |
@@ -17,42 +19,43 @@
 | 2026-12-26 | 102 | 50 | 51 |
 | 2026-12-27 | 103 | 51 | 53 |
 | 2026-12-28 | 106 | 59 | 55 |
+| 2026-12-29 | 107 | 61 | 55 |
 
-Account reach by day: 2026-12-27: 32, 2026-12-28: 26
+Account reach by day: 2026-12-27: 32, 2026-12-28: 39
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 1 | 0 | 10 | 9 | 0 | 0 | 5.6 |
-| 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 2 | 0 | 16 | 15 | 0 | 0 | 5.5 |
-| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 1 | 0 | 13 | 9 | 0 | 0 | 4.8 |
-| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 3 | 0 | 23 | 21 | 0 | 0 | 3.3 |
-| 2026-12-26T14:31 | [Challenge Day 13: Rangoli Crush Anarkali](https://www.instagram.com/reel/DhakmQ9BwP4/) | 2 | 0 | 11 | 10 | 0 | 0 | 3.9 |
-| 2026-12-26T11:47 | [Story: 202-kalamkari-gown](https://www.instagram.com/reel/DhaR0GBprgD/) | 2 | 0 | 14 | 12 | 0 | 0 | 4.6 |
-| 2026-12-26T07:47 | [Colours: Silk Satin Lehenga Set](https://www.instagram.com/reel/DhZ2X8kNfHG/) | 2 | 0 | 24 | 18 | 0 | 0 | 3.0 |
-| 2026-12-25T14:29 | [Challenge Day 12: Rangoli Silk Gown with Dupatta](https://www.instagram.com/reel/DhX_njzgZmM/) | 2 | 0 | 21 | 18 | 0 | 0 | 2.0 |
-| 2026-12-25T11:35 | [Style tip: How to care for silk](https://www.instagram.com/reel/DhXrtCLzr9P/) | 1 | 0 | 8 | 8 | 0 | 0 | 2.0 |
-| 2026-12-25T07:37 | [Colours: Anarkali Set](https://www.instagram.com/reel/DhXQdfxIKvo/) | 0 | 0 | 6 | 5 | 0 | 0 | 1.4 |
-| 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 1 | 0 | 16 | 12 | 0 | 0 | 2.7 |
-| 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 0 | 0 | 6 | 5 | 0 | 0 | 1.9 |
-| 2026-12-24T08:04 | [Colours: Mul Chanderi Anarkali Suit Set](https://www.instagram.com/reel/DhUusNuqc4b/) | 1 | 0 | 27 | 20 | 0 | 0 | 2.3 |
+| 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 2 | 0 | 27 | 21 | 0 | 0 | 2.8 |
+| 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 3 | 0 | 33 | 29 | 0 | 0 | 3.2 |
+| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 2 | 0 | 14 | 11 | 0 | 0 | 4.5 |
+| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 4 | 0 | 24 | 22 | 0 | 0 | 3.4 |
+| 2026-12-26T14:31 | [Challenge Day 13: Rangoli Crush Anarkali](https://www.instagram.com/reel/DhakmQ9BwP4/) | 3 | 0 | 13 | 12 | 0 | 0 | 3.7 |
+| 2026-12-26T11:47 | [Story: 202-kalamkari-gown](https://www.instagram.com/reel/DhaR0GBprgD/) | 2 | 0 | 15 | 13 | 0 | 0 | 4.3 |
+| 2026-12-26T07:47 | [Colours: Silk Satin Lehenga Set](https://www.instagram.com/reel/DhZ2X8kNfHG/) | 2 | 0 | 25 | 19 | 0 | 0 | 2.9 |
+| 2026-12-25T14:29 | [Challenge Day 12: Rangoli Silk Gown with Dupatta](https://www.instagram.com/reel/DhX_njzgZmM/) | 2 | 0 | 23 | 19 | 0 | 0 | 1.8 |
+| 2026-12-25T11:35 | [Style tip: How to care for silk](https://www.instagram.com/reel/DhXrtCLzr9P/) | 2 | 0 | 10 | 10 | 0 | 0 | 1.9 |
+| 2026-12-25T07:37 | [Colours: Anarkali Set](https://www.instagram.com/reel/DhXQdfxIKvo/) | 1 | 0 | 6 | 6 | 0 | 0 | 1.4 |
+| 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 1 | 0 | 17 | 13 | 0 | 0 | 2.6 |
+| 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 1 | 0 | 8 | 6 | 0 | 0 | 2.1 |
+| 2026-12-24T08:04 | [Colours: Mul Chanderi Anarkali Suit Set](https://www.instagram.com/reel/DhUusNuqc4b/) | 1 | 0 | 30 | 22 | 0 | 0 | 2.2 |
 | 2026-12-24T05:30 | [Carousel: Kanchi Cotton Straight Kurti Set](https://www.instagram.com/p/DhUdOdyjSML/) | 0 | 0 | 20 | 8 | 0 | 0 |  |
-| 2026-12-23T16:36 | [Shop guide: How to shop on AlvaX](https://www.instagram.com/reel/DhTEcR7BvDZ/) | 1 | 0 | 5 | 5 | 0 | 0 | 1.3 |
-| 2026-12-23T14:28 | [Challenge Day 10: Georgette Floral Gown Dress](https://www.instagram.com/reel/DhS12KxKzw6/) | 4 | 0 | 49 | 41 | 0 | 0 | 2.8 |
+| 2026-12-23T16:36 | [Shop guide: How to shop on AlvaX](https://www.instagram.com/reel/DhTEcR7BvDZ/) | 1 | 0 | 7 | 6 | 0 | 0 | 2.1 |
+| 2026-12-23T14:28 | [Challenge Day 10: Georgette Floral Gown Dress](https://www.instagram.com/reel/DhS12KxKzw6/) | 4 | 0 | 50 | 42 | 0 | 0 | 2.8 |
 | 2026-12-23T11:33 | [Style tip: Wedding guest outfit rules](https://www.instagram.com/reel/DhSh6FKgnGP/) | 0 | 0 | 17 | 15 | 0 | 0 | 1.4 |
-| 2026-12-23T07:36 | [Colours: Cotton Embroidered Kurti & Pant Set](https://www.instagram.com/reel/DhSGsWrhDMH/) | 1 | 0 | 9 | 8 | 0 | 0 | 2.2 |
-| 2026-12-23T05:31 | [Carousel: Doremon Crush Embroidered Gown](https://www.instagram.com/p/DhR4ikvmI1l/) | 1 | 0 | 17 | 7 | 0 | 0 |  |
-| 2026-12-22T16:51 | [](https://www.instagram.com/reel/DhQgVgzP1b4/) | 2 | 0 | 10 | 8 | 0 | 0 | 4.8 |
+| 2026-12-23T07:36 | [Colours: Cotton Embroidered Kurti & Pant Set](https://www.instagram.com/reel/DhSGsWrhDMH/) | 1 | 0 | 11 | 10 | 0 | 0 | 2.3 |
+| 2026-12-23T05:31 | [Carousel: Doremon Crush Embroidered Gown](https://www.instagram.com/p/DhR4ikvmI1l/) | 1 | 0 | 23 | 8 | 0 | 0 |  |
+| 2026-12-22T16:51 | [](https://www.instagram.com/reel/DhQgVgzP1b4/) | 2 | 0 | 11 | 10 | 0 | 0 | 4.8 |
 
 ## Tuning now
 ```
 {
  "hook_weights": [
-  0.97,
-  1.42,
-  1.2
+  0.95,
+  1.38,
+  1.22
  ],
- "updated": "2026-12-28",
+ "updated": "2026-12-29",
  "why": "14 challenge reels scored by views+saves+shares"
 }
 ```
