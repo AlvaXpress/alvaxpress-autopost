@@ -46,6 +46,7 @@ if not tag:
     tag = rel[0]
 if tag in HOLD: log('Held, never posts:', tag); sys.exit(0)
 sid = tag.split('-', 2)[2]; name = 'Story: ' + sid
+if sid[:3] in ('am-', 'pm-'): name = f'Story: {tag.split("-")[1]}-{sid}'  # 29 Dec: slot ids repeat across days, so the name carries the date
 log('Release', tag)
 if not DRY and any(y.get('name') == name and y.get('st') in ('posted', 'queued', 'processing') for y in (adm({'action': 'socialGet'}).get('q') or [])):
     log('Already posted / in queue:', name); sys.exit(0)
