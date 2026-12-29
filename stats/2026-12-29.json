@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798521838349,
+ "at": 1798549193104,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 107,
-  "follows_count": 61,
-  "media_count": 55,
+  "followers_count": 109,
+  "follows_count": 63,
+  "media_count": 57,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-27",
-    "v": 32
+    "d": "2026-12-28",
+    "v": 46
    },
    {
-    "d": "2026-12-28",
-    "v": 39
+    "d": "2026-12-29",
+    "v": 8
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-27",
-    "v": 2
+    "d": "2026-12-28",
+    "v": 0
    },
    {
-    "d": "2026-12-28",
+    "d": "2026-12-29",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 268,
-  "accounts_engaged": 6,
+  "views": 326,
+  "accounts_engaged": 4,
   "profile_links_taps": 0,
-  "total_interactions": 18
+  "total_interactions": 13
  },
  "media": [
+  {
+   "id": "18020364002995057",
+   "at": "2026-12-29T11:32:42+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhh-jMsSxMe/",
+   "name": "Story: 20261229-pm-008-boutique-haathi-lehenga",
+   "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Zari Woven Lehenga Set\n\u2022 Zari woven border, haathi ke desi",
+   "ins": {
+    "reach": 3,
+    "views": 4,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 19192,
+    "ig_reels_video_view_total_time": 57576
+   }
+  },
+  {
+   "id": "18109104893370190",
+   "at": "2026-12-29T05:47:32+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhhXCNVBKC7/",
+   "name": "Story: 20261229-am-007-boutique-anarkali",
+   "cap": "Ek anarkali, 6 rang! \u2728 Aapka favourite number kaunsa?\n\nVAISHU Anarkali\n\u2022 Georgette ka flowing gown, 50+ inch lambai\n\u2022 Ga",
+   "ins": {
+    "reach": 11,
+    "views": 12,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 3047,
+    "ig_reels_video_view_total_time": 36565
+   }
+  },
   {
    "id": "18002519061048812",
    "at": "2026-12-28T11:32:37+0000",
@@ -47,13 +85,13 @@
    "name": "Story: pm-006-boutique-saree",
    "cap": "Ek saree, 6 rang! \u2728 Aapka favourite number kaunsa?\n\nSpace Silk Embroidered Saree\n\u2022 Pure space silk, velvet jaisi chamak\n",
    "ins": {
-    "reach": 21,
-    "views": 27,
+    "reach": 27,
+    "views": 37,
     "saved": 0,
     "shares": 0,
     "total_interactions": 3,
-    "ig_reels_avg_watch_time": 2815,
-    "ig_reels_video_view_total_time": 70380
+    "ig_reels_avg_watch_time": 2498,
+    "ig_reels_video_view_total_time": 84951
    }
   },
   {
@@ -66,13 +104,13 @@
    "name": "Story: am-007b-boutique-star-gown",
    "cap": "Ek gown, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nSalsa Silk Gown with Pant Set & Dupatta\n1 Salsa silk ka gown\n2 Pyaara ",
    "ins": {
-    "reach": 29,
-    "views": 33,
+    "reach": 33,
+    "views": 40,
     "saved": 0,
     "shares": 0,
     "total_interactions": 3,
-    "ig_reels_avg_watch_time": 3174,
-    "ig_reels_video_view_total_time": 104753
+    "ig_reels_avg_watch_time": 3007,
+    "ig_reels_video_view_total_time": 117282
    }
   },
   {
@@ -85,13 +123,13 @@
    "name": "Challenge Day 14: Viscose Jacquard Lehenga Choli",
    "cap": "Viscose Jacquard Lehenga Choli \ud83d\udc57 | Clothing Business Challenge Day 14/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath cha",
    "ins": {
-    "reach": 11,
-    "views": 14,
+    "reach": 12,
+    "views": 15,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 4464,
-    "ig_reels_video_view_total_time": 80354
+    "ig_reels_avg_watch_time": 4258,
+    "ig_reels_video_view_total_time": 80902
    }
   },
   {
@@ -104,13 +142,13 @@
    "name": "Story: 203-narayanpet-mummy",
    "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
    "ins": {
-    "reach": 22,
-    "views": 24,
+    "reach": 24,
+    "views": 27,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 3351,
-    "ig_reels_video_view_total_time": 93854
+    "ig_reels_avg_watch_time": 3197,
+    "ig_reels_video_view_total_time": 95932
    }
   },
   {
@@ -123,13 +161,13 @@
    "name": "Challenge Day 13: Rangoli Crush Anarkali",
    "cap": "Rangoli Crush Anarkali \ud83d\udc57 | Clothing Business Challenge Day 13/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek pro",
    "ins": {
-    "reach": 12,
-    "views": 13,
+    "reach": 13,
+    "views": 14,
     "saved": 0,
     "shares": 0,
     "total_interactions": 3,
-    "ig_reels_avg_watch_time": 3707,
-    "ig_reels_video_view_total_time": 63033
+    "ig_reels_avg_watch_time": 3654,
+    "ig_reels_video_view_total_time": 65777
    }
   },
   {
@@ -142,13 +180,13 @@
    "name": "Story: 202-kalamkari-gown",
    "cap": "Yeh design ek KALAM (pen) wali puraani kala se aaya hai! \ud83d\udd8b\ufe0f\n\nCotton Kalamkari Anarkali Gown with Dupatta \ud83d\udc57\n\u2022 Pure cott",
    "ins": {
-    "reach": 13,
-    "views": 15,
+    "reach": 14,
+    "views": 16,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 4325,
-    "ig_reels_video_view_total_time": 69205
+    "ig_reels_avg_watch_time": 4174,
+    "ig_reels_video_view_total_time": 70960
    }
   },
   {
@@ -161,13 +199,13 @@
    "name": "Colours: Silk Satin Lehenga Set",
    "cap": "Budget-friendly wedding season picks \u2728 1, 2 ya 3?\n\n1. Satin Silk Sequinned Saree\n \ud83d\udecd\ufe0f alvax.in/product/satin-silk-sequin",
    "ins": {
-    "reach": 19,
-    "views": 25,
+    "reach": 21,
+    "views": 28,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2894,
-    "ig_reels_video_view_total_time": 60790
+    "ig_reels_avg_watch_time": 2739,
+    "ig_reels_video_view_total_time": 63001
    }
   },
   {
@@ -199,13 +237,13 @@
    "name": "Style tip: How to care for silk",
    "cap": "\u2728 How to care for silk | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
    "ins": {
-    "reach": 10,
-    "views": 10,
+    "reach": 11,
+    "views": 14,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 1893,
-    "ig_reels_video_view_total_time": 17038
+    "ig_reels_avg_watch_time": 1877,
+    "ig_reels_video_view_total_time": 18770
    }
   },
   {
@@ -218,32 +256,32 @@
    "name": "Colours: Anarkali Set",
    "cap": "Anarkali Set in 2 colours\n1 anarkali, 2 colours. Which one is yours?\n\n1. Sky\n2. Beige\n\n\ud83d\udc47 Comment your colour number (1 ",
    "ins": {
-    "reach": 6,
-    "views": 6,
+    "reach": 7,
+    "views": 10,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 1388,
-    "ig_reels_video_view_total_time": 8330
+    "ig_reels_avg_watch_time": 1517,
+    "ig_reels_video_view_total_time": 10620
    }
   },
   {
    "id": "18161247133490244",
    "at": "2026-12-24T14:28:56+0000",
    "type": "REELS",
-   "likes": 1,
+   "likes": 2,
    "comments": 0,
    "link": "https://www.instagram.com/reel/DhVau9jBCRt/",
    "name": "Challenge Day 11: Embroidered Chinon Moss Lehenga Choli Set",
    "cap": "Embroidered Chinon Moss Lehenga Choli Set \ud83d\udc57 | Clothing Business Challenge Day 11/365 \ud83d\ude80\nEk saal, 365 products, ek sapna",
    "ins": {
-    "reach": 13,
-    "views": 17,
+    "reach": 14,
+    "views": 19,
     "saved": 0,
     "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2564,
-    "ig_reels_video_view_total_time": 35906
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 2609,
+    "ig_reels_video_view_total_time": 39136
    }
   },
   {
@@ -256,13 +294,13 @@
    "name": "Style tip: Georgette vs Chiffon",
    "cap": "\u2728 Georgette vs Chiffon | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
    "ins": {
-    "reach": 6,
-    "views": 8,
+    "reach": 7,
+    "views": 10,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2079,
-    "ig_reels_video_view_total_time": 14556
+    "ig_reels_avg_watch_time": 2132,
+    "ig_reels_video_view_total_time": 17059
    }
   },
   {
@@ -275,13 +313,13 @@
    "name": "Colours: Mul Chanderi Anarkali Suit Set",
    "cap": "Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi \ud83d\udc9b\ud83d\udc9a\ud83d\udc97\n\n1. Haldi: Silk Blend Patola Style Saree\n \ud83d\udecd\ufe0f alvax.in/product/silk",
    "ins": {
-    "reach": 22,
-    "views": 30,
+    "reach": 23,
+    "views": 31,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2175,
-    "ig_reels_video_view_total_time": 50043
+    "ig_reels_avg_watch_time": 2099,
+    "ig_reels_video_view_total_time": 50378
    }
   },
   {
@@ -294,8 +332,8 @@
    "name": "Carousel: Kanchi Cotton Straight Kurti Set",
    "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
    "ins": {
-    "reach": 8,
-    "views": 20,
+    "reach": 10,
+    "views": 28,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
@@ -311,13 +349,13 @@
    "name": "Shop guide: How to shop on AlvaX",
    "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
    "ins": {
-    "reach": 6,
-    "views": 7,
+    "reach": 7,
+    "views": 8,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2129,
-    "ig_reels_video_view_total_time": 14904
+    "ig_reels_avg_watch_time": 1930,
+    "ig_reels_video_view_total_time": 15442
    }
   },
   {
@@ -330,13 +368,13 @@
    "name": "Challenge Day 10: Georgette Floral Gown Dress",
    "cap": "Georgette Floral Gown Dress \ud83d\udc57 | Clothing Business Challenge Day 10/365 \ud83d\ude80\nZero se brand banane ka safar, live! \ud83d\udd25\n\nAaj ",
    "ins": {
-    "reach": 42,
-    "views": 50,
+    "reach": 43,
+    "views": 58,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2788,
-    "ig_reels_video_view_total_time": 125493
+    "ig_reels_avg_watch_time": 2983,
+    "ig_reels_video_view_total_time": 137232
    }
   },
   {
@@ -349,13 +387,13 @@
    "name": "Style tip: Wedding guest outfit rules",
    "cap": "\u2728 Wedding guest outfit rules | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac C",
    "ins": {
-    "reach": 15,
-    "views": 17,
+    "reach": 16,
+    "views": 18,
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 1436,
-    "ig_reels_video_view_total_time": 25849
+    "ig_reels_avg_watch_time": 1466,
+    "ig_reels_video_view_total_time": 27857
    }
   },
   {
@@ -375,42 +413,6 @@
     "total_interactions": 1,
     "ig_reels_avg_watch_time": 2252,
     "ig_reels_video_view_total_time": 29284
-   }
-  },
-  {
-   "id": "18126007880075730",
-   "at": "2026-12-23T05:31:55+0000",
-   "type": "FEED",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/p/DhR4ikvmI1l/",
-   "name": "Carousel: Doremon Crush Embroidered Gown",
-   "cap": "Doremon Crush Embroidered Gown: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c S",
-   "ins": {
-    "reach": 8,
-    "views": 23,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1
-   }
-  },
-  {
-   "id": "17960715690291938",
-   "at": "2026-12-22T16:51:20+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhQgVgzP1b4/",
-   "name": "",
-   "cap": "",
-   "ins": {
-    "reach": 10,
-    "views": 11,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 4798,
-    "ig_reels_video_view_total_time": 62385
    }
   }
  ],
