@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798608233123,
+ "at": 1798632777313,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 110,
-  "follows_count": 66,
-  "media_count": 57,
+  "followers_count": 112,
+  "follows_count": 69,
+  "media_count": 59,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-28",
-    "v": 46
+    "d": "2026-12-29",
+    "v": 28
    },
    {
-    "d": "2026-12-29",
-    "v": 23
+    "d": "2026-12-30",
+    "v": 6
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-28",
-    "v": 4
+    "d": "2026-12-29",
+    "v": 0
    },
    {
-    "d": "2026-12-29",
+    "d": "2026-12-30",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 392,
-  "accounts_engaged": 5,
+  "views": 143,
+  "accounts_engaged": 4,
   "profile_links_taps": 0,
-  "total_interactions": 16
+  "total_interactions": 7
  },
  "media": [
+  {
+   "id": "17960974839341799",
+   "at": "2026-12-30T11:31:54+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhkjPldTMeV/",
+   "name": "Story: 20261230-pm-009b-boutique-tasar-lehenga",
+   "cap": "Ek lehenga, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nLehenga Set\n1 Poly kotha tasar lehenga\n2 Carika silk dupatta\n3 Zari",
+   "ins": {
+    "reach": 2,
+    "views": 9,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 4033,
+    "ig_reels_video_view_total_time": 8067
+   }
+  },
+  {
+   "id": "17920914522663561",
+   "at": "2026-12-30T05:32:10+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhj6EsXq5SA/",
+   "name": "Story: 20261230-am-009-boutique-sitara-saree",
+   "cap": "Ek saree, 7 rang! \u2728 Aapka favourite number kaunsa?\n\nMost Ever Gorgeous Space Silk Saree With Attractive Blouse Piece\n\u2022 S",
+   "ins": {
+    "reach": 6,
+    "views": 7,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 6577,
+    "ig_reels_video_view_total_time": 52619
+   }
+  },
   {
    "id": "18020364002995057",
    "at": "2026-12-29T11:32:42+0000",
@@ -47,13 +85,13 @@
    "name": "Story: 20261229-pm-008-boutique-haathi-lehenga",
    "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Zari Woven Lehenga Set\n\u2022 Zari woven border, haathi ke desi",
    "ins": {
-    "reach": 19,
-    "views": 23,
+    "reach": 22,
+    "views": 26,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 6400,
-    "ig_reels_video_view_total_time": 121618
+    "ig_reels_avg_watch_time": 6354,
+    "ig_reels_video_view_total_time": 139792
    }
   },
   {
@@ -142,13 +180,13 @@
    "name": "Story: 203-narayanpet-mummy",
    "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
    "ins": {
-    "reach": 25,
-    "views": 28,
+    "reach": 26,
+    "views": 29,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 3095,
-    "ig_reels_video_view_total_time": 95970
+    "ig_reels_avg_watch_time": 3026,
+    "ig_reels_video_view_total_time": 96835
    }
   },
   {
@@ -199,7 +237,7 @@
    "name": "Colours: Silk Satin Lehenga Set",
    "cap": "Budget-friendly wedding season picks \u2728 1, 2 ya 3?\n\n1. Satin Silk Sequinned Saree\n \ud83d\udecd\ufe0f alvax.in/product/satin-silk-sequin",
    "ins": {
-    "reach": 21,
+    "reach": 22,
     "views": 28,
     "saved": 0,
     "shares": 0,
@@ -275,13 +313,13 @@
    "name": "Challenge Day 11: Embroidered Chinon Moss Lehenga Choli Set",
    "cap": "Embroidered Chinon Moss Lehenga Choli Set \ud83d\udc57 | Clothing Business Challenge Day 11/365 \ud83d\ude80\nEk saal, 365 products, ek sapna",
    "ins": {
-    "reach": 15,
-    "views": 20,
+    "reach": 16,
+    "views": 21,
     "saved": 0,
     "shares": 0,
     "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2499,
-    "ig_reels_video_view_total_time": 39994
+    "ig_reels_avg_watch_time": 2396,
+    "ig_reels_video_view_total_time": 40745
    }
   },
   {
@@ -375,44 +413,6 @@
     "total_interactions": 4,
     "ig_reels_avg_watch_time": 2983,
     "ig_reels_video_view_total_time": 137232
-   }
-  },
-  {
-   "id": "18113472140573243",
-   "at": "2026-12-23T11:33:55+0000",
-   "type": "REELS",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhSh6FKgnGP/",
-   "name": "Style tip: Wedding guest outfit rules",
-   "cap": "\u2728 Wedding guest outfit rules | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac C",
-   "ins": {
-    "reach": 17,
-    "views": 21,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 0,
-    "ig_reels_avg_watch_time": 1779,
-    "ig_reels_video_view_total_time": 35585
-   }
-  },
-  {
-   "id": "18442638169176606",
-   "at": "2026-12-23T07:36:05+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhSGsWrhDMH/",
-   "name": "Colours: Cotton Embroidered Kurti & Pant Set",
-   "cap": "Cotton Embroidered Kurti & Pant Set in 2 colours\nPick your colour: 1 to 2\n\n1. Off White\n2. Black\n\n\ud83d\udc47 Comment your colour",
-   "ins": {
-    "reach": 10,
-    "views": 11,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2252,
-    "ig_reels_video_view_total_time": 29284
    }
   }
  ],

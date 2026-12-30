@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-30, 10:53 India)
+# @alvax.in daily growth report (2026-12-30, 17:42 India)
 
 ## Alerts
 - No Challenge reel logged since 2026-12-27.
@@ -19,41 +19,41 @@
 | 2026-12-27 | 103 | 51 | 53 |
 | 2026-12-28 | 106 | 59 | 55 |
 | 2026-12-29 | 109 | 63 | 57 |
-| 2026-12-30 | 110 | 66 | 57 |
+| 2026-12-30 | 112 | 69 | 59 |
 
-Account reach by day: 2026-12-28: 46, 2026-12-29: 23
+Account reach by day: 2026-12-29: 28, 2026-12-30: 6
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 23 | 19 | 0 | 0 | 6.4 |
+| 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 1 | 0 | 9 | 2 | 0 | 0 | 4.0 |
+| 2026-12-30T05:32 | [Story: 20261230-am-009-boutique-sitara-saree](https://www.instagram.com/reel/Dhj6EsXq5SA/) | 1 | 0 | 7 | 6 | 0 | 0 | 6.6 |
+| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 26 | 22 | 0 | 0 | 6.4 |
 | 2026-12-29T05:47 | [Story: 20261229-am-007-boutique-anarkali](https://www.instagram.com/reel/DhhXCNVBKC7/) | 2 | 0 | 18 | 16 | 0 | 0 | 3.1 |
 | 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 2 | 0 | 38 | 27 | 0 | 0 | 2.5 |
 | 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 3 | 0 | 41 | 33 | 0 | 0 | 3.0 |
 | 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 2 | 0 | 17 | 13 | 0 | 0 | 4.2 |
-| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 4 | 0 | 28 | 25 | 0 | 0 | 3.1 |
+| 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 4 | 0 | 29 | 26 | 0 | 0 | 3.0 |
 | 2026-12-26T14:31 | [Challenge Day 13: Rangoli Crush Anarkali](https://www.instagram.com/reel/DhakmQ9BwP4/) | 3 | 0 | 15 | 14 | 0 | 0 | 3.5 |
 | 2026-12-26T11:47 | [Story: 202-kalamkari-gown](https://www.instagram.com/reel/DhaR0GBprgD/) | 2 | 0 | 16 | 14 | 0 | 0 | 4.2 |
-| 2026-12-26T07:47 | [Colours: Silk Satin Lehenga Set](https://www.instagram.com/reel/DhZ2X8kNfHG/) | 2 | 0 | 28 | 21 | 0 | 0 | 2.7 |
+| 2026-12-26T07:47 | [Colours: Silk Satin Lehenga Set](https://www.instagram.com/reel/DhZ2X8kNfHG/) | 2 | 0 | 28 | 22 | 0 | 0 | 2.7 |
 | 2026-12-25T14:29 | [Challenge Day 12: Rangoli Silk Gown with Dupatta](https://www.instagram.com/reel/DhX_njzgZmM/) | 2 | 0 | 24 | 20 | 0 | 0 | 1.8 |
 | 2026-12-25T11:35 | [Style tip: How to care for silk](https://www.instagram.com/reel/DhXrtCLzr9P/) | 2 | 0 | 14 | 11 | 0 | 0 | 1.9 |
 | 2026-12-25T07:37 | [Colours: Anarkali Set](https://www.instagram.com/reel/DhXQdfxIKvo/) | 1 | 0 | 12 | 8 | 0 | 0 | 1.4 |
-| 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 2 | 0 | 20 | 15 | 0 | 0 | 2.5 |
+| 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 2 | 0 | 21 | 16 | 0 | 0 | 2.4 |
 | 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 1 | 0 | 14 | 8 | 0 | 0 | 3.2 |
 | 2026-12-24T08:04 | [Colours: Mul Chanderi Anarkali Suit Set](https://www.instagram.com/reel/DhUusNuqc4b/) | 1 | 0 | 32 | 24 | 0 | 0 | 2.1 |
 | 2026-12-24T05:30 | [Carousel: Kanchi Cotton Straight Kurti Set](https://www.instagram.com/p/DhUdOdyjSML/) | 0 | 0 | 31 | 10 | 0 | 0 |  |
 | 2026-12-23T16:36 | [Shop guide: How to shop on AlvaX](https://www.instagram.com/reel/DhTEcR7BvDZ/) | 1 | 0 | 8 | 7 | 0 | 0 | 1.9 |
 | 2026-12-23T14:28 | [Challenge Day 10: Georgette Floral Gown Dress](https://www.instagram.com/reel/DhS12KxKzw6/) | 4 | 0 | 58 | 43 | 0 | 0 | 3.0 |
-| 2026-12-23T11:33 | [Style tip: Wedding guest outfit rules](https://www.instagram.com/reel/DhSh6FKgnGP/) | 0 | 0 | 21 | 17 | 0 | 0 | 1.8 |
-| 2026-12-23T07:36 | [Colours: Cotton Embroidered Kurti & Pant Set](https://www.instagram.com/reel/DhSGsWrhDMH/) | 1 | 0 | 11 | 10 | 0 | 0 | 2.3 |
 
 ## Tuning now
 ```
 {
  "hook_weights": [
-  0.88,
-  1.29,
-  1.23
+  0.86,
+  1.26,
+  1.21
  ],
  "updated": "2026-12-30",
  "why": "14 challenge reels scored by views+saves+shares"
