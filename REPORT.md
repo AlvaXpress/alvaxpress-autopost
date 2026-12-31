@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-30, 17:43 India)
+# @alvax.in daily growth report (2026-12-31, 10:54 India)
 
 ## Alerts
 - No Challenge reel logged since 2026-12-27.
@@ -6,7 +6,6 @@
 ## Followers by day
 | Date | Followers | Following | Posts |
 |---|---|---|---|
-| 2026-12-17 | 24 | 31 | 14 |
 | 2026-12-18 | 27 | 37 | 15 |
 | 2026-12-19 | 28 | 40 | 17 |
 | 2026-12-20 | 29 | 42 | 21 |
@@ -20,19 +19,20 @@
 | 2026-12-28 | 106 | 59 | 55 |
 | 2026-12-29 | 109 | 63 | 57 |
 | 2026-12-30 | 112 | 69 | 59 |
+| 2026-12-31 | 112 | 69 | 59 |
 
-Account reach by day: 2026-12-29: 28, 2026-12-30: 6
+Account reach by day: 2026-12-29: 28, 2026-12-30: 20
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 2 | 0 | 9 | 2 | 0 | 0 | 4.0 |
-| 2026-12-30T05:32 | [Story: 20261230-am-009-boutique-sitara-saree](https://www.instagram.com/reel/Dhj6EsXq5SA/) | 1 | 0 | 7 | 6 | 0 | 0 | 6.6 |
-| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 26 | 22 | 0 | 0 | 6.4 |
+| 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 4 | 0 | 25 | 18 | 0 | 0 | 3.3 |
+| 2026-12-30T05:32 | [Story: 20261230-am-009-boutique-sitara-saree](https://www.instagram.com/reel/Dhj6EsXq5SA/) | 2 | 0 | 10 | 9 | 0 | 0 | 5.4 |
+| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 27 | 23 | 0 | 0 | 6.1 |
 | 2026-12-29T05:47 | [Story: 20261229-am-007-boutique-anarkali](https://www.instagram.com/reel/DhhXCNVBKC7/) | 2 | 0 | 18 | 16 | 0 | 0 | 3.1 |
 | 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 2 | 0 | 38 | 27 | 0 | 0 | 2.5 |
 | 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 3 | 0 | 41 | 33 | 0 | 0 | 3.0 |
-| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 2 | 0 | 17 | 13 | 0 | 0 | 4.2 |
+| 2026-12-27T14:25 | [Challenge Day 14: Viscose Jacquard Lehenga Choli](https://www.instagram.com/reel/DhdIveMyPpV/) | 2 | 0 | 18 | 14 | 0 | 0 | 4.0 |
 | 2026-12-27T11:32 | [Story: 203-narayanpet-mummy](https://www.instagram.com/reel/Dhc0_CaNcHa/) | 4 | 0 | 29 | 26 | 0 | 0 | 3.0 |
 | 2026-12-26T14:31 | [Challenge Day 13: Rangoli Crush Anarkali](https://www.instagram.com/reel/DhakmQ9BwP4/) | 3 | 0 | 15 | 14 | 0 | 0 | 3.5 |
 | 2026-12-26T11:47 | [Story: 202-kalamkari-gown](https://www.instagram.com/reel/DhaR0GBprgD/) | 2 | 0 | 16 | 14 | 0 | 0 | 4.2 |
@@ -53,9 +53,9 @@ Account reach by day: 2026-12-29: 28, 2026-12-30: 6
  "hook_weights": [
   0.86,
   1.26,
-  1.21
+  1.22
  ],
- "updated": "2026-12-30",
+ "updated": "2026-12-31",
  "why": "14 challenge reels scored by views+saves+shares"
 }
 ```
