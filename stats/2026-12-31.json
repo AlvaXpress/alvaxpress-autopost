@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798694650248,
+ "at": 1798720849992,
  "account": {
   "id": "17841438606065314",
   "followers_count": 112,
   "follows_count": 69,
-  "media_count": 59,
+  "media_count": 61,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-29",
-    "v": 28
+    "d": "2026-12-30",
+    "v": 63
    },
    {
-    "d": "2026-12-30",
-    "v": 20
+    "d": "2026-12-31",
+    "v": 15
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-29",
-    "v": 4
+    "d": "2026-12-30",
+    "v": 0
    },
    {
-    "d": "2026-12-30",
+    "d": "2026-12-31",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 172,
+  "views": 115,
   "accounts_engaged": 5,
   "profile_links_taps": 0,
-  "total_interactions": 11
+  "total_interactions": 9
  },
  "media": [
+  {
+   "id": "18085602782738252",
+   "at": "2026-12-31T11:31:53+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhnICQVpxuO/",
+   "name": "Story: 20261231-pm-010b-boutique-gulabi-anarkali",
+   "cap": "Ek anarkali, 7 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nAnarkali Set\n1 Georgette gown, gulabi shades\n2 Sundar gala\n3 Full ",
+   "ins": {
+    "reach": 3,
+    "views": 5,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 1968,
+    "ig_reels_video_view_total_time": 5904
+   }
+  },
+  {
+   "id": "18064018997805650",
+   "at": "2026-12-31T05:31:47+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhme06AgOK0/",
+   "name": "Story: 20261231-am-010-boutique-kanjivaram-lehenga",
+   "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nKanjivaram Silk Lehenga Set\n\u2022 Kanjivaram silk, zari weaving\n\u2022 3 me",
+   "ins": {
+    "reach": 63,
+    "views": 71,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 2156,
+    "ig_reels_video_view_total_time": 140157
+   }
+  },
   {
    "id": "17960974839341799",
    "at": "2026-12-30T11:31:54+0000",
@@ -375,44 +413,6 @@
     "saved": 0,
     "shares": 0,
     "total_interactions": 0
-   }
-  },
-  {
-   "id": "17954594004349871",
-   "at": "2026-12-23T16:36:13+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhTEcR7BvDZ/",
-   "name": "Shop guide: How to shop on AlvaX",
-   "cap": "\ud83d\udecd\ufe0f How to shop on AlvaX in 30 seconds\n\n1\ufe0f\u20e3 Open alvax.in\n2\ufe0f\u20e3 Search what you love\n3\ufe0f\u20e3 Pick a style and your size\n4\ufe0f\u20e3 Ad",
-   "ins": {
-    "reach": 7,
-    "views": 8,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 1930,
-    "ig_reels_video_view_total_time": 15442
-   }
-  },
-  {
-   "id": "18187608322467874",
-   "at": "2026-12-23T14:28:09+0000",
-   "type": "REELS",
-   "likes": 4,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhS12KxKzw6/",
-   "name": "Challenge Day 10: Georgette Floral Gown Dress",
-   "cap": "Georgette Floral Gown Dress \ud83d\udc57 | Clothing Business Challenge Day 10/365 \ud83d\ude80\nZero se brand banane ka safar, live! \ud83d\udd25\n\nAaj ",
-   "ins": {
-    "reach": 43,
-    "views": 58,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2983,
-    "ig_reels_video_view_total_time": 137232
    }
   }
  ],

@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2026-12-31, 10:54 India)
+# @alvax.in daily growth report (2026-12-31, 18:10 India)
 
 ## Alerts
 - No Challenge reel logged since 2026-12-27.
@@ -19,13 +19,15 @@
 | 2026-12-28 | 106 | 59 | 55 |
 | 2026-12-29 | 109 | 63 | 57 |
 | 2026-12-30 | 112 | 69 | 59 |
-| 2026-12-31 | 112 | 69 | 59 |
+| 2026-12-31 | 112 | 69 | 61 |
 
-Account reach by day: 2026-12-29: 28, 2026-12-30: 20
+Account reach by day: 2026-12-30: 63, 2026-12-31: 15
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
+| 2026-12-31T11:31 | [Story: 20261231-pm-010b-boutique-gulabi-anarkali](https://www.instagram.com/reel/DhnICQVpxuO/) | 1 | 0 | 5 | 3 | 0 | 0 | 2.0 |
+| 2026-12-31T05:31 | [Story: 20261231-am-010-boutique-kanjivaram-lehenga](https://www.instagram.com/reel/Dhme06AgOK0/) | 3 | 0 | 71 | 63 | 0 | 0 | 2.2 |
 | 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 4 | 0 | 25 | 18 | 0 | 0 | 3.3 |
 | 2026-12-30T05:32 | [Story: 20261230-am-009-boutique-sitara-saree](https://www.instagram.com/reel/Dhj6EsXq5SA/) | 2 | 0 | 10 | 9 | 0 | 0 | 5.4 |
 | 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 27 | 23 | 0 | 0 | 6.1 |
@@ -44,8 +46,6 @@ Account reach by day: 2026-12-29: 28, 2026-12-30: 20
 | 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 1 | 0 | 14 | 8 | 0 | 0 | 3.2 |
 | 2026-12-24T08:04 | [Colours: Mul Chanderi Anarkali Suit Set](https://www.instagram.com/reel/DhUusNuqc4b/) | 1 | 0 | 32 | 24 | 0 | 0 | 2.1 |
 | 2026-12-24T05:30 | [Carousel: Kanchi Cotton Straight Kurti Set](https://www.instagram.com/p/DhUdOdyjSML/) | 0 | 0 | 31 | 10 | 0 | 0 |  |
-| 2026-12-23T16:36 | [Shop guide: How to shop on AlvaX](https://www.instagram.com/reel/DhTEcR7BvDZ/) | 1 | 0 | 8 | 7 | 0 | 0 | 1.9 |
-| 2026-12-23T14:28 | [Challenge Day 10: Georgette Floral Gown Dress](https://www.instagram.com/reel/DhS12KxKzw6/) | 4 | 0 | 58 | 43 | 0 | 0 | 3.0 |
 
 ## Tuning now
 ```
