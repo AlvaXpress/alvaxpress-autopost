@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798781027502,
+ "at": 1798808904771,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 113,
-  "follows_count": 69,
-  "media_count": 61,
+  "followers_count": 112,
+  "follows_count": 68,
+  "media_count": 63,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-30",
-    "v": 63
+    "d": "2026-12-31",
+    "v": 36
    },
    {
-    "d": "2026-12-31",
-    "v": 35
+    "d": "2027-01-01",
+    "v": 6
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-30",
+    "d": "2026-12-31",
     "v": 0
    },
    {
-    "d": "2026-12-31",
+    "d": "2027-01-01",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 148,
-  "accounts_engaged": 6,
+  "views": 74,
+  "accounts_engaged": 2,
   "profile_links_taps": 0,
-  "total_interactions": 10
+  "total_interactions": 3
  },
  "media": [
+  {
+   "id": "18133152179489975",
+   "at": "2027-01-01T11:31:36+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhpszHFhSX_/",
+   "name": "Story: 20270101-pm-012-boutique-zari-lehenga",
+   "cap": "Ek lehenga, 7 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Georgette  with heavy zari border lengha\n\u2022 Viscose georget",
+   "ins": {
+    "reach": 4,
+    "views": 7,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 3314,
+    "ig_reels_video_view_total_time": 9943
+   }
+  },
+  {
+   "id": "18133086319891308",
+   "at": "2027-01-01T05:32:27+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhpDooRN4Hr/",
+   "name": "Story: 20270101-am-011-boutique-textured-saree",
+   "cap": "Ek saree, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nElegant Textured Saree with Floral Printed Blouse\n\u2022 Halki textured s",
+   "ins": {
+    "reach": 6,
+    "views": 13,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 7458,
+    "ig_reels_video_view_total_time": 59667
+   }
+  },
   {
    "id": "18085602782738252",
    "at": "2026-12-31T11:31:53+0000",
@@ -47,13 +85,13 @@
    "name": "Story: 20261231-pm-010b-boutique-gulabi-anarkali",
    "cap": "Ek anarkali, 7 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nAnarkali Set\n1 Georgette gown, gulabi shades\n2 Sundar gala\n3 Full ",
    "ins": {
-    "reach": 9,
-    "views": 13,
+    "reach": 10,
+    "views": 14,
     "saved": 0,
     "shares": 0,
     "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2203,
-    "ig_reels_video_view_total_time": 26443
+    "ig_reels_avg_watch_time": 2096,
+    "ig_reels_video_view_total_time": 27260
    }
   },
   {
@@ -67,12 +105,12 @@
    "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nKanjivaram Silk Lehenga Set\n\u2022 Kanjivaram silk, zari weaving\n\u2022 3 me",
    "ins": {
     "reach": 77,
-    "views": 87,
+    "views": 88,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2087,
-    "ig_reels_video_view_total_time": 166967
+    "ig_reels_avg_watch_time": 2119,
+    "ig_reels_video_view_total_time": 171701
    }
   },
   {
@@ -85,13 +123,13 @@
    "name": "Story: 20261230-pm-009b-boutique-tasar-lehenga",
    "cap": "Ek lehenga, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nLehenga Set\n1 Poly kotha tasar lehenga\n2 Carika silk dupatta\n3 Zari",
    "ins": {
-    "reach": 21,
+    "reach": 22,
     "views": 29,
     "saved": 0,
     "shares": 0,
     "total_interactions": 5,
-    "ig_reels_avg_watch_time": 3795,
-    "ig_reels_video_view_total_time": 91085
+    "ig_reels_avg_watch_time": 3748,
+    "ig_reels_video_view_total_time": 93709
    }
   },
   {
@@ -123,13 +161,13 @@
    "name": "Story: 20261229-pm-008-boutique-haathi-lehenga",
    "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Zari Woven Lehenga Set\n\u2022 Zari woven border, haathi ke desi",
    "ins": {
-    "reach": 24,
-    "views": 28,
+    "reach": 25,
+    "views": 29,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 5916,
-    "ig_reels_video_view_total_time": 141985
+    "ig_reels_avg_watch_time": 5710,
+    "ig_reels_video_view_total_time": 142752
    }
   },
   {
@@ -377,42 +415,6 @@
     "total_interactions": 1,
     "ig_reels_avg_watch_time": 3220,
     "ig_reels_video_view_total_time": 28981
-   }
-  },
-  {
-   "id": "18459594595131042",
-   "at": "2026-12-24T08:04:06+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhUusNuqc4b/",
-   "name": "Colours: Mul Chanderi Anarkali Suit Set",
-   "cap": "Haldi, Mehendi, Sangeet: 3 looks for 1 shaadi \ud83d\udc9b\ud83d\udc9a\ud83d\udc97\n\n1. Haldi: Silk Blend Patola Style Saree\n \ud83d\udecd\ufe0f alvax.in/product/silk",
-   "ins": {
-    "reach": 24,
-    "views": 32,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 2058,
-    "ig_reels_video_view_total_time": 51454
-   }
-  },
-  {
-   "id": "18134989510884631",
-   "at": "2026-12-24T05:30:57+0000",
-   "type": "FEED",
-   "likes": 0,
-   "comments": 0,
-   "link": "https://www.instagram.com/p/DhUdOdyjSML/",
-   "name": "Carousel: Kanchi Cotton Straight Kurti Set",
-   "cap": "Kanchi Cotton Straight Kurti Set: which look is yours? 1 to 5 \ud83d\udc47\n\nSwipe to see all 5 looks, then comment your number.\n\ud83d\udc8c",
-   "ins": {
-    "reach": 10,
-    "views": 31,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 0
    }
   }
  ],

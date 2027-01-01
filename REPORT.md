@@ -1,4 +1,4 @@
-# @alvax.in daily growth report (2027-01-01, 10:53 India)
+# @alvax.in daily growth report (2027-01-01, 18:38 India)
 
 ## Alerts
 - No Challenge reel logged since 2026-12-27.
@@ -19,18 +19,20 @@
 | 2026-12-29 | 109 | 63 | 57 |
 | 2026-12-30 | 112 | 69 | 59 |
 | 2026-12-31 | 112 | 69 | 61 |
-| 2027-01-01 | 113 | 69 | 61 |
+| 2027-01-01 | 112 | 68 | 63 |
 
-Account reach by day: 2026-12-30: 63, 2026-12-31: 35
+Account reach by day: 2026-12-31: 36, 2027-01-01: 6
 
 ## Last posts
 | Posted (UTC) | Name | Likes | Comments | Views | Reach | Saves | Shares | Avg watch s |
 |---|---|---|---|---|---|---|---|---|
-| 2026-12-31T11:31 | [Story: 20261231-pm-010b-boutique-gulabi-anarkali](https://www.instagram.com/reel/DhnICQVpxuO/) | 1 | 0 | 13 | 9 | 0 | 0 | 2.2 |
-| 2026-12-31T05:31 | [Story: 20261231-am-010-boutique-kanjivaram-lehenga](https://www.instagram.com/reel/Dhme06AgOK0/) | 3 | 0 | 87 | 77 | 0 | 0 | 2.1 |
-| 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 4 | 0 | 29 | 21 | 0 | 0 | 3.8 |
+| 2027-01-01T11:31 | [Story: 20270101-pm-012-boutique-zari-lehenga](https://www.instagram.com/reel/DhpszHFhSX_/) | 0 | 0 | 7 | 4 | 0 | 0 | 3.3 |
+| 2027-01-01T05:32 | [Story: 20270101-am-011-boutique-textured-saree](https://www.instagram.com/reel/DhpDooRN4Hr/) | 0 | 0 | 13 | 6 | 0 | 0 | 7.5 |
+| 2026-12-31T11:31 | [Story: 20261231-pm-010b-boutique-gulabi-anarkali](https://www.instagram.com/reel/DhnICQVpxuO/) | 1 | 0 | 14 | 10 | 0 | 0 | 2.1 |
+| 2026-12-31T05:31 | [Story: 20261231-am-010-boutique-kanjivaram-lehenga](https://www.instagram.com/reel/Dhme06AgOK0/) | 3 | 0 | 88 | 77 | 0 | 0 | 2.1 |
+| 2026-12-30T11:31 | [Story: 20261230-pm-009b-boutique-tasar-lehenga](https://www.instagram.com/reel/DhkjPldTMeV/) | 4 | 0 | 29 | 22 | 0 | 0 | 3.7 |
 | 2026-12-30T05:32 | [Story: 20261230-am-009-boutique-sitara-saree](https://www.instagram.com/reel/Dhj6EsXq5SA/) | 2 | 0 | 10 | 9 | 0 | 0 | 5.4 |
-| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 28 | 24 | 0 | 0 | 5.9 |
+| 2026-12-29T11:32 | [Story: 20261229-pm-008-boutique-haathi-lehenga](https://www.instagram.com/reel/Dhh-jMsSxMe/) | 3 | 0 | 29 | 25 | 0 | 0 | 5.7 |
 | 2026-12-29T05:47 | [Story: 20261229-am-007-boutique-anarkali](https://www.instagram.com/reel/DhhXCNVBKC7/) | 2 | 0 | 18 | 16 | 0 | 0 | 3.1 |
 | 2026-12-28T11:32 | [Story: pm-006-boutique-saree](https://www.instagram.com/reel/DhfZu30gtpL/) | 2 | 0 | 38 | 27 | 0 | 0 | 2.5 |
 | 2026-12-28T06:59 | [Story: am-007b-boutique-star-gown](https://www.instagram.com/reel/Dhe6h7Wh2xr/) | 3 | 0 | 41 | 33 | 0 | 0 | 3.0 |
@@ -44,8 +46,6 @@ Account reach by day: 2026-12-30: 63, 2026-12-31: 35
 | 2026-12-25T07:37 | [Colours: Anarkali Set](https://www.instagram.com/reel/DhXQdfxIKvo/) | 1 | 0 | 12 | 8 | 0 | 0 | 1.4 |
 | 2026-12-24T14:28 | [Challenge Day 11: Embroidered Chinon Moss Lehenga ](https://www.instagram.com/reel/DhVau9jBCRt/) | 2 | 0 | 21 | 16 | 0 | 0 | 2.4 |
 | 2026-12-24T11:34 | [Style tip: Georgette vs Chiffon](https://www.instagram.com/reel/DhVGt9wB4TZ/) | 1 | 0 | 14 | 8 | 0 | 0 | 3.2 |
-| 2026-12-24T08:04 | [Colours: Mul Chanderi Anarkali Suit Set](https://www.instagram.com/reel/DhUusNuqc4b/) | 1 | 0 | 32 | 24 | 0 | 0 | 2.1 |
-| 2026-12-24T05:30 | [Carousel: Kanchi Cotton Straight Kurti Set](https://www.instagram.com/p/DhUdOdyjSML/) | 0 | 0 | 31 | 10 | 0 | 0 |  |
 
 ## Tuning now
 ```
