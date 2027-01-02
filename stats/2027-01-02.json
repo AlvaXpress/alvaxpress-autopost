@@ -1,42 +1,80 @@
 {
  "ok": true,
- "at": 1798867426629,
+ "at": 1798890204945,
  "account": {
   "id": "17841438606065314",
-  "followers_count": 112,
-  "follows_count": 69,
-  "media_count": 63,
+  "followers_count": 114,
+  "follows_count": 71,
+  "media_count": 65,
   "username": "alvax.in"
  },
  "daily": {
   "reach": [
    {
-    "d": "2026-12-31",
-    "v": 36
+    "d": "2027-01-01",
+    "v": 24
    },
    {
-    "d": "2027-01-01",
-    "v": 13
+    "d": "2027-01-02",
+    "v": 6
    }
   ],
   "follower_count": [
    {
-    "d": "2026-12-31",
-    "v": 1
+    "d": "2027-01-01",
+    "v": 0
    },
    {
-    "d": "2027-01-01",
+    "d": "2027-01-02",
     "v": 0
    }
   ]
  },
  "today": {
-  "views": 93,
-  "accounts_engaged": 2,
+  "views": 49,
+  "accounts_engaged": 1,
   "profile_links_taps": 0,
-  "total_interactions": 4
+  "total_interactions": 2
  },
  "media": [
+  {
+   "id": "18010901832041871",
+   "at": "2027-01-02T11:32:54+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhsRr0pBQvj/",
+   "name": "Story: 20270102-pm-017-boutique-silk-cotton-kurti",
+   "cap": "Ek kurti set, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nSilk Cotton Kurti Set with Dupatta\n\u2022 Silk cotton kurti, zari con",
+   "ins": {
+    "reach": 0,
+    "views": 0,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 0,
+    "ig_reels_video_view_total_time": 0
+   }
+  },
+  {
+   "id": "17888566116630194",
+   "at": "2027-01-02T05:31:49+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhrobPRhNYo/",
+   "name": "Story: 20270102-am-016-boutique-space-lehenga",
+   "cap": "Ek lehenga, 7 rang! \u2728 Aapka favourite number kaunsa?\n\nSpace Silk Embroidered Lehenga Choli Set\n\u2022 Space silk lehenga, 3 m",
+   "ins": {
+    "reach": 16,
+    "views": 17,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2021,
+    "ig_reels_video_view_total_time": 34360
+   }
+  },
   {
    "id": "18133152179489975",
    "at": "2027-01-01T11:31:36+0000",
@@ -71,8 +109,8 @@
     "saved": 0,
     "shares": 0,
     "total_interactions": 0,
-    "ig_reels_avg_watch_time": 7179,
-    "ig_reels_video_view_total_time": 71798
+    "ig_reels_avg_watch_time": 7358,
+    "ig_reels_video_view_total_time": 80939
    }
   },
   {
@@ -104,13 +142,13 @@
    "name": "Story: 20261231-am-010-boutique-kanjivaram-lehenga",
    "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nKanjivaram Silk Lehenga Set\n\u2022 Kanjivaram silk, zari weaving\n\u2022 3 me",
    "ins": {
-    "reach": 79,
-    "views": 89,
+    "reach": 81,
+    "views": 91,
     "saved": 0,
     "shares": 0,
     "total_interactions": 4,
-    "ig_reels_avg_watch_time": 2139,
-    "ig_reels_video_view_total_time": 177553
+    "ig_reels_avg_watch_time": 2361,
+    "ig_reels_video_view_total_time": 200714
    }
   },
   {
@@ -377,44 +415,6 @@
     "total_interactions": 1,
     "ig_reels_avg_watch_time": 1354,
     "ig_reels_video_view_total_time": 10836
-   }
-  },
-  {
-   "id": "18161247133490244",
-   "at": "2026-12-24T14:28:56+0000",
-   "type": "REELS",
-   "likes": 2,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhVau9jBCRt/",
-   "name": "Challenge Day 11: Embroidered Chinon Moss Lehenga Choli Set",
-   "cap": "Embroidered Chinon Moss Lehenga Choli Set \ud83d\udc57 | Clothing Business Challenge Day 11/365 \ud83d\ude80\nEk saal, 365 products, ek sapna",
-   "ins": {
-    "reach": 16,
-    "views": 21,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 2,
-    "ig_reels_avg_watch_time": 2396,
-    "ig_reels_video_view_total_time": 40745
-   }
-  },
-  {
-   "id": "18098570525359695",
-   "at": "2026-12-24T11:34:39+0000",
-   "type": "REELS",
-   "likes": 1,
-   "comments": 0,
-   "link": "https://www.instagram.com/reel/DhVGt9wB4TZ/",
-   "name": "Style tip: Georgette vs Chiffon",
-   "cap": "\u2728 Georgette vs Chiffon | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
-   "ins": {
-    "reach": 8,
-    "views": 14,
-    "saved": 0,
-    "shares": 0,
-    "total_interactions": 1,
-    "ig_reels_avg_watch_time": 3220,
-    "ig_reels_video_view_total_time": 28981
    }
   }
  ],
