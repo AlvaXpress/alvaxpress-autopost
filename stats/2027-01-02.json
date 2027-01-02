@@ -1,0 +1,440 @@
+{
+ "ok": true,
+ "at": 1798867426629,
+ "account": {
+  "id": "17841438606065314",
+  "followers_count": 112,
+  "follows_count": 69,
+  "media_count": 63,
+  "username": "alvax.in"
+ },
+ "daily": {
+  "reach": [
+   {
+    "d": "2026-12-31",
+    "v": 36
+   },
+   {
+    "d": "2027-01-01",
+    "v": 13
+   }
+  ],
+  "follower_count": [
+   {
+    "d": "2026-12-31",
+    "v": 1
+   },
+   {
+    "d": "2027-01-01",
+    "v": 0
+   }
+  ]
+ },
+ "today": {
+  "views": 93,
+  "accounts_engaged": 2,
+  "profile_links_taps": 0,
+  "total_interactions": 4
+ },
+ "media": [
+  {
+   "id": "18133152179489975",
+   "at": "2027-01-01T11:31:36+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhpszHFhSX_/",
+   "name": "Story: 20270101-pm-012-boutique-zari-lehenga",
+   "cap": "Ek lehenga, 7 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Georgette  with heavy zari border lengha\n\u2022 Viscose georget",
+   "ins": {
+    "reach": 7,
+    "views": 15,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2968,
+    "ig_reels_video_view_total_time": 23749
+   }
+  },
+  {
+   "id": "18133086319891308",
+   "at": "2027-01-01T05:32:27+0000",
+   "type": "REELS",
+   "likes": 0,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhpDooRN4Hr/",
+   "name": "Story: 20270101-am-011-boutique-textured-saree",
+   "cap": "Ek saree, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nElegant Textured Saree with Floral Printed Blouse\n\u2022 Halki textured s",
+   "ins": {
+    "reach": 8,
+    "views": 16,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 0,
+    "ig_reels_avg_watch_time": 7179,
+    "ig_reels_video_view_total_time": 71798
+   }
+  },
+  {
+   "id": "18085602782738252",
+   "at": "2026-12-31T11:31:53+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhnICQVpxuO/",
+   "name": "Story: 20261231-pm-010b-boutique-gulabi-anarkali",
+   "cap": "Ek anarkali, 7 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nAnarkali Set\n1 Georgette gown, gulabi shades\n2 Sundar gala\n3 Full ",
+   "ins": {
+    "reach": 12,
+    "views": 17,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 2082,
+    "ig_reels_video_view_total_time": 31233
+   }
+  },
+  {
+   "id": "18064018997805650",
+   "at": "2026-12-31T05:31:47+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhme06AgOK0/",
+   "name": "Story: 20261231-am-010-boutique-kanjivaram-lehenga",
+   "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nKanjivaram Silk Lehenga Set\n\u2022 Kanjivaram silk, zari weaving\n\u2022 3 me",
+   "ins": {
+    "reach": 79,
+    "views": 89,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 2139,
+    "ig_reels_video_view_total_time": 177553
+   }
+  },
+  {
+   "id": "17960974839341799",
+   "at": "2026-12-30T11:31:54+0000",
+   "type": "REELS",
+   "likes": 4,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhkjPldTMeV/",
+   "name": "Story: 20261230-pm-009b-boutique-tasar-lehenga",
+   "cap": "Ek lehenga, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nLehenga Set\n1 Poly kotha tasar lehenga\n2 Carika silk dupatta\n3 Zari",
+   "ins": {
+    "reach": 23,
+    "views": 30,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 5,
+    "ig_reels_avg_watch_time": 3653,
+    "ig_reels_video_view_total_time": 94981
+   }
+  },
+  {
+   "id": "17920914522663561",
+   "at": "2026-12-30T05:32:10+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhj6EsXq5SA/",
+   "name": "Story: 20261230-am-009-boutique-sitara-saree",
+   "cap": "Ek saree, 7 rang! \u2728 Aapka favourite number kaunsa?\n\nMost Ever Gorgeous Space Silk Saree With Attractive Blouse Piece\n\u2022 S",
+   "ins": {
+    "reach": 9,
+    "views": 10,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 3,
+    "ig_reels_avg_watch_time": 5377,
+    "ig_reels_video_view_total_time": 64530
+   }
+  },
+  {
+   "id": "18020364002995057",
+   "at": "2026-12-29T11:32:42+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhh-jMsSxMe/",
+   "name": "Story: 20261229-pm-008-boutique-haathi-lehenga",
+   "cap": "Ek lehenga, 8 rang! \u2728 Aapka favourite number kaunsa?\n\nViscose Zari Woven Lehenga Set\n\u2022 Zari woven border, haathi ke desi",
+   "ins": {
+    "reach": 25,
+    "views": 29,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 4,
+    "ig_reels_avg_watch_time": 5710,
+    "ig_reels_video_view_total_time": 142752
+   }
+  },
+  {
+   "id": "18109104893370190",
+   "at": "2026-12-29T05:47:32+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhhXCNVBKC7/",
+   "name": "Story: 20261229-am-007-boutique-anarkali",
+   "cap": "Ek anarkali, 6 rang! \u2728 Aapka favourite number kaunsa?\n\nVAISHU Anarkali\n\u2022 Georgette ka flowing gown, 50+ inch lambai\n\u2022 Ga",
+   "ins": {
+    "reach": 17,
+    "views": 20,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 3081,
+    "ig_reels_video_view_total_time": 61634
+   }
+  },
+  {
+   "id": "18002519061048812",
+   "at": "2026-12-28T11:32:37+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhfZu30gtpL/",
+   "name": "Story: pm-006-boutique-saree",
+   "cap": "Ek saree, 6 rang! \u2728 Aapka favourite number kaunsa?\n\nSpace Silk Embroidered Saree\n\u2022 Pure space silk, velvet jaisi chamak\n",
+   "ins": {
+    "reach": 27,
+    "views": 38,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 3,
+    "ig_reels_avg_watch_time": 2464,
+    "ig_reels_video_view_total_time": 86261
+   }
+  },
+  {
+   "id": "18140039251775089",
+   "at": "2026-12-28T06:59:55+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhe6h7Wh2xr/",
+   "name": "Story: am-007b-boutique-star-gown",
+   "cap": "Ek gown, 6 khoobiyan \u2728 Aapko kaunsi pasand aayi?\n\nSalsa Silk Gown with Pant Set & Dupatta\n1 Salsa silk ka gown\n2 Pyaara ",
+   "ins": {
+    "reach": 33,
+    "views": 41,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 3,
+    "ig_reels_avg_watch_time": 2965,
+    "ig_reels_video_view_total_time": 118600
+   }
+  },
+  {
+   "id": "18161994703521969",
+   "at": "2026-12-27T14:25:38+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhdIveMyPpV/",
+   "name": "Challenge Day 14: Viscose Jacquard Lehenga Choli",
+   "cap": "Viscose Jacquard Lehenga Choli \ud83d\udc57 | Clothing Business Challenge Day 14/365 \ud83d\ude80\nRoz ek naya product, 1 saal tak. Saath cha",
+   "ins": {
+    "reach": 14,
+    "views": 18,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 4022,
+    "ig_reels_video_view_total_time": 88492
+   }
+  },
+  {
+   "id": "18090504989741401",
+   "at": "2026-12-27T11:32:58+0000",
+   "type": "REELS",
+   "likes": 4,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/Dhc0_CaNcHa/",
+   "name": "Story: 203-narayanpet-mummy",
+   "cap": "Mummy: tere paas pehle se 50 saree hain! \ud83d\ude24\nMain: haan, par shaadi waali ek bhi nahi \ud83d\ude48\n...aur end mein twist \ud83d\ude02\n\nNaraya",
+   "ins": {
+    "reach": 26,
+    "views": 29,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 5,
+    "ig_reels_avg_watch_time": 3026,
+    "ig_reels_video_view_total_time": 96835
+   }
+  },
+  {
+   "id": "18100570388445644",
+   "at": "2026-12-26T14:31:22+0000",
+   "type": "REELS",
+   "likes": 3,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhakmQ9BwP4/",
+   "name": "Challenge Day 13: Rangoli Crush Anarkali",
+   "cap": "Rangoli Crush Anarkali \ud83d\udc57 | Clothing Business Challenge Day 13/365 \ud83d\ude80\nDost, maine challenge liya hai: 1 saal mein ek pro",
+   "ins": {
+    "reach": 14,
+    "views": 15,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 3,
+    "ig_reels_avg_watch_time": 3505,
+    "ig_reels_video_view_total_time": 66602
+   }
+  },
+  {
+   "id": "18125421856758633",
+   "at": "2026-12-26T11:47:47+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhaR0GBprgD/",
+   "name": "Story: 202-kalamkari-gown",
+   "cap": "Yeh design ek KALAM (pen) wali puraani kala se aaya hai! \ud83d\udd8b\ufe0f\n\nCotton Kalamkari Anarkali Gown with Dupatta \ud83d\udc57\n\u2022 Pure cott",
+   "ins": {
+    "reach": 14,
+    "views": 16,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 4174,
+    "ig_reels_video_view_total_time": 70960
+   }
+  },
+  {
+   "id": "17906837958676093",
+   "at": "2026-12-26T07:47:38+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhZ2X8kNfHG/",
+   "name": "Colours: Silk Satin Lehenga Set",
+   "cap": "Budget-friendly wedding season picks \u2728 1, 2 ya 3?\n\n1. Satin Silk Sequinned Saree\n \ud83d\udecd\ufe0f alvax.in/product/satin-silk-sequin",
+   "ins": {
+    "reach": 22,
+    "views": 28,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 2739,
+    "ig_reels_video_view_total_time": 63001
+   }
+  },
+  {
+   "id": "18020374223996374",
+   "at": "2026-12-25T14:29:44+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhX_njzgZmM/",
+   "name": "Challenge Day 12: Rangoli Silk Gown with Dupatta",
+   "cap": "Rangoli Silk Gown with Dupatta \ud83d\udc57 | Clothing Business Challenge Day 12/365 \ud83d\ude80\nChallenge on hai, aur aap is journey ka hi",
+   "ins": {
+    "reach": 20,
+    "views": 24,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 1797,
+    "ig_reels_video_view_total_time": 35954
+   }
+  },
+  {
+   "id": "18115794452241785",
+   "at": "2026-12-25T11:35:51+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhXrtCLzr9P/",
+   "name": "Style tip: How to care for silk",
+   "cap": "\u2728 How to care for silk | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
+   "ins": {
+    "reach": 11,
+    "views": 14,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 1877,
+    "ig_reels_video_view_total_time": 18770
+   }
+  },
+  {
+   "id": "18127383926102330",
+   "at": "2026-12-25T07:37:42+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhXQdfxIKvo/",
+   "name": "Colours: Anarkali Set",
+   "cap": "Anarkali Set in 2 colours\n1 anarkali, 2 colours. Which one is yours?\n\n1. Sky\n2. Beige\n\n\ud83d\udc47 Comment your colour number (1 ",
+   "ins": {
+    "reach": 8,
+    "views": 12,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 1354,
+    "ig_reels_video_view_total_time": 10836
+   }
+  },
+  {
+   "id": "18161247133490244",
+   "at": "2026-12-24T14:28:56+0000",
+   "type": "REELS",
+   "likes": 2,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhVau9jBCRt/",
+   "name": "Challenge Day 11: Embroidered Chinon Moss Lehenga Choli Set",
+   "cap": "Embroidered Chinon Moss Lehenga Choli Set \ud83d\udc57 | Clothing Business Challenge Day 11/365 \ud83d\ude80\nEk saal, 365 products, ek sapna",
+   "ins": {
+    "reach": 16,
+    "views": 21,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 2,
+    "ig_reels_avg_watch_time": 2396,
+    "ig_reels_video_view_total_time": 40745
+   }
+  },
+  {
+   "id": "18098570525359695",
+   "at": "2026-12-24T11:34:39+0000",
+   "type": "REELS",
+   "likes": 1,
+   "comments": 0,
+   "link": "https://www.instagram.com/reel/DhVGt9wB4TZ/",
+   "name": "Style tip: Georgette vs Chiffon",
+   "cap": "\u2728 Georgette vs Chiffon | Style tip\n\n\ud83d\udccc Save this for your next function\n\ud83d\udc8c Send it to the friend who needs it\n\ud83d\udcac Comment",
+   "ins": {
+    "reach": 8,
+    "views": 14,
+    "saved": 0,
+    "shares": 0,
+    "total_interactions": 1,
+    "ig_reels_avg_watch_time": 3220,
+    "ig_reels_video_view_total_time": 28981
+   }
+  }
+ ],
+ "health": {
+  "ok": true,
+  "user": "alvax.in",
+  "fbPage": "AlvaX.in",
+  "perms": [
+   "pages_show_list",
+   "business_management",
+   "instagram_basic",
+   "instagram_manage_insights",
+   "instagram_content_publish",
+   "instagram_manage_messages",
+   "pages_read_engagement",
+   "pages_manage_posts",
+   "public_profile"
+  ],
+  "fbCanPost": true,
+  "typedTokenExpires": "never",
+  "postingTokenExpires": "never"
+ }
+}
